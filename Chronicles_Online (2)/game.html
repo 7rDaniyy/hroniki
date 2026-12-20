@@ -1367,7 +1367,17 @@ body:has(#cfg .socialSheet):has(#cfg[style*="flex"]) .phone #rotateView{left:aut
  .phone #citUI #citName b{font-size:17px}
  .phone #citUI #citName span{font-size:11px}
 }
-</style></head>
+</style><style>#citDetail .chronicle{
+ margin:8px 0 11px;padding:8px 11px 9px;border-left:2px solid #d5ad61a1;
+ background:linear-gradient(100deg,#151b28de,#131b2770 78%,transparent);
+ font:italic clamp(14px,1.02cqw,17px)/1.37 Georgia,serif;letter-spacing:.008em;color:#e3ddcf;
+ text-wrap:pretty
+}
+#citDetail .chronicle span{display:flex;align-items:center;gap:8px;margin-bottom:4px;
+ color:#e7bf74;font:600 10px/1.2 "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:.21em}
+#citDetail .chronicle span:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#d9af686e,transparent)}
+.phone #citDetail .chronicle{font-size:13px;line-height:1.28;margin:5px 0;padding:5px 7px}
+.phone #citDetail .chronicle span{font-size:9px}</style></head>
 <body data-screen="home"><div id="arenaScreen"><div class="canvasRoot">
 <button hidden id="rotateView" title="Развернуть на 180°" aria-label="Развернуть на 180°"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><rect x="6" y="8" width="12" height="8" rx="1.5"/><path d="M3 11A9 9 0 0 1 17 4l-4 .5M17 4l-1-3M21 13A9 9 0 0 1 7 20l4-.5M7 20l1 3"/></svg></button>
 <div id="citUI"></div><canvas id="cv"></canvas><header id="top"><div class="brand" id="brand"></div><div id="ctr"></div><div class="tools" id="tools"></div></header>
@@ -2720,7 +2730,7 @@ const geoCache = new Map(),
   unlit = new THREE.MeshBasicMaterial({ vertexColors: true }),
   stone = new THREE.MeshLambertMaterial({ vertexColors: true });
 function batch(parent, material = vertexMat, shadows = true, cloth=false) {
-  const finishType=[],baked=material===vertexMat,volumes=[]
+  const finishType=[],weaveUV=[],baked=material===vertexMat,volumes=[]
 
   const pos = [],
     col = [],
@@ -2731,9 +2741,14 @@ function batch(parent, material = vertexMat, shadows = true, cloth=false) {
     temp = new THREE.Object3D(),
     color = new THREE.Color();
   function push(shape, c, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) {
-    const gm = typeof shape == 'string' ? Gm[shape] : shape;
+    const high=push.high
+    const type=push.orbit?-1:shape==='vane'?-2:typeof shape==='string'&&(shape.startsWith('silkwork')||shape==='dreamVeil')?-3:
+        ['mantlet','hauberk','vambrace','greave','ferrule','disc','plate'].includes(shape)?-4:
+        typeof shape==='string'&&shape.startsWith('webbing')?-5:0
+    const formed=shape==='portrait'&&high?'portraitFine':shape==='vane'&&high?(h>.49?'flight':'downy'):high?closeForm(shape):shape
+    const gm = typeof formed==='string'?Gm[formed]:formed
     if (!geoCache.has(gm)) geoCache.set(gm, gm.index ? gm.toNonIndexed() : gm);
-    const { position: p, normal: n } = geoCache.get(gm).attributes;
+    const { position: p, normal: n,uv: tex } = geoCache.get(gm).attributes;
     temp.position.set(x, y, z);
     temp.rotation.set(rx, ry, rz);
     temp.scale.set(w, h, d);
@@ -2746,7 +2761,7 @@ function batch(parent, material = vertexMat, shadows = true, cloth=false) {
       alloy=color.b>.5&&color.g>.46&&color.r>.34,
       forged=shape==='ferrule'||shape==='plate'||shape==='seam'||shape==='disc',
       polish=cloth&&!forged?.045:forged?.94:brass?.88:alloy?.59:shape==='greave'?.52:shape==='cast'?.25:.095;
-    if(baked&&Math.min(w,h,d)>.11&&shadows)volumes.push([x,y,z,Math.min(w,h,d)*.465,pos.length,pos.length+p.count*3])
+    if(type===0&&baked&&Math.min(w,h,d)>.11&&shadows)volumes.push([x,y,z,Math.min(w,h,d)*.465,pos.length,pos.length+p.count*3])
 
     for (let i = 0; i < p.count; i++) {
       vec.fromBufferAttribute(p, i).applyMatrix4(mat);
@@ -2754,7 +2769,10 @@ function batch(parent, material = vertexMat, shadows = true, cloth=false) {
       vec.fromBufferAttribute(n, i).applyNormalMatrix(nmat);
       nor.push(vec.x, vec.y, vec.z);
       col.push(color.r, color.g, color.b);
-      if(baked)finishType.push(polish,1,cloth?1:0)
+      if(baked){
+        finishType.push(type===-1?.013:polish,1,type||(cloth?1:0))
+        weaveUV.push(tex?tex.getX(i):0,tex?tex.getY(i):0)
+      }
     }
   }
   push.finish = () => {
@@ -2779,6 +2797,7 @@ function batch(parent, material = vertexMat, shadows = true, cloth=false) {
         finishType[j+1]=Math.max(.51,1-dark)
       }
       geo.setAttribute('finishType',new THREE.Float32BufferAttribute(finishType,3))
+      geo.setAttribute('cutUV',new THREE.Float32BufferAttribute(weaveUV,2))
     }
     const mesh = new THREE.Mesh(geo, material);
     mesh.castShadow = shadows;
@@ -3221,53 +3240,150 @@ const AUM = {},
     }));
 const parts = new Map(),
   border = new THREE.MeshBasicMaterial({ color: 0x070b15, side: THREE.BackSide });
-// Each face carries its own gaze. Share the eye surface and shader program across the roster.
-const eyeSurface=new THREE.PlaneGeometry(1,1,16,8),irisLight=new THREE.ShaderMaterial({
- uniforms:{focus:{value:new THREE.Vector3()},tint:{value:new THREE.Color()},roundness:{value:0}},
- vertexShader:`varying vec2 pupilUV;
- void main(){
-   vec3 p=position;pupilUV=uv*2.-1.;
-   p.z+=.14*(1.-dot(pupilUV,pupilUV));
-   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
- }`,
- fragmentShader:`varying vec2 pupilUV;
- uniform vec3 tint,focus;uniform float roundness;
- void main(){
-   vec2 p=pupilUV;
-   float x=abs(p.x);
-   float lid=mix(max(0.,1.-pow(x,1.52)),sqrt(max(0.,1.-x*x)),roundness);
-   if(abs(p.y)>lid)discard;
-   float lower=-lid*.7;
-   float upper=mix(lid*.73,lower,focus.z);
-   vec3 c=vec3(.039,.042,.08);
-   if(p.y<upper && p.y>lower){
-     vec2 q=(p-focus.xy)*vec2(mix(1.78,1.05,roundness),1.);
-     float d=length(q);
-     float spoke=.5+.5*cos(24.*atan(q.y,q.x)+4.*d);
-     vec3 ring=tint*(.94+.28*spoke+.28*(1.-d))+.14;
-     c=mix(ring,tint*.53+.07,smoothstep(.55,.78,d));
-     float dark=length(q*vec2(1.55,1.));
-     c=mix(vec3(.026,.015,.07),c,smoothstep(.32,.44,dark));
-     c+=1.-smoothstep(.096,.179,length(q-vec2(-.18,.24)));
-     c+=tint*.45*(1.-smoothstep(.05,.4,abs(q.y+.47)));
-     c*=.53+.47*smoothstep(.0,.32,upper-p.y);
-   }
-   gl_FragColor=vec4(c,1.);
- }`
-})
-function livingEye(rig,face,x,y,z,w,h,color,angle=0,round=0){
- const eye=new THREE.Mesh(eyeSurface,irisLight)
- eye.position.set(x,y,z);eye.scale.set(w,h,w);eye.rotation.set(0,-x*.62,angle,'YXZ')
- const hue=new THREE.Color(Math.abs(color))
- const focus=rig.gaze??=new THREE.Vector3(0,0,0)
- eye.onBeforeRender=()=>{
-   irisLight.uniforms.focus.value.copy(focus)
-   irisLight.uniforms.tint.value.copy(hue)
-   irisLight.uniforms.roundness.value=round
-   irisLight.uniformsNeedUpdate=true
- }
- face.add(eye)
+// Eyes are part of the skin material. No eye planes, sprites or offsets in world space.
+// Per species: half separation, lid height on face, half width, half height, cant, minimum front Z.
+const sightless=new Set([7,11,14,19,25,26,27])
+const socketsById={
+  0:[.157,.005,.089,.057,.21,.27],2:[.158,.029,.071,.054,.31,.18],
+  3:[ .15,.004,.094,.052,.17,.27],5:[.183,.014,.101,.079,.13,.32],
+  6:[.152,.018,.104,.056,.21,.28],9:[.203,.047,.096,.073,.22,.33],
+  10:[.197,.031,.103,.096,.04,.32],13:[.251,.054,.098,.072,.287,.07],
+  15:[.247,.066,.094,.061,.266,.07],16:[.185,-.011,.124,.063,.272,.24],
+  17:[.219,.029,.157,.157,0,.62],18:[.157,.037,.076,.044,.247,.051],
+  20:[.217,.018,.107,.066,.13,.26],21:[.157,.002,.091,.058,.094,.26],
+  22:[.277,.148,.083,.061,.103,.12],23:[.167,.009,.098,.056,.104,.22],
+  24:[.222,.044,.094,.072,.281,.22],28:[.221,.084,.085,.081,.11,.09],
+  29:[.168,-.016,.087,.055,.092,.29],30:[.37,.104,.138,.101,.32,.052],
+  31:[.252,.092,.077,.055,.135,.11]
 }
+const irisPalette=[0xffb345,0xc58245,0xffcb43,0xacebff,0x599aa9,0x96edfa,0xd66f9b,0,0x569645,0xfbc64a,0xffc549,0,0x6ab8ca,0xffae5f,0,0x8dd3d0,0xff7328,0xffb93c,0xffc13b,0,0x87d8fa,0x58cbc2,0x78cad6,0x73c0d0,0xb96ea0,0,0,0,0x735137,0xc6924c,0xaedc41,0x78dbea]
+const humanFaces=[1,4,8,12,21,23]
+const humanSkin={1:0xb76b4c,4:0xd19271,8:0xab7351,12:0xad8981,21:0x649b9f,23:0xbd7655}
+function bindFace(mesh,h,rig,owner){
+ if(!mesh||sightless.has(h))return
+ const mat=mesh.material=vertexMat.clone()
+ const [x,y,w,r,tilt,z]=socketsById[h]||[.151,.017,.101,.059,.089,.266]
+ const human=humanFaces.includes(h),bird=[2,24].includes(h),pet=[5,13,15,18,22,28,30,31].includes(h)
+ const slit=[13,18].includes(h)?1:h===31?-1:h===30?2:0
+ rig.gaze=new THREE.Vector3()
+ rig.eyeStyle=human?'human':bird?'bird':pet?'animal':'sentinel'
+ mat.onBeforeCompile=s=>{
+   vertexMat.onBeforeCompile(s)
+   Object.assign(s.uniforms,{
+     sockets:{value:new THREE.Vector4(x,y,w,r)},focusEye:{value:rig.gaze},
+     irides:{value:new THREE.Color(irisPalette[h])},
+     optics:{value:new THREE.Vector4(tilt,z,slit,human?1:bird?2:pet?3:h===17?4:0)}
+   })
+   s.fragmentShader=`uniform vec4 sockets,optics;
+   uniform vec3 irides,focusEye;
+   `+s.fragmentShader.replace('gl_FragColor=vec4(outgoingLight,diffuseColor.a);',`
+   if(loomType.z<-.9&&loomType.z>-1.1&&loomP.z>optics.y){
+     vec2 loc=vec2(abs(loomP.x)-sockets.x,loomP.y-sockets.y);
+     float side=sign(loomP.x);
+     vec2 uvEye=vec2(loc.x,loc.y-loc.x*optics.x)/sockets.zw;
+     float tx=uvEye.x,ty=uvEye.y,k=optics.w;
+     if(k==1.){
+       float xh=abs(loomP.x),yh=loomP.y-sockets.y;
+       float browCurve=.083+.16*xh-.048*pow(abs((xh-.158)*6.8),2.);
+       float browSpan=smoothstep(.031,.077,xh)*(1.-smoothstep(.212,.284,xh));
+       float brow=browSpan*(1.-smoothstep(.006,.019,abs(yh-browCurve)));
+       float nostrils=1.-smoothstep(.004,.012,length(vec2(abs(xh-.026),yh+.103)));
+       float cupid=yh+.160-.1*xh+.005*cos(77.*xh);
+       float lipWidth=1.-smoothstep(.018,.099,xh);
+       float lip=(1.-smoothstep(.008,.023,abs(cupid)))*lipWidth;
+       float smile=(1.-smoothstep(.0008,.006,abs(cupid-.002)))*(1.-smoothstep(.058,.093,xh));
+       vec3 faceTone=outgoingLight*.89+diffuseColor.rgb*.189;
+       faceTone+=vec3(.044,.014,.009)*(1.-smoothstep(.064,.248,abs(yh+.068)));
+       outgoingLight=mix(faceTone,vec3(.082,.036,.034),max(.86*brow,.61*nostrils));
+       outgoingLight=mix(outgoingLight,vec3(.484,.124,.13),lip*.91);
+       outgoingLight=mix(outgoingLight,vec3(.115,.031,.045),smile*.83);
+     }
+     float form=length(uvEye);
+     if(form<1.6){
+       float edge=sqrt(max(0.,1.-tx*tx));
+       float dome=k==4.?edge:edge*(1.-abs(tx)*(k==1.?.35:k==3.?.175:.24));
+       float blink=focusEye.z;
+       float lo=-dome*mix(k==1.?.478:.72,.376,blink);
+       float hi=mix(dome*(k==1.?.55:.84),lo,blink);
+       float line=max(abs(tx)-1.,max(ty-hi,lo-ty));
+       float rim=1.-smoothstep(.0,k==1.?.18:.121,abs(line));
+       float socketShade=1.-smoothstep(.66,1.52,form);
+       outgoingLight*=1.-socketShade*.48;
+       outgoingLight+=vec3(.11,.062,.025)*rim*max(-ty,0.);
+       outgoingLight=mix(outgoingLight,vec3(.018,.009,.017),rim*(ty>hi-.1?.92:.32));
+       if(line<.04&&blink<.99){
+         vec2 q=vec2((tx+.056)*side,ty)-focusEye.xy;
+         q.x*=k==4.?1.:k==1.?1.52:k==3.?1.27:1.55;
+         float radius=length(q);
+         float rays=.5+.5*sin(atan(q.y,q.x+.0001)*34.+radius*8.);
+         float outer=k==1.?.688:k==3.?.868:.805;
+         vec3 base=irides*(.48+.38*rays+.38*max(-q.y,0.))+.047;
+         base*=1.-.7*smoothstep(outer-.19,outer,radius);
+         vec3 whiteEye=k==1.?vec3(.64,.573,.518):irides*.22;
+         vec3 iris=mix(base,whiteEye,smoothstep(outer-.029,outer+.043,radius));
+         vec2 irisShape=optics.z==1.?vec2(2.53,.81):optics.z<0.?vec2(.73,2.1):vec2(1.);
+         float pupil=length(q*irisShape);
+         float aperture=k==1.?.357:k==2.?.41:k==3.?.484:.346;
+         iris=mix(vec3(.006,.009,.023),iris,smoothstep(aperture-.042,aperture+.024,pupil));
+         if(optics.z>1.)iris*=.86+.14*cos(tx*32.)*cos(ty*31.);
+         iris*=.37+.63*smoothstep(0.,.37,hi-ty);
+         iris+=.83*(1.-smoothstep(.059,.163,length(q-vec2(-.18,.21))));
+         iris+=.31*(1.-smoothstep(.02,.076,length(q-vec2(.24,-.26))));
+         iris+=vec3(.18,.21,.27)*pow(max(0.,1.-abs(ty-.32)),9.);
+         outgoingLight=mix(outgoingLight,iris,1.-smoothstep(k==1.?-.117:-.046,.04,line));
+       }
+     }
+   }
+   gl_FragColor=vec4(outgoingLight,diffuseColor.a);`)
+ }
+ owner.addEventListener('dispose',()=>mat.dispose())
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 const animalFrame=[2,13,15,18,22,28,30,31]
 const greatFrame=[5,9,11,16,20,23]
 Gm.visor=profileMesh([[-.5,0],[-.486,.165],[-.35,.338],[-.18,.44],[.085,.47],[.252,.455],[.412,.348],[.5,.1],[.5,0]],12)
@@ -3376,7 +3492,7 @@ function refineHero(h,body,head){
    p('seam',c,x,y-.038,z,w*.983,w*.983,w*.983,Math.PI/2,0,tilt)
  }
  const quill=(p,x,y,z,d,len,w,c,angle,bend=-.28)=>{
-   p('ribbon',c,x,y,z,w,len,w*.41,bend,-angle*d)
+   p('vane',c,x,y,z,w,len,w*.41,bend,-angle*d)
    p('ribbon',trim,x,y,z+.016,w*.1,len*1.01,w*.215,bend,-angle*d)
  }
  const stud=(p,x,y,z,w,c)=>{p('bead',trim,x,y,z,w,w*1.14,w*.57);p('bead',c,x,y,z+w*.18,w*.66,w*.79,w*.45)}
@@ -3399,8 +3515,8 @@ function refineHero(h,body,head){
    }
    if(![5,9,10,14].includes(h)){
      for(const d of [-1,1]){
-       twig(head,ink,[d*.057,.091,.495],[d*.30,.152,.39],.061,'greave')
-       twig(head,trim,[d*.065,.083,.517],[d*.305,.143,.406],.022,'pillar')
+       if(!humanFaces.includes(h))twig(head,ink,[d*.057,.091,.495],[d*.30,.152,.39],.061,'greave')
+       if(!humanFaces.includes(h))twig(head,trim,[d*.065,.083,.517],[d*.305,.143,.406],.022,'pillar')
        for(let j=0;j<3;j++)head('ribbon',j===0?trim:cloth,d*(.253+j*.045),-.158+j*.025,.399-j*.046,.107,.319,.087,.33,-d*.34)
      }
    }
@@ -3425,7 +3541,7 @@ function refineHero(h,body,head){
      }
      for(let j=0;j<3;j++)quill(head,d*.42,.405+.06*j,-.12-j*.05,d,.39,.117,j%2?trim:light,.83-j*.14)
      break}
-    case 2:case 24:case 18:case 30:{
+    case 2:case 24:case 30:{
      let c=h===2?0xe94319:h===18?0xb12720:h===24?0x443067:0x25643b
      for(let j=0;j<6;j++)quill(head,d*(.195+.04*j),.055+j*.043,.16-.065*j,d,.26+j*.035,.1,j%2?c:trim,.46+.09*j,-.83)
      break}
@@ -3471,32 +3587,273 @@ function mail(h,p,d,w,hand=p){
  for(let j=0;j<4;j++)hand('cast',j===0?gold:j===3?cloth:0x312432,d*(.045+w*(j-1.5)*.177),-.564,.132+w*.414,w*.189,w*.482,w*.274,-.11,-d*.035)
 }
 // Fabric drapes use an actual pleated cross-section. The shader deforms it along the hem.
-function weave(p,w,h,c,trim,light){
- const k='cloak'+w+'x'+h
- if(!Gm[k]){
-   let pts=[],indices=[],n=22
-   for(let j=0;j<=13;j++)for(let i=0;i<=n;i++){
-     let u=i/n*2-1,v=j/13,y=-v*(.85+.139*(1-u*u)+.033*Math.cos(u*12)),z=-.124-v*.253+u*u*.136+(.022+.038*v)*Math.cos(14*u)
-     pts.push(u*(.31+.213*v),y,z)
-     if(i&&j){let a=j*(n+1)+i;indices.push(a-n-2,a-n-1,a,a-n-2,a,a-1)}
+// Sculpted pieces are cached separately for the arena and the close-up viewer.
+const finelyCut=new Map()
+function closeForm(k){
+ if(typeof k!=='string')return k
+ if(finelyCut.has(k))return finelyCut.get(k)
+ const form=Gm[k]
+ if(!form)return k
+ let g
+ if(form.type==='LatheGeometry'){
+   const a=form.parameters.points,pts=[a[0]]
+   for(let j=1;j<a.length-1;j++){
+     let t=['visor','cast','hauberk'].includes(k)?.22:.106
+     pts.push(a[j].clone().lerp(a[j-1],t),a[j].clone().lerp(a[j+1],t))
    }
-   let geo=Gm[k]=new THREE.BufferGeometry()
-   geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));geo.setIndex(indices);geo.computeVertexNormals()
+   pts.push(a[a.length-1])
+   g=new THREE.LatheGeometry(pts,Math.max(28,Math.ceil(form.parameters.segments*1.9)))
+ }else if(k==='bead')g=new THREE.IcosahedronGeometry(.5,2)
+ else if(k==='seam')g=new THREE.TorusGeometry(.5,.015,8,56)
+ else if(k==='silk')g=new THREE.SphereGeometry(.5,32,18)
+ else if(k==='dome')g=new THREE.SphereGeometry(.5,36,16,0,Math.PI*2,0,Math.PI*.5)
+ else if(k==='girdle')g=new THREE.TorusGeometry(.5,.046,9,48)
+ else if(k==='disc'||k==='plate')g=profileMesh([[-.5,0],[-.5,.445],[-.365,.5],[.36,.5],[.5,.458],[.5,0]],32)
+ else if(k==='pillar')g=new THREE.CylinderGeometry(.5,.5,1,18)
+ else if(k==='ribbon')g=plumeForm(23,9,false)
+ else return k
+ finelyCut.set(k,g)
+ return g
+}
+// A closed vane with a raised shaft, irregular notches, swept tip and a UV running along the rachis.
+function plumeForm(rows,sides,feather=true){
+ const p=[],uv=[],tri=[]
+ for(let j=0;j<=rows;j++){
+   let f=j/rows
+   let r=Math.pow(Math.max(.00002,Math.sin(Math.PI*f)),feather?.58:.62)*(.65-.31*f)
+   for(let i=0;i<=sides;i++){
+     let a=2*Math.PI*i/sides,x=Math.cos(a),z=Math.sin(a)
+     let notch=feather&&rows>18&&((j+(x<0?4:0))%9===5||j===rows-4)
+     let s=feather?Math.sign(x)*Math.abs(x)**1.39:x
+     let cut=notch?.245*Math.abs(x)**6:0
+     let u=s*r*(1-cut)
+     let dz=feather?z*(.078+.24*Math.exp(-Math.abs(u)*36))-.46*u*u-.3*f*f:z*r-.68*f*f+.16*f
+     p.push(u,f-.5+(feather?.074*Math.abs(u):0),feather?dz*Math.min(1,8*r):dz)
+     uv.push(s*.5+.5,f)
+     if(j&&i){let b=j*(sides+1)+i,c=b-sides-1;tri.push(c-1,b-1,b,b,c,c-1)}
+   }
  }
- p(k,c,0,0,0,w,h,1)
+ return finishSurface(p,uv,tri)
+}
+function finishSurface(pts,uv,index){
+ const g=new THREE.BufferGeometry()
+ g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3))
+ g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals()
+ return g
+}
+Gm.vane=plumeForm(13,6)
+Gm.flight=plumeForm(30,10)
+Gm.downy=plumeForm(15,8)
+Gm.engraving=new THREE.CylinderGeometry(.5,.5,1,5)
+Gm.granule=new THREE.IcosahedronGeometry(.5,0)
+Gm.rivet=new THREE.IcosahedronGeometry(.5,1)
+function foldedSurface(n,m,point,reverse=false){
+ const pts=[],uv=[],idx=[]
+ for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
+   let u=i/n,v=j/m
+   pts.push(...point(u,v));uv.push(u,v)
+   if(i&&j){let k=j*(n+1)+i,a=k-n-2,b=a+1,c=k-1
+     if(reverse)idx.push(a,c,b,b,c,k);else idx.push(a,b,c,b,k,c)
+   }
+ }
+ return finishSurface(pts,uv,idx)
+}
+function drape(p,w,height,c,edge,light,skirt=false,base=0){
+ const high=p.fine,pleats=skirt?12:7
+ const f=(t,v)=>{
+   let a=t*2*Math.PI,u=2*t-1
+   const fold=Math.cos(a*pleats+.32*Math.sin(v*4+t*5))+.213*Math.sin(2*a*pleats)
+   const scallop=.049*Math.cos(t*2*Math.PI*(skirt?6:4))*v*v
+   if(skirt){
+     let r=.247+.243*v+(.013+.022*v)*fold
+     return [w*r*Math.sin(a),base+height*(1-v+scallop*.43),w*r*.891*Math.cos(a)]
+   }
+   return [u*(.29+v*.268)*w,-height*v*(.995-.105*u*u+scallop),-.126-v*.247+u*u*.085+fold*(.022+.033*v)]
+ }
+ const key=['silkwork',w,height,skirt,base,high].join('/')
+ if(!Gm[key])Gm[key]=foldedSurface(high?skirt?112:76:skirt?48:32,high?26:12,f,skirt)
+ p(key,c,0,0,0,1,1,1)
+ if(!high)return
+ const seam=(a,b)=>twig(p,edge,a,b,.012,'engraving')
+ const n=skirt?84:56
+ for(let j=0;j<n;j++){
+   seam(f(j/n,.968),f((j+1)/n,.968))
+   if(j%2===0)p('granule',edge,...f(j/n,.917),.019,.025,.02)
+   if(!skirt&&j%3===0){
+     let [x,y,z]=f(j/n,1),len=.041+.027*Math.sin(j*.73)
+     p('vane',edge,x,y-len*.38,z,.013,len,.012,Math.PI)
+   }
+ }
+ if(!skirt)for(let side of [.016,.984])for(let i=0;i<18;i++)seam(f(side,i/18),f(side,(i+1)/18))
+}
+function birdWing(p,d,h){
+ const sets=h===2?[0x921d22,0xe54517,0xfe8824,0xffcb61,0xfff0a3]:[0x4c79aa,0x83aacc,0xaed8ed,0xe6f5ff,0xffdb94]
+ for(let layer=0;layer<3;layer++){
+   let n=(p.fine?12:8)-layer
+   for(let i=0;i<n;i++){
+     const v=i/(n-1),a=.603+v*1.52+.023*layer,s=Math.sin(a),c=Math.cos(a)
+     let len=(1.584-v*.653+.072*Math.sin(7*v))*(1-layer*.242)*(h===2?.94:1.04)
+     const mid=len*.48
+     let x=d*(.117+mid*s),y=.099+mid*c+.082*layer,z=-.207*v+.076*layer
+     p('vane',sets[layer+1+(i%3===1?1:0)],x,y,z,.218-layer*.012,len,.177,-.16,-d*a)
+     if(!layer){
+       p('vane',sets[0],x,y-.017,z-.063,.24,len*1.047,.182,-.159,-d*a)
+     }
+   }
+ }
+ twig(p,sets[1],[0,0,0],[.41*d,.374,.013],.135,'greave')
+}
+function flourish(p,c,f,n,r=.016){
+ let last=f(0)
+ for(let i=1;i<=n;i++){let next=f(i/n);twig(p,c,last,next,r,'engraving');last=next}
+}
+function sigilKnot(p,x,y,z,w,ink,gem,id){
+ let count=[4,5,6,8][id%4]
+ for(let i=0;i<count;i++){
+   let a=i*2*Math.PI/count
+   p('oct',ink,x+Math.sin(a)*w*.36,y+Math.cos(a)*w*.36,z,w*.134,w*.412,w*.136,0,-a)
+ }
+ p('rivet',ink,x,y,z,w*.595,w*.595,w*.29)
+ p('gem',gem,x,y,z+w*.116,w*.413,w*.431,w*.181)
+}
+function nobleFinish(h,body,head){
+ const [cloth,trim,fire,pearl]=livery[H[h].f],ink=0x171426,lit=-fire
+ if(h===18)return
+ if(h===26){
+   const b='dreamVeil'
+   if(!Gm[b])Gm[b]=foldedSurface(52,12,(u,v)=>{
+     let a=(u-.5)*3.3
+     return [.476*Math.sin(a),.082-.181*v+.078*Math.sin(a)**2+.013*Math.sin(v*19+a),.157+(.398+.008*Math.cos(v*17-a))*Math.cos(a)]
+   },true)
+   head(b,0x743466,0,0,0,1,1,1)
+   for(let d of [-1,1])head('ribbon',0xb04079,.429*d,-.219,.107,.144,.533,.061,2.7,d*.36)
+ }
+ if(h===7||h===25||h===11){
+   const dark=h===7?0x281e47:h===25?0x160e25:0x372132
+   head('visor',dark,0,-.045,.32,.782,.761,.507)
+   for(let d of [-1,1]){
+     for(let j=0;j<3;j++)
+       head('ribbon',j===1?cloth:trim,d*(.168+.045*j),-.036,.531-.02*j,.027,.449-j*.026,.035,.275,d*-.49)
+   }
+   head('oct',trim,0,.026,.557,.135,.438,.057)
+   head('oct',lit,0,.042,.583,.067,.256,.052)
+ }
+ if(h===27){
+   head('disc',ink,0,.137,.641,.844,.104,.844,Math.PI/2)
+   for(let i=0;i<3;i++)head('girdle',i===1?cloth:trim,0,.134,.704,.783-i*.157,.783-i*.157,.56)
+   sigilKnot(head,0,.134,.729,.543,trim,lit,3)
+ }
+ if(h===19)for(let d of [-1,1])for(let j=0;j<4;j++)head('vane',j%2?0xa4351c:trim,d*(.182+.071*j),.005+j*.028,.454-.039*j,.111,.463,.069,-.138,-d*.6)
+ if([13,15,28,5,22,31].includes(h)){
+   const fur=[5,15,22].includes(h)?0xc7dded:h===13?0xc37840:0x906043
+   const n=head.fine?14:7,rad=h===22?.562:h===31?.344:.448
+   for(let d of [-1,1])for(let i=0;i<n;i++){
+     let f=i/n,a=.52+.986*f
+     for(let j=0;j<(head.fine?3:1);j++){
+       let x=Math.sin(a)*rad*(1.006-.073*j),z=Math.cos(a)*rad
+       head('vane',j===1?fur:i%3===0?pearl:cloth,d*x,-.128-j*.064+.061*f,z+.05-.021*j,.087,.215+.126*f+.039*Math.cos(i*13.53),.08,2.87,d*(.34+.31*f))
+     }
+   }
+ }
+ if(h===24||h===2||h===0||h===23||h===19){
+   let c=h===2||h===0?0xeb5627:h===24?0x453769:h===19?0xd46429:0xdeeffe
+   for(let d of [-1,1])for(let j=0;j<(head.fine?11:5);j++){
+     const u=j/(head.fine?11:5)
+     head('vane',j%3?c:trim,d*(h===0?.077:.288+.088*u),.421-.13*u,-.046-.38*u,.141,.56-.173*u,.145,-.53-u*.64,-d*(h===0?.135:.51+.29*u))
+   }
+ }
+ if(!body.fine)return
+ if(!animalFrame.includes(h)&&h!==10){
+   let w=h<16?(greatFrame.includes(h)?1.22:[0,3].includes(h)?.89:.73):body.waist[0]
+   let y=h<16?.654:body.waist[1]*.482
+   const t=h<16?.972:y*1.534
+   for(let d of [-1,1]){
+     for(let j=0;j<2;j++)flourish(body,j?trim:cloth,f=>{
+       let a=f*1.27
+       return [d*Math.sin(a)*.452*w,y+.039*j-.122*Math.sin(f*2.7),w*(.393*Math.cos(a))+.012]
+     },16,j?.016:.024)
+     for(let i=0;i<13;i++){
+       let a=i*.102
+       body('granule',i%3===1?pearl:trim,d*Math.sin(a)*w*.46,y-.121*Math.sin(a*2.1),w*.396*Math.cos(a)+.018,.024,.024,.023)
+     }
+     for(let j=0;j<3;j++){
+       const z=(h<16?.491:.437)*w-.017*j
+       flourish(body,trim,f=>[d*w*(.023+.279*f),t-.109-.071*j+.172*f+.027*Math.sin(5.3*f),z-.095*f*f],10,.011)
+     }
+   }
+   sigilKnot(body,0,y-.027,w*.386+.031,.205,trim,lit,h)
+ }
+}
+// A continuous facial surface. Recess the sockets and model the bridge and nostrils on the same patch.
+function faceSculpt(nx,ny){
+ const bell=(a,b)=>Math.exp(-a*a-b*b)
+ const g=foldedSurface(nx,ny,(u,v)=>{
+   let a=(u-.5)*Math.PI*2,t=(v-.5)*Math.PI
+   let y=.5*Math.sin(t),x=.456*Math.sin(a)*Math.cos(t)*(1+.23*y)
+   let z=.459*Math.cos(t)*Math.cos(a),r=Math.abs(x)
+   if(z>0){
+     let cheek=bell((r-.21)/.125,(y+.065)/.103)
+     let eye=bell((r-.188)/.118,(y-.062)/.084)
+     let tip=bell(x/.043,(y+.11)/.041)
+     let bridge=bell(x/.029,(y+.025)/.167)
+     let lip=bell(x/.104,(y+.204)/.036)
+     let chin=bell(x/.15,(y+.321)/.087)
+     z+=.074*cheek-.043*eye+.094*tip+.066*bridge+.034*lip+.036*chin
+   }
+   return [x,y,z]
+ })
+ return g
+}
+Gm.portrait=faceSculpt(38,28)
+Gm.portraitFine=faceSculpt(88,62)
+function phoenixCrest(head,body,tail){
  for(let d of [-1,1]){
-   for(let i=0;i<8;i++){
-     const v=i/8,point=t=>[d*w*(.297+.19*t),-h*t*.878,.001-.23*t-.044]
-     twig(p,trim,point(v),point(v+.125),.026,'pillar')
-   }
-   twig(p,trim,[0,-h*.64,-.347],[d*w*.186,-h*.372,-.285],.029)
-   twig(p,trim,[0,-h*.24,-.266],[d*w*.186,-h*.372,-.285],.028)
+    for(let i=0;i<6;i++){
+      let v=i/5
+      head('vane',i%2?0xf9a041:0xcc281c,d*(.224+v*.061),.073-.181*v,.266-.077*v,.104,.291+.099*v,.131,-.64,-d*(1.12+.69*v))
+    }
+    for(let i=0;i<4;i++)head('vane',i===0?0xffe6a1:0xf48124,d*(.151+.04*i),.132+.055*i,.326-.068*i,.081,.271,.11,-.54,-d*1.14)
+    head('cast',0x401c29,.045*d,-.079,.545,.018,.021,.063,-.342)
  }
- p('oct',trim,0,-h*.426,-.336,.194,.329,.074)
- p('oct',light,0,-h*.422,-.36,.082,.186,.06)
+ for(let layer=0;layer<5;layer++){
+   let n=body.fine?9:5
+   for(let j=0;j<n;j++){
+     let u=j/(n-1)*2-1,theta=u*1.25,sign=Math.sign(u)
+     let rad=.283+.043*Math.sin(layer*.94)
+     body('vane',[0xffec94,0xec6b18,0xb7321d,0xf47b23,0xba2819][layer],rad*Math.sin(theta),1.25-.141*layer+.151*u*u,.094+rad*Math.cos(theta)-.014*layer,.152,.396-.019*layer,.166,2.833,-sign*(.019+.21*Math.abs(u)),theta*.72)
+   }
+ }
+ sigilKnot(body,0,1.103,.426,.229,0x92351e,-0xffdb65,3)
+ for(let i=-5;i<=5;i++){
+   let k=Math.abs(i)
+   tail('vane',k%2?0xf8771c:k===0?0xffcc34:0xb22620,i*.098,-.223+.016*k,-.412+.037*k,.242,1.652-.109*k,.18,3.98,-i*.151)
+ }
 }
 
-function build(h) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function build(h,fine=false) {
   const g = new THREE.Group(),
     b = new THREE.Group(),
     lm = [],
@@ -3510,10 +3867,12 @@ function build(h) {
     parent.add(p);
     if (['l', 'a', 'w'].includes(role)) lm.push({ p, r: role, s: Math.sign(x) * (role == 'l' && z < 0 ? -1 : 1) });
     else if (role) rig[role] = p;
-    let key = h + '-' + idx++,
+    let key = (fine?'studio-':'')+h+'-'+idx++,
       saved = parts.get(key),
       paint = saved ? null : batch(p,vertexMat,true,role==="cape"),
       light = saved ? null : batch(p, jewelMat, false);
+    if(fine&&paint)paint.high=true
+
     let fn = (k, c, ...args) => {
       if(saved)return;
       const [x,y,z,w,height,depth]=args;
@@ -3526,6 +3885,12 @@ function build(h) {
       else if(k==='oct'&&height>.27&&height>w*1.35&&role==='w')k='ribbon'
       ;(c<0?light:paint)(k,Math.abs(c),...args)
     };
+
+    fn.fine=fine
+    fn.skin=(...args)=>{
+      if(saved)return
+      paint.orbit=true;fn(...args);paint.orbit=false
+    }
     fn.end = () => {
       let m, l;
       if (saved) {
@@ -3541,12 +3906,15 @@ function build(h) {
       } else {
         m = paint.finish();
         l = light.finish();
-        parts.set(key, [m?.geometry, l?.geometry]);
+        if(!fine)parts.set(key,[m?.geometry,l?.geometry])
+        else om.addEventListener('dispose',()=>{m?.geometry.dispose();l?.geometry.dispose()})
       }
+      if(role==='face')bindFace(m,h,rig,om)
+      if(m&&role==='w'&&h===18){m.material=textileMat;return}
       if(m&&role==='cape'){m.material=textileMat;return}
       if (m) {
         let o = new THREE.Mesh(m.geometry, om);
-        o.scale.setScalar(1.014);
+        o.scale.setScalar(fine?1.006:1.011);
         o.userData.ol = true;
         o.visible = !!ST.ol;
         p.add(o);
@@ -3607,15 +3975,15 @@ function build(h) {
   if (animal) {
     body('rock', main, 0, 0.65, 0, 0.84, 0.83, 1.28);
     body('rock', trim, 0, 0.69, 0.36, 0.91, 0.85, 0.67);
-    head('rock', main, 0, 0, 0, 1.09, 0.92, 0.99);
+    head.skin('rock', main, 0, 0, 0, 1.09, 0.92, 0.99);
     head('rock', white, 0, -0.165, 0.36, 0.63, 0.36, 0.48);
     head('rock', ink, 0, -0.12, 0.576, 0.23, 0.15, 0.13);
     for (let d of sides) {
       head('cone4', main, d * 0.325, 0.39, -0.06, 0.39, 0.69, 0.42, 0, -d * 0.29);
       head('cone4', fc, d * 0.327, 0.42, 0.045, 0.24, 0.48, 0.235, 0, -d * 0.29);
       head('oct', white, d * 0.41, -0.09, 0.22, 0.35, 0.59, 0.22, 0, -d * 1.23);
-      head('rock', ink, d * 0.218, 0.04, 0.383, 0.226, 0.17, 0.1, 0, d * 0.22);
-      livingEye(rig,head.joint,d*.209,.045,.45,.176,.118,eye,d*.24)
+
+
     }
     let t = part('tail', 0, 0.64, -0.42);
     for (let d of h == 13 ? [-1, 0, 1] : [0]) {
@@ -3644,35 +4012,37 @@ function build(h) {
       for (let j = 0; j < 5; j++)
         body('pine', j % 2 ? 0x34527d : trim, 0, 1.03 - j * 0.055, 0.2 - 0.143 * j, 0.229, 0.42, 0.29, -0.78);
   } else if (h == 2) {
-    body('rock', main, 0, 0.93, 0, 0.68, 0.92, 0.84);
-    body('oct', gold, 0, 1, 0.28, 0.66, 1, 0.44);
-    head('rock', 0xff7926, 0, -0.05, 0.16, 0.68, 0.66, 0.72);
-    head('cone4', gold, 0, -0.12, 0.6, 0.22, 0.44, 0.22, pi / 2);
+    body('cast', main, 0, 0.93, 0, 0.68, 0.92, 0.84);
+
+    head.skin('rock', 0xff7926, 0, -0.05, 0.16, 0.68, 0.66, 0.72);
+    head('cast',0xe89327,0,-.116,.533,.207,.142,.239,-.268)
+    head('pine',0x542131,0,-.187,.605,.127,.161,.141,2.38)
+    head('cast',0xb4521a,0,-.167,.502,.18,.082,.194)
     for (let d of sides) {
-      livingEye(rig,head.joint,d*.148,.005,.483,.14,.118,0xffac37,d*.23,.17)
-      head('oct', 0xffda49, d * 0.12, 0.3, 0.04, 0.18, 0.63, 0.18, -0.42, -0.45 * d);
+
+
       let wing = part('w', d * 0.24, 1, 0);
-      for (let j = 0; j < 5; j++)
-        wing(
-          'oct',
-          [0xffe572, 0xff932d, 0xff5221, 0xffa01f, 0xffd340][j],
-          d * (0.66 - 0.08 * j),
-          0.31 - 0.16 * j,
-          -0.045 * j,
-          0.36,
-          1.62 - j * 0.12,
-          0.32,
-          -0.1,
-          -d * (0.87 + 0.28 * j),
-        );
+      birdWing(wing,d,h)
+
+
+
+
+
+
+
+
+
+
+
+
       wing.end();
     }
     let t = part('tail', 0, 0.8, -0.25);
-    for (let d of [-1, 0, 1]) t('oct', d ? main : gold, d * 0.21, -0.19, -0.37, 0.25, 1.32, 0.19, 1.04, d * 0.3);
+    phoenixCrest(head,body,t)
     t.end();
     for (let j = 0; j < 5; j++)
       head(
-        'oct',
+        'vane',
         j % 2 ? 0xff8c32 : -0xffde80,
         (j - 2) * 0.084,
         0.294 - Math.abs(j - 2) * 0.047,
@@ -3683,17 +4053,17 @@ function build(h) {
         -0.68,
         -(j - 2) * 0.27,
       );
-    body('oct', -0xffed85, 0, 1.075, 0.445, 0.255, 0.48, 0.126);
+
   } else {
     let wide = large ? 1.22 : heavy ? 0.89 : 0.73;
     if (robe) {
-      body('cone6', main, 0, 0.706, 0, 1.04, 1.715, 0.91);
-      body('pillar', trim, 0, -.068, 0, 1, 0.098, 0.9);
-      body('cone4', dark, 0, 0.55, 0.24, 0.46, 1, 0.48);
-      for(let j=-3;j<=3;j++){
-       let u=j*.403
-       body('ribbon',j%2?trim:main,Math.sin(u)*.378,.338,Math.cos(u)*.365,j%2?.034:.193,.783,.064,-.237,0,u)
-      }
+      drape(body,1.053,.894,main,trim,hot,true,-.119)
+
+
+
+
+
+
 
     }
     ancientArmor(h,body,wide,.98,main,trim)
@@ -3705,12 +4075,12 @@ function build(h) {
     body('oct', hot, 0, 1, wide * 0.53, 0.134, 0.238, 0.135);
     let radius = large ? 1.11 : h == 10 ? 1.14 : 0.935;
     head('rock', h == 5 ? white : h == 10 ? 0xac682f : h == 14 ? 0xdedacc : main, 0, 0.01, 0, radius, 0.94, radius);
-    head('rock', h == 14 ? 0xeeeadb : ink, 0, -0.02, radius * 0.288, radius * 0.858, 0.59, radius * 0.51);
+    head.skin(humanFaces.includes(h)?'portrait':'rock', h == 14 ? 0xeeeadb : humanSkin[h]||ink, 0, -0.02, radius * 0.288, radius * 0.858, 0.59, radius * 0.51);
     for (let d of sides) {
       if (h == 14) head('rock', ink, 0.158 * d, 0.01, 0.489, 0.206, 0.24, 0.094);
-      livingEye(rig,head.joint,d*.167,.018,radius*.537,.228,h===10?.173:.123,eye,d*.227,h===10?.7:0)
 
-      if (![7, 10, 5, 9].includes(h))
+
+      if (!humanFaces.includes(h)&&![7,10,5,9,11,14].includes(h))
         head('oct', trim, d * 0.206, 0.144, radius * 0.443, 0.48, 0.079, 0.096, 0, d * 0.29);
       if ([0, 3, 11].includes(h))
         head('softbox', h == 11 ? dark : trim, d * 0.336, -0.106, 0.266, 0.149, 0.395, 0.185, 0.27, d * -0.14);
@@ -3773,7 +4143,7 @@ function build(h) {
     }
     if (!large && h !== 10) {
       let cape = part('cape', 0, 1.2, -0.25);
-      weave(cape,1.035,1.05,main,trim,hot);
+      drape(cape,1.035,1.05,main,trim,hot);
 
 
 
@@ -3914,6 +4284,7 @@ function build(h) {
         l.end();
       }
   refineHero(h,body,head);
+  nobleFinish(h,body,head)
   body.end();
   head.end();
   const width = [1, 0.94, 1, 1.08, 0.83, 1.04, 0.86, 0.96, 0.91, 1.02, 0.92, 1.05, 0.86, 1, 0.91, 1.028][h];
@@ -4078,11 +4449,11 @@ function sculptHero(h, part, rig) {
   function face(y, z = 0) {
     return (head = part('face', 0, y, z));
   }
-  function lens(p, x, y, z, w, c, angle = 0) {
-    p('gem', ink, x, y, z, w, w * 0.81, w * 0.58, 0, angle);
-    livingEye(rig,p.joint,x,y,z+w*.291,w*.91,w*.55,c,angle)
 
-  }
+
+
+
+
   function stone(p, x, y, z, w, k, c = gold) {
     let d = Math.sign(w);
     w = Math.abs(w);
@@ -4104,8 +4475,8 @@ function sculptHero(h, part, rig) {
     }
   }
   function gown(w, y, c, t, k) {
-    body('spire', c, 0, y * 0.5, 0, w, y, w * 0.791);
-    body('plate', t, 0, 0.093, 0, w, 0.079, w * 0.802);
+    drape(body,w,y,c,t,k,true,.032)
+
     for (let d of D)
       for (let i = 0; i < 3; i++) {
         let a = (i + 0.5) * 0.49;
@@ -4126,6 +4497,7 @@ function sculptHero(h, part, rig) {
   }
   function coat(w, y, c, t, k) {
     body('spire', c, 0, y * 0.68, 0, w, y * 0.797, w * 0.776, pi);
+    body.waist=[w,y]
     ancientArmor(h,body,w,y*.777,c,t)
     body('rock', c, 0, y * 0.778, 0, w * 1.078, y * 0.636, w * 0.812);
     body('pillar', ink, 0, y * 0.482, 0, w * 0.91, 0.154, w * 0.762);
@@ -4138,7 +4510,7 @@ function sculptHero(h, part, rig) {
   }
   function mantle(w, y, c, t, k) {
     let cape = part('cape', 0, y, -0.274);
-    weave(cape,w,y,c,t,k);
+    drape(cape,w,y,c,t,k);
 
 
 
@@ -4216,7 +4588,7 @@ function sculptHero(h, part, rig) {
     body('oct', ruby, 0, 0.554, 0.363, 0.431, 0.811, 0.127);
     stone(body, 0, 0.617, 0.439, 0.239, sun);
     head('rock', basalt, 0, 0.005, -0.037, 1.038, 0.985, 0.99);
-    head('rock', ink, 0, -0.078, 0.218, 0.948, 0.699, 0.684);
+    head.skin('rock', ink, 0, -0.078, 0.218, 0.948, 0.699, 0.684);
     head('spire', alloy, 0, 0.213, 0, 0.992, 0.429, 0.946);
     head('plate', copper, 0, 0.168, 0, 1, 0.072, 1);
     head('rock', ruby, 0, 0.482, -0.126, 0.223, 0.521, 0.788, 0.14);
@@ -4233,7 +4605,7 @@ function sculptHero(h, part, rig) {
         -0.45 - i * 0.12,
       );
     for (let d of D) {
-      livingEye(rig,head.joint,.21*d,-.004,.564,.341,.133,ember,d*.302)
+
 
 
       head('oct', gold, 0.247 * d, 0.141, 0.466, 0.635, 0.151, 0.133, 0, d * 0.383);
@@ -4345,8 +4717,8 @@ function sculptHero(h, part, rig) {
     for (let d of D) {
       head('disc', copper, d * 0.219, 0.029, 0.452, 0.438, 0.194, 0.438, pi / 2);
       head('disc', gold, d * 0.219, 0.029, 0.57, 0.405, 0.071, 0.405, pi / 2);
-      head('disc', ink, d * 0.219, 0.029, 0.599, 0.35, 0.052, 0.35, pi / 2);
-      livingEye(rig,head.joint,.219*d,.029,.664,.308,.304,d>0?ember:sun,0,1)
+      head.skin('disc', ink, d * 0.219, 0.029, 0.599, 0.35, 0.052, 0.35, pi / 2);
+
 
       head('pillar', copper, d * 0.452, 0, 0, 0.363, 0.118, 0.377, 0, pi / 2);
       head('rock', gold, d * 0.491, 0, 0, 0.171, 0.199, 0.199);
@@ -4370,51 +4742,130 @@ function sculptHero(h, part, rig) {
     }
     head('rock', 0xb9331a, 0, -0.26, 0.235, 0.89, 0.31, 0.59);
   } else if (h === 18) {
-    legs(0.241, 0.473, 0.251, 0x85232a, gold, 0.321, true);
-    legs(0.239, 0.45, 0.289, 0x85232a, gold, -0.365, true);
-    face(1.154, 0.438);
-    body('rock', 0xc63820, 0, 0.655, 0, 0.916, 0.932, 1.484);
-    body('rock', gold, 0, 0.717, 0.316, 0.644, 0.836, 0.883);
-    head('rock', 0xca3d24, 0, 0.018, 0, 1.036, 0.955, 1.084);
-    head('rock', 0xf17832, 0, -0.143, 0.442, 0.747, 0.364, 0.595);
-    head('rock', bronze, 0, -0.258, 0.45, 0.696, 0.223, 0.542);
-    for (let d of D) {
-      lens(head, d * 0.261, 0.057, 0.353, 0.236, sun, 0.3 * d);
-      head('gem', ink, 0.15 * d, -0.05, 0.661, 0.1, 0.079, 0.096);
-      head('pine', bone, d * 0.25, -0.246, 0.623, 0.096, 0.212, 0.142, pi);
-      head('pine', gold, d * 0.288, 0.392, -0.131, 0.219, 0.743, 0.25, -0.428, -0.37 * d);
-      let w = part('w', d * 0.287, 0.842, -0.103);
-      for (let j = 0; j < 4; j++) {
-        w(
-          'oct',
-          j % 2 ? 0xe9601c : 0xed3a1a,
-          d * (0.52 - j * 0.046),
-          0.434 - 0.046 * j,
-          0.099 - j * 0.204,
-          0.122,
-          1.392 - j * 0.162,
-          0.626,
-          0.04,
-          -d * 0.88,
-        );
-        twig(
-          w,
-          0x7d2827,
-          [0, 0.02, 0],
-          [d * (1.111 - j * 0.168), 0.944 - 0.18 * j, 0.168 - 0.26 * j],
-          0.079,
-          'spire',
-        );
-      }
-      twig(w, gold, [0, 0, 0], [d * 0.657, 0.852, 0.075], 0.132, 'spire');
-      w.end();
+// Salama, a narrow fire drake with a swept keel and segmented fan tail.
+    const wine=0x49172a,scarf=0x9b2330,cinnabar=0xdb3e1a,brass=0xffac49
+    face(1.194,.621)
+    body('cast',wine,0,.733,-.143,.412,.436,1.492,-.26)
+    body('cast',cinnabar,0,.82,.16,.449,.494,.883,-.223)
+    for(let i=0;i<8;i++){
+      let u=i/7,r=.389-u*.115
+      let z=.222+.379*u,y=.8+.36*u
+      body('cast',i%3===0?scarf:cinnabar,0,y,z,r,.302,r*.945)
+      body('cast',i%3===0?brass:0xff7734,0,y-.088,z+r*.28,r*.7,.127,.218,-.491)
+      if(i<6)body('ribbon',i%2?brass:scarf,0,y+.167,z-.126,.095,.34,.141,-.861)
     }
-    for (let j = 0; j < 6; j++)
-      body('pine', j % 2 ? ember : gold, 0, 1.24 - j * 0.061, 0.235 - j * 0.174, 0.179, 0.443, 0.248, -0.667);
-    let t = part('tail', 0, 0.581, -0.461);
-    twig(t, 0xd13620, [0, 0, 0], [0.106, 0.266, -0.817], 0.427, 'spire');
-    t('oct', ember, 0.128, 0.368, -0.868, 0.28, 0.618, 0.314, -0.739);
-    t.end();
+    for(let d of D){
+      for(let j=0;j<3;j++)for(let i=0;i<(body.fine?15:7);i++){
+        const f=i/(body.fine?15:7),r=.105+.108*Math.sin(f*2.7)
+        body('vane',j===0?brass:i%3===0?0x912332:cinnabar,d*r,.617+.225*f+.056*j,-.615+f*.899,.127,.233,.083,-1.45,-d*.223,d*.278)
+      }
+      for(let front of [-1,1]){
+        let leg=part('l',d*(front===1?.164:.153),front===1?.728:.637,front===1?.261:-.425)
+        let bend=[d*.119,-.211,-.157*front],toe=[.076*d,front===1?-.523:-.49,.044]
+        twig(leg,scarf,[0,0,0],bend,.143,'greave')
+        leg('bead',brass,...bend,.125,.129,.143)
+        twig(leg,wine,bend,toe,.081,'greave')
+        leg('cast',cinnabar,...toe,.127,.085,.169)
+        for(let i=-1;i<=1;i++)leg('pine',bone,toe[0]+i*.041,toe[1]-.041,.127,.041,.164,.051,1.96,0,i*.155)
+        leg.end()
+      }
+    }
+    head.skin('cast',0xba3022,0,0,0,.533,.396,.692)
+    head('cast',cinnabar,0,-.071,.248,.316,.181,.557,-.069)
+    head('cast',wine,0,-.139,.249,.301,.074,.555,-.059)
+    head('cast',brass,0,-.171,.227,.27,.073,.561,-.065)
+    for(let i=0;i<7;i++){
+      const u=i/6
+      body('cast',i%2?0xa6371c:0xed8338,0,.644+i*.057,.352+.221*u,.242-.084*u,.091,.169,-.331)
+      for(let d of [-1,1])body('ribbon',brass,d*.092,.669+i*.055,.409+.184*u,.016,.149,.032,.17,-d*.943)
+    }
+    head('ribbon',-0xffcd6e,0,.107,.232,.043,.292,.039,1.527)
+    for(let d of D){
+      head('cast',0x401324,d*.069,-.028,.475,.042,.032,.075,-.25)
+      for(let j=0;j<4;j++)head('pine',bone,d*(.131-.014*j),-.149,.227+.051*j,.031,.072-j*.006,.038,Math.PI)
+      head('ribbon',brass,d*.166,.106,.145,.058,.222,.082,-1.017,-d*.414)
+      for(let j=0;j<5;j++)head('vane',j%2?brass:scarf,d*(.203+.026*j),.063-j*.031,-.102,.098,.438-j*.031,.123,-1.17-j*.144,-d*.362)
+      const horn=f=>[d*(.133+f*.163-.071*Math.sin(5*f)),.117+.302*f,-.078-.462*f]
+      for(let j=0;j<9;j++){
+        twig(head,j>6?bone:j%3===0?brass:wine,horn(j/9),horn((j+1)/9),.139-.014*j,'greave')
+      }
+      const wing=part('w',d*.184,.899,.079)
+      const wrist=[d*.554,.54,-.061]
+      twig(wing,scarf,[0,0,0],wrist,.126,'greave')
+      wing('bead',brass,...wrist,.121,.121,.121)
+      wing('pine',bone,d*.57,.615,-.061,.067,.232,.077,-.174,-d*.433)
+      const tips=[[1.267,.782,-.293],[1.317,.437,-.545],[1.197,.15,-.75],[.931,-.005,-.856],[.547,-.186,-.93],[.023,-.28,-.601],[0,0,0]]
+      for(let j=0;j<tips.length;j++){
+        let end=tips[j].map((x,i)=>i===0?d*x:x)
+        twig(wing,j?wine:brass,wrist,end,.065-.003*j,'greave')
+        if(!j)continue
+        const first=tips[j-1].map((x,i)=>i===0?d*x:x)
+        const surface=(u,v)=>{
+          let a=Math.sin(u*Math.PI),t=v*(1-a*.22)
+          return [0,1,2].map(k=>wrist[k]+(first[k]*(1-u)+end[k]*u-wrist[k])*t+(k===2?.055*a*Math.sin(v*Math.PI):0))
+        }
+        let name='webbing'+j+'_'+d+'_'+wing.fine
+        Gm[name]??=foldedSurface(wing.fine?14:7,wing.fine?16:6,surface,d<0)
+        wing(name,j%2?0xb32629:0xde4222,0,0,0,1,1,1)
+        flourish(wing,brass,u=>surface(u,1),wing.fine?12:5,.012)
+        if(wing.fine)for(let k=1;k<5;k++)flourish(wing,k%2?scarf:cinnabar,v=>surface(k/5,v),8,.009)
+      }
+      wing.end()
+    }
+    const tail=part('tail',0,.591,-.548)
+    const spine=f=>[.511*f*f,.17*Math.sin(f*5)-.058*f,-1.448*f+.286*f*f*f]
+    for(let i=0;i<15;i++){
+       let v=i/15,r=.296-.258*v
+       twig(tail,i%3?scarf:brass,spine(v),spine(v+1/15),r,'greave')
+       let [x,y,z]=spine(v)
+       tail('vane',cinnabar,x,y+.51*r,z,r*.351,r*.939+.112,.14,-.738)
+    }
+    for(let i=-1;i<=1;i++)tail('vane',i?brass:ember,.565+i*.082,-.174,-1.22,.164,.426,.105,-1.36,-.606-i*.214)
+    tail.end()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   } else if (h === 19) {
     face(1.677);
     coat(0.75, 1.241, 0x61302c, 0xe89c3b, ember);
@@ -4439,7 +4890,7 @@ function sculptHero(h, part, rig) {
       head('oct', bone, 0.202 * j, 0.684 - 0.093 * Math.abs(j), -0.112, 0.119, 0.424, 0.129, -0.141, -j * 0.31);
     }
     for (let d of D) {
-      lens(head, d * 0.173, 0.021, 0.417, 0.247, ember, d * 0.361);
+
       head('pine', bone, d * 0.184, -0.282, 0.391, 0.114, 0.43, 0.117, pi, -d * 0.22);
       for (let j = 0; j < 3; j++)
         head('oct', j % 2 ? ember : gold, d * 0.273, -0.159 + j * 0.116, 0.321, 0.064, 0.292, 0.092, 0, d * 0.884);
@@ -4458,13 +4909,13 @@ function sculptHero(h, part, rig) {
     legs(0.239, 0.515, 0.362, 0x283962, bronze);
     coat(1.032, 1.086, 0x2d5076, steel, ice);
     head('rock', 0x2f4366, 0, 0.043, 0, 1.13, 0.895, 1.019);
-    head('rock', ink, 0, -0.038, 0.209, 1.049, 0.651, 0.68);
+    head.skin('rock', ink, 0, -0.038, 0.209, 1.049, 0.651, 0.68);
     head('spire', steel, 0, 0.289, 0, 1.148, 0.348, 1.113);
     head('plate', 0x315487, 0, 0.167, 0, 1.17, 0.16, 1.125);
     head('rock', 0xbb8652, 0, -0.126, 0.583, 0.244, 0.203, 0.229);
     stone(head, 0, 0.231, 0.553, 0.25, ice);
     for (let d of D) {
-      lens(head, d * 0.213, 0.017, 0.504, 0.197, ice, 0.13 * d);
+
       twig(head, bone, [d * 0.456, 0.217, 0], [d * 0.746, 0.274, 0], 0.218, 'spire');
       twig(head, bone, [d * 0.723, 0.268, 0], [d * 0.781, 0.567, 0], 0.163, 'pine');
       for (let j = 0; j < 3; j++) {
@@ -4507,9 +4958,9 @@ function sculptHero(h, part, rig) {
     for (let d of D) t('oct', 0x4bdddb, d * 0.215, -0.356, -0.78, 0.31, 0.818, 0.185, -0.617, -0.73 * d);
     t.end();
     head('rock', aqua, 0, 0, 0, 0.934, 0.957, 0.87);
-    head('rock', night, 0, -0.043, 0.238, 0.834, 0.723, 0.591);
+    head.skin(humanFaces.includes(h)?'portrait':'rock', humanSkin[h], 0, -0.043, 0.238, 0.834, 0.723, 0.591);
     for (let d of D) {
-      lens(head, d * 0.169, 0, 0.478, 0.189, ice, -0.095 * d);
+
       for (let j = 0; j < 5; j++)
         head(
           'oct',
@@ -4565,13 +5016,13 @@ function sculptHero(h, part, rig) {
     body('rock', gold, 0, 0.491, 0.661, 0.346, 0.273, 0.185);
     body('plate', 0x497ba6, 0, 1.153, 0, 1.724, 0.165, 1.455);
     body('plate', steel, 0, 1.067, 0, 1.783, 0.064, 1.476);
-    head('rock', 0x7fa8bd, 0, 0, 0, 1.308, 1.132, 1.148);
+    head.skin('rock', 0x7fa8bd, 0, 0, 0, 1.308, 1.132, 1.148);
     head('rock', night, 0, -0.008, 0.627, 0.363, 0.19, 0.215);
     head('rock', 0x1e3968, 0, 0.493, -0.021, 1.015, 0.423, 1.008);
     head('plate', 0x245590, 0, 0.455, 0.027, 1.221, 0.105, 1.08);
     head('silk', white, 0, 0.731, -0.081, 0.317, 0.333, 0.301);
     for (let d of D) {
-      lens(head, d * 0.259, 0.151, 0.428, 0.161, ice, d * 0.207);
+
       head('rock', 0xb7d2df, d * 0.169, -0.104, 0.468, 0.553, 0.343, 0.471);
       head('pine', bone, d * 0.314, -0.473, 0.572, 0.233, 0.791, 0.234, pi - 0.18, d * 0.156);
       for (let j = 0; j < 3; j++)
@@ -4596,12 +5047,12 @@ function sculptHero(h, part, rig) {
     coat(0.766, 1.359, steel, gold, ice);
     mantle(1, 1.268, 0x2f62bc, white, ice);
     head('rock', gold, 0, 0, 0, 0.954, 0.962, 0.909);
-    head('rock', night, 0, -0.024, 0.215, 0.851, 0.714, 0.576);
+    head.skin(humanFaces.includes(h)?'portrait':'rock', humanSkin[h], 0, -0.024, 0.215, 0.851, 0.714, 0.576);
     head('spire', white, 0, 0.241, 0, 1.011, 0.393, 0.937);
     head('plate', gold, 0, 0.171, 0, 1.013, 0.071, 0.951);
     stone(head, 0, 0.184, 0.491, 0.268, ice);
     for (let d of D) {
-      lens(head, d * 0.181, 0.009, 0.465, 0.215, ice, d * 0.329);
+
       for (let i = 0; i < 4; i++) {
         head('rock', i % 2 ? 0xe59124 : gold, d * 0.392, -0.131 - i * 0.176, 0.083 - i * 0.039, 0.221, 0.313, 0.191);
         head(
@@ -4618,19 +5069,19 @@ function sculptHero(h, part, rig) {
         );
       }
       let w = part('w', d * 0.216, 1.236, -0.253);
-      for (let i = 0; i < 6; i++)
-        w(
-          'oct',
-          i % 2 ? 0x93d8f6 : white,
-          d * (0.671 - i * 0.069),
-          0.296 - i * 0.131,
-          -0.085 * i,
-          0.225,
-          1.953 - i * 0.126,
-          0.266,
-          -0.326,
-          -d * (0.762 + 0.194 * i),
-        );
+      birdWing(w,d,h)
+
+
+
+
+
+
+
+
+
+
+
+
       w.end();
       let a = arm(d, 0.414, 1.322, 0.262, 0x5773a1, gold);
       if (d === 1) {
@@ -4651,14 +5102,14 @@ function sculptHero(h, part, rig) {
     legs(0.152, 0.547, 0.198, night, ash, 0, true);
     mantle(0.931, 1.119, 0x2a233e, 0x615799, violet);
     head('rock', 0x2e244e, 0, 0.033, 0, 0.966, 1.024, 0.926);
-    head('rock', ink, 0, -0.013, 0.216, 0.908, 0.73, 0.664);
+    head.skin('rock', ink, 0, -0.013, 0.216, 0.908, 0.73, 0.664);
     head('pine', steel, 0, -0.135, 0.646, 0.363, 0.579, 0.264, 1.916);
     head('oct', night, 0, -0.147, 0.632, 0.247, 0.411, 0.163, 1.91);
     for (let d of D) {
-      lens(head, d * 0.217, 0.051, 0.451, 0.201, pink, d * 0.341);
+
       for (let j = 0; j < 4; j++)
         head(
-          'oct',
+          'vane',
           j % 2 ? 0x4c4875 : 0x282f52,
           d * (0.319 + 0.043 * j),
           0.206 - j * 0.107,
@@ -4673,7 +5124,7 @@ function sculptHero(h, part, rig) {
       let a = arm(d, 0.389, 1.174, 0.207, night, 0x726693);
       for (let j = 0; j < 4; j++)
         a(
-          'oct',
+          'vane',
           j % 2 ? 0x574b83 : night,
           d * (0.166 + 0.039 * j),
           -0.166 + j * 0.038,
@@ -4723,7 +5174,7 @@ function sculptHero(h, part, rig) {
     head('pine', 0x593480, 0, 0.356, -0.293, 0.717, 0.928, 0.809, -0.819);
     head('rock', ink, 0, -0.036, 0.249, 1.038, 0.929, 0.804);
     for (let d of D) {
-      livingEye(rig,head.joint,d*.192,.006,.656,.325,.127,violet,d*.314)
+
 
       for (let j = 0; j < 3; j++) {
         head(
@@ -4785,7 +5236,7 @@ function sculptHero(h, part, rig) {
     stone(head, 0, 0.181, 0.482, 0.18, pink);
     head('rock', 0xe54196, 0, 0.478, -0.119, 0.576, 0.516, 0.521);
     for (let d of D) {
-      lens(head, d * 0.174, 0.021, 0.475, 0.183, pink, d * 0.216);
+
       head('girdle', gold, d * 0.457, -0.121, 0.101, 0.181, 0.357, 0.413);
       let cape = part('w', d * 0.258, 1.088, -0.156);
       for (let i = 0; i < 3; i++)
@@ -4820,7 +5271,7 @@ function sculptHero(h, part, rig) {
     head('silk', 0x421870, 0, 0.1, 0, 1.13, 1.127, 1.151);
     head('silk', ink, 0, 0.115, 0.259, 1.122, 1.082, 0.844);
     head('girdle', gold, 0, 0.138, 0.608, 0.863, 0.72, 0.993);
-    livingEye(rig,head.joint,0,.138,.735,.731,.606,violet,0,.87)
+
 
 
 
@@ -4873,11 +5324,11 @@ function sculptHero(h, part, rig) {
         if (i === 2)
           twig(body, lime, [x * 0.564, 0.64 + y * 0.594, z - 0.06], [x * 0.915, 0.65 + y, z - 0.361], 0.108, 'pine');
       }
-    head('rock', 0xab7346, 0, 0, 0, 1.034, 0.857, 0.858);
+    head.skin('rock', 0xab7346, 0, 0, 0, 1.034, 0.857, 0.858);
     head('rock', bone, 0, -0.153, 0.208, 0.85, 0.508, 0.684);
     head('rock', ink, 0, -0.082, 0.521, 0.235, 0.175, 0.203);
     for (let d of D) {
-      lens(head, d * 0.225, 0.04, 0.364, 0.208, lime, 0.013 * d);
+
       head('silk', bronze, d * 0.352, 0.26, 0.081, 0.242, 0.235, 0.133);
     }
   } else if (h === 29) {
@@ -4887,12 +5338,12 @@ function sculptHero(h, part, rig) {
     for (let j = 0; j < 3; j++)
       body('plate', j === 1 ? gold : bronze, 0, 0.557 + j * 0.124, 0, 0.876 + j * 0.043, 0.126, 0.774);
     head('silk', 0xd88a36, 0, -0.036, 0, 1.046, 1.007, 0.939);
-    head('rock', night, 0, -0.037, 0.221, 1.024, 0.806, 0.793);
+    head.skin('rock', night, 0, -0.037, 0.221, 1.024, 0.806, 0.793);
     head('plate', gold, 0, 0.277, 0, 1.476, 0.125, 1.438);
     for (let i = 0; i < 4; i++)
       head('spire', i % 2 ? 0xebab46 : 0xcc7b23, 0, 0.33 + i * 0.114, 0, 1.101 - i * 0.2, 0.186, 1.101 - i * 0.2);
     for (let d of D) {
-      lens(head, d * 0.162, -0.009, 0.548, 0.198, sun);
+
       for (let j = 0; j < 3; j++)
         twig(
           head,
@@ -4930,11 +5381,11 @@ function sculptHero(h, part, rig) {
     body('rock', 0x69a946, 0, 0.791, -0.477, 0.741, 0.812, 1.049, 0.541);
     for (let j = 0; j < 5; j++)
       body('plate', j % 2 ? 0x406d39 : 0xa1d857, 0, 0.914 + j * 0.117, 0.019, 0.517, 0.059, 0.569, 0.143);
-    head('oct', 0x95c545, 0, 0.089, 0.033, 1.373, 0.792, 0.831);
+    head.skin('oct', 0x95c545, 0, 0.089, 0.033, 1.373, 0.792, 0.831);
     head('oct', 0x467c32, 0, -0.052, 0.124, 0.622, 0.737, 0.541);
     for (let d of D) {
-      lens(head, d * 0.345, 0.118, 0.245, 0.35, lime, 0.376 * d);
-      head('oct', ink, d * 0.336, 0.12, 0.378, 0.037, 0.13, 0.03, 0, d * 0.314);
+
+
       twig(head, 0xd2db4a, [d * 0.143, 0.244, -0.022], [d * 0.366, 0.839, 0.164], 0.042, 'spire');
       head('oct', bone, d * 0.125, -0.224, 0.261, 0.118, 0.35, 0.12, -0.317, -d * 0.365);
       for (let z of [-0.322, 0.213]) {
@@ -4969,11 +5420,11 @@ function sculptHero(h, part, rig) {
     legs(0.246, 0.917, 0.221, bronze, gold, -0.421, true);
     body('rock', 0x774632, 0, 1.032, 0, 0.876, 0.886, 1.623);
     body('rock', 0x7d5032, 0, 1.262, 0.354, 0.661, 1.005, 0.695, 0.276);
-    head('rock', 0x945c42, 0, 0.013, 0.046, 0.866, 0.808, 0.976);
+    head.skin('rock', 0x945c42, 0, 0.013, 0.046, 0.866, 0.808, 0.976);
     head('rock', bone, 0, -0.157, 0.421, 0.534, 0.456, 0.555);
     head('rock', ink, 0, -0.143, 0.671, 0.292, 0.179, 0.122);
     for (let d of D) {
-      lens(head, d * 0.221, 0.065, 0.37, 0.164, ice, d * 0.171);
+
       head('oct', 0x9f653b, d * 0.442, 0.172, -0.045, 0.256, 0.512, 0.177, -0.233, -d * 0.975);
       for (let j = 0; j < 4; j++)
         body(
@@ -5011,6 +5462,7 @@ function sculptHero(h, part, rig) {
   }
   if (rig.grip) braceGrip({ rig }, h === 17 ? 1 : 0);
   refineHero(h,body,head);
+  nobleFinish(h,body,head)
   body.end();
   head.end();
 }
@@ -5583,8 +6035,8 @@ function choreograph(model, h, time, seed, run = 0, action = null, fl = 0, death
   const side=h%2?-1:1, scan=side*rest*follow
   if(rig.gaze){
     let u=(t*1.07+h*.581+13)%(3.18+.41*(h%4))
-    const blink=Math.max(pulse(u-.34,.074,.019,.106),h%3===0?pulse(u-.65,.066,.015,.11):0)
-    rig.gaze.set(rest*(side*look*.32+.034*Math.sin(t*5)),rest*(.073*Math.sin(1.6*t)-.19*interest),Math.max(blink,sink))
+    const blink=h===30?0:Math.max(pulse(u-.34,.074,.019,.106),h%3===0?pulse(u-.65,.066,.015,.11):0)
+    rig.gaze.set(rest*(side*look*(rig.eyeStyle==='bird'?.075:rig.eyeStyle==='animal'?.122:.214)+.034*Math.sin(t*5)),rest*(.073*Math.sin(1.6*t)-.19*interest),Math.max(blink,sink))
   }
   turn+=.105*scan-.083*interest*side
   tilt+=.018*scan
@@ -5632,6 +6084,7 @@ function choreograph(model, h, time, seed, run = 0, action = null, fl = 0, death
       az = d * (0.26 + wing + Math.sin(t * (h===2?4.7:5.2)) * (0.36 + run * 0.34));
       ay = d*(run*.18+.14*Math.cos(t*4.7-.58));
     }
+    if(h===18&&l.r==='w'){az=d*(.132+wing*.43+.354*Math.sin(4.31*t));ay=d*(.07+.117*Math.cos(4.31*t-.5))}
     obj.rotation.set(ax, ay, az, 'YXZ');
   }
   if (rig.face)
@@ -5642,6 +6095,10 @@ function choreograph(model, h, time, seed, run = 0, action = null, fl = 0, death
     );
   if (rig.tail)
     rig.tail.rotation.set(0.21 * Math.cos(t * 4) - push * 0.5, 0.37 * Math.sin(t * 3.2), 0.11 * Math.cos(beat));
+  if(h===18){
+    rig.face.rotation.x+=.053*Math.sin(t*2.53)
+    rig.tail.rotation.set(.132*Math.cos(t*2.63),.39*Math.sin(2.42*t),.103*Math.cos(t*2.03))
+  }
   if (rig.orb) {
     rig.orb.rotation.y = t * 1.75;
     rig.orb.position.y = 1.8 + breath * 0.12;
@@ -8346,20 +8803,24 @@ vec3 castLight(vec3 world,vec3 norm){
 `
 vertexMat.onBeforeCompile=s=>{
  Object.assign(s.uniforms,atelier.uniforms)
- s.vertexShader=`attribute vec3 finishType;
+ s.vertexShader=`attribute vec3 finishType;attribute vec2 cutUV;varying vec2 sewingUV;
  uniform float aTime;
  varying vec3 loomP,loomType,loomGlow;
  ${reflectedCast}
  `+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
- loomP=position;loomType=finishType;
- if(finishType.z>.5){
+ sewingUV=cutUV;loomP=position;loomType=finishType;
+ if((finishType.z== -3.||finishType.z>.5) && position.y<0.){
    float drop=max(0.,-position.y);
    float swing=aTime*2.85-drop*4.6+position.x*2.;
    transformed.z+=drop*drop*(.057*sin(swing)+.028*sin(2.32*swing));
    transformed.x+=.053*drop*sin(aTime*2.-drop*3.);
  }
+ if(finishType.z== -2.){
+   float tip=smoothstep(.35,1.,cutUV.y);
+   transformed.z+=tip*.012*sin(3.2*aTime+position.x*5.+position.y);
+ }
  loomGlow=castLight((modelMatrix*vec4(transformed,1.)).xyz,normalize(transformedNormal));`)
- s.fragmentShader=`varying vec3 loomP,loomType,loomGlow;
+ s.fragmentShader=`varying vec2 sewingUV;varying vec3 loomP,loomType,loomGlow;
  uniform sampler2D velvet;
  `+s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
  vec2 grainUV=loomP.xy+loomP.z*vec2(.31,.77);
@@ -8369,7 +8830,50 @@ vertexMat.onBeforeCompile=s=>{
  float nearView=1.-smoothstep(.75,2.,length(fwidth(weave)));
  float thread=sin(weave.x)*sin(weave.y)*nearView;
  diffuseColor.rgb*=occ*(1.+grain.r*.18+thread*.042*(1.-metal));
- roughnessFactor=clamp(mix(.69,.245,metal)+grain.r*.19,.195,.84);`)
+ roughnessFactor=clamp(mix(.69,.245,metal)+grain.r*.19,.195,.84);
+// Texture density follows actual projected size so fine threads fade cleanly at combat distance.
+ vec2 st=sewingUV;
+ float kind=-loomType.z;
+ float frequency=max(length(fwidth(st)),.0001);
+ if(kind>1.5&&kind<2.5){
+   float side=st.x*2.-1.,dist=abs(side),shaft=1.-smoothstep(.028,.073,dist);
+   float phase=st.y*46.-dist*(3.46-1.6*st.y)-side*.285;
+   float comb=cos(phase*6.28318)*(.5+.5*cos(phase*1.874));
+   float bands=smoothstep(.745,.79,st.y)-smoothstep(.812,.836,st.y);
+   float featherClose=1.-smoothstep(.012,.065,frequency);
+   diffuseColor.rgb*=.72+.38*st.y+.091*side+comb*.35*featherClose;
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.844,.535),.36*bands+.65*shaft);
+   diffuseColor.rgb+=vec3(.063,.087,.142)*(1.-dist)*st.y;
+   roughnessFactor=.39+.13*comb*featherClose;
+ }else if(kind>2.5&&kind<3.5){
+   float x=abs(st.x-.5)*2.,y=st.y;
+   float seam=max(smoothstep(.913,.928,x)-smoothstep(.989,1.,x),smoothstep(.87,.884,y)-smoothstep(.979,.992,y));
+   float chevron=abs(fract(st.x*14.)-.5)*2.;
+   float leaf=abs(chevron-abs(y-.925)*17.5);
+   float needle=1.-smoothstep(.063,.149,leaf);
+   float selvedge=1.-smoothstep(.004,.01,min(abs(x-.94),min(abs(y-.97),abs(y-.878))));
+   float damask=abs(sin(st.x*41.)*sin(st.y*22.)+.44*cos(22.*st.y+4.*sin(25.*st.x)));
+   float motif=(1.-smoothstep(.036,.105,abs(damask-.56)))*(1.-smoothstep(.01,.048,frequency));
+   float braid=max(seam*(.241+.716*needle),selvedge);
+   diffuseColor.rgb*=.819+.207*sin(6.283*st.x*7.)+.224*motif;
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.967,.639,.282),braid*.91);
+   roughnessFactor=.74-braid*.43;
+ }else if(kind>3.5&&kind<4.5){
+   float ray=st.x*6.283;
+   float vein=abs(sin(ray*12.+.77*cos(st.y*11.)));
+   float fillet=1.-smoothstep(.037,.148,vein);
+   float trim=1.-smoothstep(.015,.033,min(abs(st.y-.284),abs(st.y-.78)));
+   float engrave=(1.-smoothstep(.025,.069,frequency))*(trim+.39*fillet);
+   diffuseColor.rgb*=1.-.19*engrave;
+   diffuseColor.rgb+=vec3(.28,.158,.057)*engrave;
+   roughnessFactor-=.09*engrave;
+ }else if(kind>4.5&&kind<5.5){
+   float v=st.y,w=st.x*13.+.22*sin(v*13.);
+   float scars=smoothstep(.91,1.,cos(w*6.283));
+   diffuseColor.rgb*=.52+.46*v+.21*scars*(1.-smoothstep(.029,.144,frequency));
+   diffuseColor.rgb+=vec3(.182,.029,.004)*v;
+ }
+`)
  .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
  metalnessFactor=.026+.59*metal;`)
  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
@@ -9131,8 +9635,8 @@ function selectModel(id) {
     stage.remove(actor.g);
     actor.om.dispose();
   }
-  actor = build(id);
-  actor.g.scale.setScalar(2.53 / HT[id]);
+  actor = build(id,true);
+  actor.g.scale.setScalar((id===18?2.16:id===2?2.26:id===23?2.42:2.53)/HT[id]);
   actor.g.rotation.y = spin;
   stage.add(actor.g);
   contactShade(actor.g, 2.5);
@@ -9204,7 +9708,7 @@ function renderMenu(t, dt) {
   skyPlane.scale.set(Math.max(72, frustum * aspect * 7), Math.max(36, frustum * 6), 1);
   poseYaw +=
     ((stageAnim && stageAnim.kind === 'attack' && H[featured].r > 1 ? 0.69 : 0) - poseYaw) * Math.min(1, dt * 8);
-  spin += (-0.21 + poseYaw + userYaw + Math.sin(0.62 * s) * 0.09 + pointerX * 0.26 - spin) * Math.min(1, 8 * dt);
+  spin += ((featured===18?-.779:-.21) + poseYaw + userYaw + Math.sin(0.62 * s) * 0.09 + pointerX * 0.26 - spin) * Math.min(1, 8 * dt);
   actor.g.rotation.y = spin;
   choreograph(actor, featured, s, 0, 0, stageAnim);
   stageKey.castShadow = !!ST.sh;
@@ -9381,6 +9885,41 @@ function openHeroes(id = featured) {
   paintBook();
   tone(400);
 }
+// The codex is the only place that presents these personal histories.
+const legends=[
+ 'Когда рухнули ворота Латунного города, Игнис встал в проломе. До рассвета кузнецы трижды меняли ему щит.',
+ 'Кайра вела календарь падающих звёзд. В ночь осады она зачеркнула завтрашнюю дату, и небо над вражеским лагерем вспыхнуло.',
+ 'После каждого возрождения Феникс забывает одно имя. Кайра вышивает их на подкладке своего плаща.',
+ 'Внутри щита Глациуса застыла последняя волна, накрывшая Северный порт. Иногда в ней ещё звонит корабельный колокол.',
+ 'Фрея училась стрелять в пургу по звону колокола. Однажды её стрела вернулась с обрывком паруса.',
+ 'Перед подъёмом путники оставляют Йети рукавицу. По её запаху он находит хозяина под любой толщей снега.',
+ 'Умбра выкупила свою тень у Жнеца за семь лет жизни. С тех пор берётся лишь за те заказы, где платят годами.',
+ 'Утонувшая певица отдала морю лицо в обмен на последний куплет. Его до сих пор слышат перед крушением корабля.',
+ 'Дриада вырастила лечебный сад на пепелище Латунного города. Первым зацвёл обломок щита Игниса.',
+ 'Когда лес вырубили, Древень собрал корни соседей и отправился искать для них новую землю. Где он ночует, там вырастает роща.',
+ 'Росток пророс сквозь крышку сундука с реликвиями. Теперь он изо всех сил старается понять, почему его тоже взяли в поход.',
+ 'Рагнар запечатал в доспехах сердце вулкана. Каждую весну из пустого шлема сыплется тёплый пепел.',
+ 'Метель хранит ключ от зимы. На нём висит детская варежка, которую она так и не решилась вернуть хозяину.',
+ 'Лиса украла огонёк с погребальной ладьи. Теперь за ней идут души, которым ещё рано переправляться.',
+ 'На поясе Некроманта висит связка ключей от склепов. На каждом выгравированы имя покойного и срок возвращения.',
+ 'Волк вёл беженцев через перевал семь ночей. На восьмую Фрея заметила в его следах отпечатки человеческих ступней.',
+ 'Рагнар ковал оружие для обеих сторон осады. Увидев руины родной кузни, он впервые поднял молот против собственных клинков.',
+ 'Искра собрала арбалет из деталей башенных часов. Он всегда стреляет трижды, даже когда в колчане одна стрела.',
+ 'Салама вылупилась в дымоходе кузни Рагнара. Змейкой проскальзывая между мехами, она научилась раздувать огонь одним выдохом.',
+ 'Шаман носит маску из обожжённой коры. Сквозь неё он слышит разговор углей и знает, какой костёр погаснет первым.',
+ 'Торв срубил мачту тонущего корабля и на ней вывез команду. С тех пор топоры служат ему и вёслами.',
+ 'Наяда собирает в раковины последние вздохи утонувших. На приливе она дарит их тем, кто ещё держится на воде.',
+ 'Когда Северный порт ушёл под лёд, Бивень пробил в нём первую полынью. Рыбаки до сих пор чистят её каждую зиму.',
+ 'На каждом пере Валькирии записано имя павшего воина. Перед боем она шепчет их по одному, начиная с самых молодых.',
+ 'Ворон был гонцом осаждённого города. Под перьями он до сих пор носит приказ об отступлении, опоздавший на один день.',
+ 'В капюшоне Жнеца пусто. Должники слышат оттуда собственный голос, называющий точное число оставшихся им рассветов.',
+ 'Мираж ослепла, когда разбила зеркало Оракула. Шёлковая повязка дрожит от движения воздуха и выдаёт ей каждый замах.',
+ 'Вместо лица у Оракула небесные часы. После удара Миража её стрелки застыли за миг до конца света.',
+ 'Терн зимовал в оружейной мастерской. По весне кузнецы недосчитались сотни игл, а у Терна вырос новый ряд колючек.',
+ 'Пасечник вывез из горящего города один улей. По вкусу мёда из него можно узнать, какие сады когда-то цвели на этих улицах.',
+ 'Богомол сторожит тропу к первому улью. Между его серпами свободно пролетает пчела. Стрела падает на землю двумя половинками.',
+ 'Громолист каждую весну сбрасывает рога на вершине холма. Из них вырастают деревья, в которые дважды бьёт молния.'
+]
 function paintBook() {
   let h = featured,
     q = H[h],
@@ -9390,6 +9929,7 @@ function paintBook() {
   $('citList').innerHTML =
     `<div class="citRow"><h2>Герои</h2><button class="itemsTab" onclick="catalog()">Предметы · 40</button><small>${h + 1} / ${H.length}</small></div><div class="citTabs">${each.map((k) => `<button aria-label="${F[k].n}" title="${F[k].n}" class="${k === q.f ? 'isActive' : ''}" onclick="openHeroes(${H.findIndex((v) => v.f === k)})" style="--cc:${F[k].c}">${icon(k)}</button>`).join('')}</div><div class="citGrid">${list.map((i) => `<button class="${i === h ? 'isActive' : ''}" onclick="openHeroes(${i})" style="--cc:${f.c}"><img alt="" src="${portrait(i)}"><span>${H[i].n}</span></button>`).join('')}</div>`;
   $('citDetail').innerHTML = `<div class="citEyebrow" style="color:${f.c}">${f.n} · ${q.role}</div><h2>${q.n}</h2>
+ <div class="chronicle"><span>Предание</span>${legends[h]}</div>
  <p><span style="color:${inks[q.c-1]}">${rar[q.c-1]}</span> · ${q.weapon} · броня ${q.ar} · ${money(q.c)}</p>
  <div class="citMetrics">${[
    ['tank', q.hp, 'Здоровье'],
@@ -9401,6 +9941,7 @@ function paintBook() {
    .join('')}</div>
  <div class="citMoves">${['sk', 'ul'].map((k) => `<button onclick="showcase('${k}')"><div><small>${k === 'sk' ? 'Навык · ' + q.m + ' маны' : 'Ультимейт'}</small><b>${q[k].n}</b><p>${k==='sk'?DK[q[k].k]+' · '+q[k].v.join(' / '):ultLabel(h,1)}</p></div>${icon('play')}</button>`).join('')}</div>
  <button class="citPrimary" onclick="showcase('attack')">${icon('atk')}Показать атаку</button>`;
+  $('citDetail').scrollTop=0;
 }
 function menuKey(e) {
   if (e.repeat || screenMode === 'game' || e.ctrlKey || e.altKey) return;

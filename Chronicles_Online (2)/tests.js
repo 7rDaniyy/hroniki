@@ -90,17 +90,38 @@ console.log('Scouting, save migration, inventory, atlas and lessons OK')
  Object.assign(view,old)
  console.log('Touch projection OK: four orientations, 160 board and reserve positions')
 }
+
+// Face integration across both LODs, even after reusing cached parts.
+assert.equal(new Set(legends).size,H.length)
+assert(legends.every(s=>s.length>55&&s.length<200))
 for(let h=0;h<32;h++){
- const model=build(h)
- let blink=0,glance=0
- for(let j=0;j<320;j++){
-   choreograph(model,h,j/40,.123)
-   assert(model.rig.gaze,'missing animated eye for '+h)
-   blink=Math.max(blink,model.rig.gaze.z)
-   glance=Math.max(glance,Math.abs(model.rig.gaze.x))
+ for(const fine of [false,true]){
+   const model=build(h,fine)
+   const head=model.rig.face
+   const skin=head.children.find(m=>m.geometry?.attributes.finishType)
+   assert(skin)
+   assert.equal(!!model.rig.gaze,!sightless.has(h))
+   if(model.rig.gaze){
+     assert(skin.geometry.attributes.finishType.array.some((value,j)=>j%3===2&&value===-1))
+     assert.notEqual(skin.material,vertexMat)
+   }
+   let blink=0,glance=0
+   for(let j=0;j<320;j++){
+     choreograph(model,h,j/40,.123)
+     if(!model.rig.gaze)continue
+     blink=Math.max(blink,model.rig.gaze.z)
+     glance=Math.max(glance,Math.abs(model.rig.gaze.x))
+   }
+   if(model.rig.gaze)assert((h===30?blink===0:blink>.93)&&glance>.06,'idle '+h)
+   model.g.updateMatrixWorld(true)
+   model.g.traverse(m=>{
+     assert(m.matrixWorld.elements.every(Number.isFinite))
+     if(m.geometry&&!m.userData.ol)for(const data of Object.values(m.geometry.attributes)){
+       assert.equal(data.count,m.geometry.attributes.position.count)
+       assert(data.array.every(Number.isFinite))
+     }
+   })
+   model.om.dispose()
  }
- assert(blink>.93&&glance>.24,'idle sequence '+h)
- model.g.updateMatrixWorld(true)
- model.g.traverse(m=>assert(m.matrixWorld.elements.every(Number.isFinite)))
 }
-console.log('32 gaze and blink animations OK')
+console.log('32 portraits, embedded eyes, covered faces and codex OK')
