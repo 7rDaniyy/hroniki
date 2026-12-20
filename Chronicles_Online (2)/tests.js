@@ -1,0 +1,59 @@
+startNew();rnd=4;ref();assert.equal(offer.length,3);let old=offer.join();offer=[];assert(restore());assert.equal(offer.join(),old);takeLoot(0);
+sel=G[1][2];selp();wear(0,0);assert.equal(sel.gear.length,1);wear(0,1);assert.equal(bag.length,1);
+bag=[21,33,38];wear(0);wear(0);wear(0);save();restore();assert.equal(G[1][2].gear.length,3);
+fight();activate(U[0],21);assert(U[0].ready[21]);while(busy)step();finishEnd();sel=G[1][2];sellSel();assert.equal(bag.length,3);
+console.log('offline OK')
+startNew();let d={teams:[[{h:27,s:2,gear:[38]}],[{h:9,s:2,gear:[32]}]],seed:7,a:0,b:1,sign:1};
+receive({type:'draft',slot:0,round:2,cards:[d.teams[0],d.teams[1]],scores:[{name:'a',slot:0},{name:'b',slot:1}]});
+receive({type:'duel',duel:d,start:0,stamp:0});while(busy)step();console.log('online OK',tick)
+for(let h=0;h<32;h++){
+ clrFX();clr();let m={...d,teams:[[{h,s:2,gear:[16,26,32]}],[{h:(h+1)%32,s:2,gear:[37]}]]};
+ deployDuel(m);for(let u of U){u.hp=Math.floor(u.mx*.45);u.y=u.t==='p'?4:3}
+ for(let i=0;i<21;i++){if(busy)step();anim(.05,i*100);for(let f of FX)f.u(f.m,i/21)}
+}
+console.log('32 animations OK')
+for(let s of [1,2,3])for(let i=0;i<8;i++){
+ clrFX();clr();let m={...d,teams:[0,1].map(k=>[0,1,2,3].map(j=>({h:(i*4+j+k*7)%32,s,gear:j===0?[i+8*(s-1)*2]:[]}))),seed:i+431};
+ let expected=engine.simulate(m);deployDuel(m);while(busy)step();
+ assert.equal(tick,expected.tick);assert.equal(alive('p').reduce((s,u)=>s+u.hp,0)-alive('e').reduce((s,u)=>s+u.hp,0),expected.diff)
+}
+console.log('client & server in sync')
+online=false;startNew();sel=G[1][2];B[1]={h:0,s:1,gear:[11]};B[0]={h:0,s:1,gear:[12]};sel.gear=[21];merge();assert.equal(sel.s,2);assert.deepEqual(sel.gear,[21]);assert.deepEqual(bag.sort(),[11,12]);
+let unit=mk('p',27,2,4,4),en=[mk('e',0,1,1,4),mk('e',0,1,0,4)];U=[unit,...en];for(let o of U)mkv(o,o.x,o.y,o.t);
+unleashed(unit,ultTargets(unit,en,en[0]));assert.equal(en[0].st,18);assert(en[0].hp<en[0].mx);assert.equal(en[1].st,0);assert.equal(en[1].hp,en[1].mx);
+assert.equal(new Set(relics.map(d=>relicGlyph(d.id))).size,40);
+console.log('merge, loot, Oracle OK')
+for(let h=0;h<32;h++)for(let big of [false,true]){
+ clrFX();let source={h,v:{g:{position:new THREE.Vector3(0,0,0)}}}
+ spellFX(source,big,[new THREE.Vector3(.2,.3,.4),new THREE.Vector3(-1,.3,1)])
+ assert(FX[0].m.children.length>0)
+ for(let t of [.01,.23,.47,.8,1]){
+  for(let f of FX)f.u(f.m,t)
+  FX[0].m.updateMatrixWorld(true)
+  FX[0].m.traverse(m=>assert(m.matrixWorld.elements.every(Number.isFinite)))
+ }
+}
+console.log('64 spell rigs OK')
+assert.deepEqual([...new Set(H.map(q=>q.c))].sort(),[1,2,3,4,5])
+let starts=new Set()
+for(let i=0;i<20;i++){startNew();starts.add(shop.join());assert(shop.every(h=>H[h].c===1))}
+assert(starts.size>14)
+for(let i=0;i<8;i++){
+ assert.equal(OD[i].reduce((a,b)=>a+b),100)
+ let counts=[0,0,0,0,0]
+ for(let j=0;j<50000;j++)counts[H[pk1(i+1)].c-1]++
+ assert(counts.every((n,k)=>Math.abs(n/500-OD[i][k])<1.6))
+ if(i)for(let k=1;k<5;k++)assert(OD[i].slice(k).reduce((a,b)=>a+b)>=OD[i-1].slice(k).reduce((a,b)=>a+b))
+}
+console.log('400000 rolls, 20 opening shops OK')
+openHome();lobby();assert($('cfg').innerHTML.includes('socialSheet'))
+paintSocial('profile');assert($('cfg').innerHTML.includes('Профиль'))
+myParty={code:'7ABC00',leader:true,list:['Тест'],until:0}
+paintSocial('friends');assert($('groupView').innerHTML.includes('7ABC00'))
+for(let el of ['cfg','groupView','sp','citUI','fac'])for(let m of $(el).innerHTML.matchAll(/onclick="([^"]*)"/g))new Function('event',m[1])
+console.log('panel markup OK')
+myParty=null;needsLogin=true;identity=null;onlineMenu();assert($('citPlay').innerHTML.includes('Войти и играть'))
+identity={uid:'test'};onlineMenu();assert($('citPlay').innerHTML.includes('Играть онлайн'))
+drawParty();assert($('groupView').innerHTML.includes('Быстрый поиск'))
+for(let m of $('groupView').innerHTML.matchAll(/onclick="([^"]*)"/g))new Function('event',m[1])
+console.log('Account menu and invite actions OK')
