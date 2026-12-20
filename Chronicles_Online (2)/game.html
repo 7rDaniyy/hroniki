@@ -2489,9 +2489,9 @@ S.fog = new THREE.Fog(0x0a243b, 23, 41);
 const dl = new THREE.DirectionalLight(0xffe6c6, 0.94);
 dl.position.set(-5, 12, 4);
 dl.castShadow = true;
-dl.shadow.mapSize.set(1024, 1024);
+dl.shadow.mapSize.set(1536, 1536);
 Object.assign(dl.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 30 });
-dl.shadow.bias = -0.00026;
+dl.shadow.bias = -0.00017;
 dl.shadow.normalBias = 0.015;
 const rim = new THREE.DirectionalLight(0x75dfff, 0.83);
 rim.position.set(3, 5, -8);
@@ -2504,7 +2504,9 @@ const geoCache = new Map(),
   vertexMat = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.19, roughness: 0.54 }),
   unlit = new THREE.MeshBasicMaterial({ vertexColors: true }),
   stone = new THREE.MeshLambertMaterial({ vertexColors: true });
-function batch(parent, material = vertexMat, shadows = true) {
+function batch(parent, material = vertexMat, shadows = true, cloth=false) {
+  const finishType=[],baked=material===vertexMat,volumes=[]
+
   const pos = [],
     col = [],
     nor = [],
@@ -2524,12 +2526,20 @@ function batch(parent, material = vertexMat, shadows = true) {
     mat.copy(temp.matrix);
     nmat.getNormalMatrix(mat);
     color.set(c);
+    // Record local convex volumes to bake a soft occlusion value into the cached mesh.
+    const brass=color.r>.52&&color.g>.23&&color.r>color.b*1.38,
+      alloy=color.b>.5&&color.g>.46&&color.r>.34,
+      forged=shape==='ferrule'||shape==='plate'||shape==='seam'||shape==='disc',
+      polish=cloth&&!forged?.045:forged?.94:brass?.88:alloy?.59:shape==='greave'?.52:shape==='cast'?.25:.095;
+    if(baked&&Math.min(w,h,d)>.11&&shadows)volumes.push([x,y,z,Math.min(w,h,d)*.465,pos.length,pos.length+p.count*3])
+
     for (let i = 0; i < p.count; i++) {
       vec.fromBufferAttribute(p, i).applyMatrix4(mat);
       pos.push(vec.x, vec.y, vec.z);
       vec.fromBufferAttribute(n, i).applyNormalMatrix(nmat);
       nor.push(vec.x, vec.y, vec.z);
       col.push(color.r, color.g, color.b);
+      if(baked)finishType.push(polish,1,cloth?1:0)
     }
   }
   push.finish = () => {
@@ -2541,6 +2551,20 @@ function batch(parent, material = vertexMat, shadows = true) {
       ['normal', nor],
     ])
       geo.setAttribute(n, new THREE.Float32BufferAttribute(a, 3));
+    if(baked){
+      for(let j=0;j<pos.length;j+=3){
+        let dark=0
+        for(const [x,y,z,r,start,end] of volumes){
+          if(j>=start&&j<end)continue
+          let dx=x-pos[j],dy=y-pos[j+1],dz=z-pos[j+2],d2=dx*dx+dy*dy+1e-5
+          if(d2>r*r*5.2)continue
+          let facing=(dx*nor[j]+dy*nor[j+1]+dz*nor[j+2])/Math.sqrt(d2)
+          dark+=Math.max(0,.35+facing)*Math.min(1,r*r/d2)*.52
+        }
+        finishType[j+1]=Math.max(.51,1-dark)
+      }
+      geo.setAttribute('finishType',new THREE.Float32BufferAttribute(finishType,3))
+    }
     const mesh = new THREE.Mesh(geo, material);
     mesh.castShadow = shadows;
     mesh.receiveShadow = shadows;
@@ -2981,6 +3005,171 @@ const AUM = {},
     }));
 const parts = new Map(),
   border = new THREE.MeshBasicMaterial({ color: 0x070b15, side: THREE.BackSide });
+function tailor(h,rig,lm){
+  if(rig.face&&![2,5,10,13,15,17,18,20,22,28,30,31].includes(h)){
+    rig.face.scale.multiplyScalar(h<16?.856:.907)
+    rig.face.position.y-=.03
+  }
+  for(const l of lm){
+    if(l.r==='l')l.home=l.p.position.clone()
+    if(l.r==='w')l.p.scale.z*=1.08
+  }
+}
+// Silhouette profiles, forged edges and a swept, keeled feather.
+function profileMesh(points,n=14){
+ return new THREE.LatheGeometry(points.map(([y,r])=>new THREE.Vector2(r,y)),n)
+}
+Gm.cast=profileMesh([[-.5,0],[-.47,.2],[-.36,.346],[-.18,.451],[.04,.474],[.27,.421],[.414,.29],[.485,.13],[.5,0]],14)
+Gm.ferrule=profileMesh([[-.5,0],[-.5,.408],[-.41,.481],[-.29,.5],[.29,.5],[.41,.48],[.5,.407],[.5,0]],16)
+Gm.cuirass=profileMesh([[-.5,0],[-.46,.31],[-.37,.39],[-.165,.46],[.07,.509],[.225,.49],[.36,.39],[.5,.23],[.5,0]],14)
+Gm.greave=profileMesh([[-.5,0],[-.48,.415],[-.38,.49],[.02,.424],[.35,.336],[.45,.363],[.5,.32],[.5,0]],12)
+Gm.bead=new THREE.IcosahedronGeometry(.5,1)
+Gm.seam=new THREE.TorusGeometry(.5,.015,5,28)
+Gm.ribbon=(()=>{
+ const geo=new THREE.BufferGeometry(),pts=[],ind=[]
+ for(let i=0;i<=9;i++){
+   let f=i/9,r=.49*Math.pow(Math.sin(Math.PI*f),.62)*(1.3-.62*f)+.001
+   for(let j=0;j<6;j++){
+     let a=j*Math.PI/3
+     pts.push(Math.cos(a)*r,f-.5,Math.sin(a)*r-.68*f*f+.16*f)
+     if(i){let k=i*6+j,l=i*6+(j+1)%6;ind.push(k-6,k,l,l,l-6,k-6)}
+   }
+ }
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));geo.setIndex(ind);geo.computeVertexNormals();return geo
+})()
+const livery={
+ fl:[0x742431,0xeeb15a,0xff6826,0xffedb5],
+ fr:[0x194263,0xb5dcfc,0x67dfff,0xf2ffff],
+ nt:[0x174633,0xd4ae62,0x7dffb8,0xf5ffd1],
+ sh:[0x322048,0xad8fd1,0xc578ff,0xffdbfa]
+}
+function refineHero(h,body,head){
+ const [cloth,trim,fire,pearl]=livery[H[h].f],ink=0x171526,light=-fire
+ const bands=(p,x,y,z,w,c,tilt=0)=>{
+   p('seam',c,x,y,z,w,w,w,Math.PI/2,0,tilt)
+   p('seam',c,x,y-.038,z,w*.983,w*.983,w*.983,Math.PI/2,0,tilt)
+ }
+ const quill=(p,x,y,z,d,len,w,c,angle,bend=-.28)=>{
+   p('ribbon',c,x,y,z,w,len,w*.41,bend,-angle*d)
+   p('ribbon',trim,x,y,z+.016,w*.1,len*1.01,w*.215,bend,-angle*d)
+ }
+ const stud=(p,x,y,z,w,c)=>{p('bead',trim,x,y,z,w,w*1.14,w*.57);p('bead',c,x,y,z+w*.18,w*.66,w*.79,w*.45)}
+ const brute=[5,9,11].includes(h),quadruped=[13,15,18,22,28,31].includes(h)
+ if(h<16&&!quadruped&&h!==2){
+   let width=brute?1.22:[0,3].includes(h)?.89:.73
+   if(h!==10){
+     bands(body,0,.672,0,width*.925,trim)
+     for(let i=-3;i<=3;i++){
+       let v=i*.36,x=Math.sin(v)*width*.45,z=Math.cos(v)*width*.399
+       if(i)body('bead',trim,x,.626,z,.037,.04,.038)
+     }
+     for(const d of [-1,1]){
+       for(let j=0;j<3;j++){
+         const yy=.793+j*.126,ww=width*(.353+j*.026)
+         twig(body,j===2?trim:cloth,[d*.067,yy-.117,width*.433],[d*ww,yy+.023,width*.26],.052,'greave',.054)
+       }
+       stud(body,d*width*.32,1.125,width*.324,.091,light)
+     }
+   }
+   if(![5,9,10,14].includes(h)){
+     for(const d of [-1,1]){
+       twig(head,ink,[d*.057,.091,.495],[d*.30,.152,.39],.061,'greave')
+       twig(head,trim,[d*.065,.083,.517],[d*.305,.143,.406],.022,'pillar')
+       for(let j=0;j<3;j++)head('ribbon',j===0?trim:cloth,d*(.253+j*.045),-.158+j*.025,.399-j*.046,.107,.319,.087,.33,-d*.34)
+     }
+   }
+ }
+ for(const d of [-1,1]){
+   switch(h){
+    case 0:case 3:case 16:case 20:case 23:{
+     const z=h===16?.57:h===20?.55:.49
+     for(let j=0;j<5;j++){
+       let a=.26+j*.242
+       head('bead',pearl,d*z*Math.sin(a),h===16?.173:.16,z*Math.cos(a)-.014,.042,.042,.042)
+     }
+     if(h===0)for(let j=0;j<5;j++)quill(head,d*.054,.57-j*.042,-.13-j*.1,d,.56,.117,j%2?0xa82d26:0xe75627,.14,-.38-j*.18)
+     if(h===3||h===23)for(let j=0;j<4;j++)quill(head,d*(.465+.048*j),.18+.09*j,.031-j*.056,d,.41+.082*j,.138,j%2?pearl:0x579bc6,.88-j*.119)
+     if(h===16||h===20)for(let j=0;j<5;j++)head('ferrule',j%2?cloth:trim,d*(.602+.045*j),.248+.044*j,-.092,.218-j*.016,.035,.206-j*.014,0,-d*(1.16-.16*j))
+     break}
+    case 1:case 29:{
+     let r=h===1?.71:.73
+     for(let j=0;j<9;j++){
+       let x=Math.sin(j*.174)*d*r,z=Math.cos(j*.174)*r
+       head('bead',j%3?trim:pearl,x,h===1?.27-.11*x-.05*z:.255,z,.037,.037,.037)
+     }
+     for(let j=0;j<3;j++)quill(head,d*.42,.405+.06*j,-.12-j*.05,d,.39,.117,j%2?trim:light,.83-j*.14)
+     break}
+    case 2:case 24:case 18:case 30:{
+     let c=h===2?0xe94319:h===18?0xb12720:h===24?0x443067:0x25643b
+     for(let j=0;j<6;j++)quill(head,d*(.195+.04*j),.055+j*.043,.16-.065*j,d,.26+j*.035,.1,j%2?c:trim,.46+.09*j,-.83)
+     break}
+    case 4:case 6:case 7:case 8:case 12:case 19:case 21:case 25:case 26:case 27:{
+     const locks={4:0xd9eeff,6:0x5d316e,7:0x8786cb,8:0xa1c74e,12:0x91cefa,19:0xb33e28,21:0x53cdbf,25:0x494060,26:0xbd4082,27:0x453055}
+     for(let j=0;j<5;j++){
+       let x=d*(.368+.028*j),z=.217-j*.118,y=-.21-.026*j
+       head('ribbon',j===2?trim:locks[h],x,y,z,.139,.73+.12*Math.sin(h+j),.16,2.88,.12*d)
+       if(!j){stud(head,x,.071,z+.076,.104,light);twig(head,trim,[x,.032,z+.08],[x,-.21,z+.101],.018);stud(head,x,-.224,z+.11,.068,-pearl)}
+     }
+     if(h===4||h===6||h===7||h===12)quill(head,d*.346,.304,.106,d,.547,.175,cloth,.61)
+     break}
+    case 5:case 13:case 15:case 22:case 28:case 31:{
+     let x=h===5?.42:h===22?.51:.33
+     for(let j=0;j<6;j++){
+       let y=-.119-j*.051,z=.244-j*.058
+       head('ribbon',j%2?(h===13?0xe19a5a:pearl):trim,d*(x+j*.029),y,z,.18,.376+.087*Math.cos(j),.105,2.87,d*(.75+j*.08))
+     }
+     if(h===13||h===15||h===31)for(let j=0;j<3;j++)twig(head,0xcdab83,[d*.16,-.144+j*.026,.50],[d*(.43+.03*j),-.17+.048*j,.5-j*.06],.009)
+     break}
+    case 9:case 10:case 11:case 14:{
+     for(let j=0;j<6;j++){
+       let g=j*.22,xx=d*(.426+.18*Math.sin(g)),yy=.063+.4*Math.sin(g),zz=.21-.078*j
+       quill(head,xx,yy,zz,d,.384,.172,j%2?cloth:trim,.86-.085*j)
+       if(j%2===0)stud(head,xx,yy,zz+.062,.081,light)
+     }
+     if(h===14)for(let j=0;j<3;j++)head('greave',0xe8cda3,d*(.032+j*.061),-.211,.473-.015*j,.056,.132-.012*j,.075)
+     break}
+    case 17:
+     for(let j=0;j<12;j++){let v=j*Math.PI/6;head('bead',pearl,d*.219+.185*Math.cos(v),.029+.185*Math.sin(v),.61,.034,.034,.042)}
+     break
+   }
+ }
+}
+function mail(h,p,d,w){
+ const [cloth,gold,fire]=livery[H[h].f]
+ for(let j=0;j<3;j++){
+   let k=w*(1.13-.095*j)
+   p('cast',j===0?gold:cloth,d*w*.26,-.026-j*w*.207,.047,k,w*.56,k*1.06,0,d*.27)
+   p('seam',gold,d*w*.26,-.066-j*w*.207,.048,k,k*1.07,k,Math.PI/2,0,d*.25)
+ }
+ for(let j=0;j<3;j++)p('bead',j===1?-fire:gold,d*w*(.26+j*.15),-.108-j*.042,.075+.49*w,.042,.057,.043)
+ for(let j=0;j<4;j++)p('cast',j===0?gold:cloth,d*(.045+w*(j-1.5)*.177),-.57,.132+w*.425,w*.19,w*.62,w*.274,-.11,-d*.035)
+}
+// Fabric drapes use an actual pleated cross-section. The shader deforms it along the hem.
+function weave(p,w,h,c,trim,light){
+ const k='cloak'+w+'x'+h
+ if(!Gm[k]){
+   let pts=[],indices=[],n=22
+   for(let j=0;j<=13;j++)for(let i=0;i<=n;i++){
+     let u=i/n*2-1,v=j/13,y=-v*(.85+.139*(1-u*u)+.033*Math.cos(u*12)),z=-.124-v*.253+u*u*.136+(.022+.038*v)*Math.cos(14*u)
+     pts.push(u*(.31+.213*v),y,z)
+     if(i&&j){let a=j*(n+1)+i;indices.push(a-n-2,a-n-1,a,a-n-2,a,a-1)}
+   }
+   let geo=Gm[k]=new THREE.BufferGeometry()
+   geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));geo.setIndex(indices);geo.computeVertexNormals()
+ }
+ p(k,c,0,0,0,w,h,1)
+ for(let d of [-1,1]){
+   for(let i=0;i<8;i++){
+     const v=i/8,point=t=>[d*w*(.297+.19*t),-h*t*.878,.001-.23*t-.044]
+     twig(p,trim,point(v),point(v+.125),.026,'pillar')
+   }
+   twig(p,trim,[0,-h*.64,-.347],[d*w*.186,-h*.372,-.285],.029)
+   twig(p,trim,[0,-h*.24,-.266],[d*w*.186,-h*.372,-.285],.028)
+ }
+ p('oct',trim,0,-h*.426,-.336,.194,.329,.074)
+ p('oct',light,0,-h*.422,-.36,.082,.186,.06)
+}
+
 function build(h) {
   const g = new THREE.Group(),
     b = new THREE.Group(),
@@ -2997,10 +3186,18 @@ function build(h) {
     else if (role) rig[role] = p;
     let key = h + '-' + idx++,
       saved = parts.get(key),
-      paint = saved ? null : batch(p),
-      light = saved ? null : batch(p, unlit, false);
+      paint = saved ? null : batch(p,vertexMat,true,role==="cape"),
+      light = saved ? null : batch(p, jewelMat, false);
     let fn = (k, c, ...args) => {
-      if (!saved) (c < 0 ? light : paint)(k, Math.abs(c), ...args);
+      if(saved)return;
+      const [x,y,z,w,height,depth]=args;
+      const big=Math.max(w,height,depth)>.196
+      if(k==='rock')k=big?(role===''&&y>.56&&w>.5?'cuirass':'cast'):'bead'
+      else if(k==='box'&&big&&Math.min(w,height,depth)>.066)k='softbox'
+      else if(k==='pillar'&&big&&w>.126)k='ferrule'
+      else if(k==='spire'&&big)k='greave'
+      else if(k==='oct'&&height>.27&&height>w*1.35&&role==='w')k='ribbon'
+      ;(c<0?light:paint)(k,Math.abs(c),...args)
     };
     fn.end = () => {
       let m, l;
@@ -3011,7 +3208,7 @@ function build(h) {
           p.add(m);
         }
         if (saved[1]) {
-          l = new THREE.Mesh(saved[1], unlit);
+          l = new THREE.Mesh(saved[1], jewelMat);
           p.add(l);
         }
       } else {
@@ -3019,9 +3216,10 @@ function build(h) {
         l = light.finish();
         parts.set(key, [m?.geometry, l?.geometry]);
       }
+      if(m&&role==='cape'){m.material=textileMat;return}
       if (m) {
         let o = new THREE.Mesh(m.geometry, om);
-        o.scale.setScalar(1.035);
+        o.scale.setScalar(1.014);
         o.userData.ol = true;
         o.visible = !!ST.ol;
         p.add(o);
@@ -3032,6 +3230,7 @@ function build(h) {
   }
   if (h >= 16) {
     sculptHero(h, part, rig);
+  tailor(h,rig,lm);
     return { g, b, lm, om, rig, cloths: [] };
   }
   const dark = 0x14162b,
@@ -3176,7 +3375,7 @@ function build(h) {
     head('rock', h == 14 ? 0xeeeadb : ink, 0, -0.02, radius * 0.288, radius * 0.858, 0.59, radius * 0.51);
     for (let d of sides) {
       if (h == 14) head('rock', ink, 0.158 * d, 0.01, 0.489, 0.206, 0.24, 0.094);
-      head('gem', -eye, d * 0.167, 0.018, radius * 0.528, 0.171, h == 10 ? 0.206 : 0.115, 0.08, 0, d * 0.23);
+      head('cast', -eye, d * 0.167, 0.018, radius * 0.528, 0.171, h == 10 ? 0.206 : 0.115, 0.08, 0, d * 0.23);
       head('oct', -0xffffff, d * 0.161, 0.025, radius * 0.55, 0.039, 0.079, 0.038);
       if (![7, 10, 5, 9].includes(h))
         head('oct', trim, d * 0.206, 0.144, radius * 0.443, 0.48, 0.079, 0.096, 0, d * 0.29);
@@ -3241,14 +3440,14 @@ function build(h) {
     }
     if (!large && h !== 10) {
       let cape = part('cape', 0, 1.2, -0.25);
-      cape('spire', main, 0, -0.52, 0, 0.995, 1.04, 0.264);
-      cape('box', trim, 0, -0.988, 0, 0.9, 0.052, 0.09);
-      for (let d of sides) {
-        cape('box', trim, d * 0.369, -0.545, -0.079, 0.035, 0.969, 0.066, 0, d * 0.137);
-        cape('oct', trim, d * 0.136, -0.427, -0.116, 0.102, 0.434, 0.062, 0, d * -0.62);
-      }
-      cape('oct', trim, 0, -0.546, -0.137, 0.253, 0.5, 0.056);
-      cape('oct', hot, 0, -0.54, -0.17, 0.102, 0.242, 0.045);
+      weave(cape,1.035,1.05,main,trim,hot);
+
+
+
+
+
+
+
       cape.end();
     }
     if (h === 5 || h === 9 || h === 11 || h === 10) {
@@ -3325,6 +3524,7 @@ function build(h) {
         arm('pillar', trim, d * 0.05, -0.409, 0.067, w * 1.13, 0.104, w * 1.13);
         arm('rock', large ? main : heavy ? trim : main, 0, 0.009, 0, w * 1.49, w * 1.32, w * 1.44);
         if (heavy) arm('oct', hot, d * 0.075, 0.04, w * 0.62, 0.144, 0.186, 0.126);
+        mail(h,arm,d,w);
         if (d == 1 && [1, 8, 12, 14].includes(h)) {
           arm('pillar', gold, 0.115, -0.031, 0.22, 0.079, 1.834, 0.079, 0, -0.106);
           arm('oct', trim, 0.207, 0.783, 0.22, 0.416, 0.538, 0.411);
@@ -3370,6 +3570,7 @@ function build(h) {
         l('pillar', trim, 0, -0.306, 0, w * 1.082, 0.071, w * 1.082);
         l.end();
       }
+  refineHero(h,body,head);
   body.end();
   head.end();
   const width = [1, 0.94, 1, 1.08, 0.83, 1.04, 0.86, 0.96, 0.91, 1.02, 0.92, 1.05, 0.86, 1, 0.91, 1.028][h];
@@ -3386,6 +3587,7 @@ function build(h) {
     poseBow(rig, 0, true);
   }
   if (h === 10 || h === 5) head.joint.scale.multiplyScalar(1.074);
+  tailor(h,rig,lm);
   return { g, b, lm, om, rig, cloths: [] };
 }
 
@@ -3592,24 +3794,24 @@ function sculptHero(h, part, rig) {
   }
   function mantle(w, y, c, t, k) {
     let cape = part('cape', 0, y, -0.274);
-    cape('spire', c, 0, -y * 0.469, -0.05, w, y * 0.92, 0.368, 0.099);
-    for (let d of D) {
-      twig(cape, t, [d * w * 0.288, 0, -0.165], [d * w * 0.454, -y * 0.887, -0.294], 0.046);
-      twig(cape, t, [0, -y * 0.52, -0.297], [d * w * 0.248, -y * 0.34, -0.213], 0.04);
-    }
-    for (let i = -2; i <= 2; i++)
-      cape(
-        'oct',
-        i % 2 ? c : t,
-        w * i * 0.17,
-        -y * 0.762,
-        -0.184,
-        w * 0.231,
-        y * (0.401 - 0.037 * Math.abs(i)),
-        0.18,
-        0.119,
-      );
-    stone(cape, 0, -y * 0.41, -0.296, -0.325, k, t);
+    weave(cape,w,y,c,t,k);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     cape.end();
   }
   function arm(d, x, y, w, c, t, mode = 0) {
@@ -3623,6 +3825,7 @@ function sculptHero(h, part, rig) {
     a('spire', mode === 1 ? ash : c, d * 0.041, -0.342, 0.073, w * 0.954, 0.227, w * 0.927, -0.26);
     a('plate', t, d * 0.047, -0.444, 0.091, w * 0.97, 0.047, w * 0.968, -0.227);
     a('rock', mode === 1 ? ink : t, d * 0.05, -0.56, 0.127, w * 0.934, w * 0.896, w * 1.106);
+    if(mode!==2)mail(h,a,d,w);
     if (mode === 1)
       for (let j = 0; j < 3; j++) a('rock', t, d * 0.061, -0.492 - j * 0.066, 0.211, w * 0.726, 0.073, 0.163);
     return a;
@@ -4463,6 +4666,7 @@ function sculptHero(h, part, rig) {
     t.end();
   }
   if (rig.grip) braceGrip({ rig }, h === 17 ? 1 : 0);
+  refineHero(h,body,head);
   body.end();
   head.end();
 }
@@ -4474,9 +4678,10 @@ const wardMat = new THREE.MeshBasicMaterial({
     depthWrite: false,
   }),
   stunMat = new THREE.MeshBasicMaterial({ color: 0xffdd60 });
+Gm.ward=new THREE.SphereGeometry(.5,26,18);
 const bases = {};
 function baseFor(g, t) {
-  let ward = new THREE.Mesh(Gm.rock, wardMat);
+  let ward = new THREE.Mesh(Gm.ward,shieldGlass);
   ward.scale.set(1.64, 2.38, 1.64);
   ward.position.y = 1.09;
   ward.visible = false;
@@ -5010,9 +5215,23 @@ function choreograph(model, h, time, seed, run = 0, action = null, fl = 0, death
     lx -= sink;
     rx -= sink;
   }
+  // Weight transfer, delayed recoil, and a short recovery instead of linear return.
+  let impulse=0,anticipation=0
+  if(action&&!death){
+    const t0=sat(action.p),u=Math.max(0,t0-.5)
+    impulse=Math.sin(15*u)*Math.exp(-6.3*u)*Math.min(1,(1-t0)*7)
+    anticipation=Math.sin(Math.min(1,t0/.45)*pi)**2
+    lift-=(big?.082:.057)*anticipation
+    pitch+=.106*impulse-.041*anticipation
+    turn+=.117*impulse*(h%2?1:-1)
+    head-=.107*impulse
+    push+=.092*impulse
+    if(!rig.grip){rx+=.148*impulse;lx-=.052*impulse}
+  }
+  if(!death){turn+=Math.cos(beat)*run*.074+Math.sin(t*1.61)*.021;tilt+=.016*Math.sin(t*1.29)}
   b.rotation.set(pitch, turn, tilt, 'YXZ');
   b.position.set(0, lift, push);
-  b.scale.set(1 + hurt * 0.065, (1 + breath * 0.018 - hurt * 0.062) * (1 - gone * 0.44), 1);
+  b.scale.set(1 + hurt * 0.065, (1 + breath * 0.012 - hurt * 0.062) * (1 - gone * 0.44), 1);
   for (const l of lm) {
     const d = l.s,
       obj = l.p;
@@ -5023,6 +5242,11 @@ function choreograph(model, h, time, seed, run = 0, action = null, fl = 0, death
       ax = stepSin * d * run * stride + push * 0.39 * d;
       az = d * (hurt * 0.13 + sink * 0.3);
       if (float) ax += 0.22;
+      if(l.home){
+        let strideLift=Math.max(0,Math.cos(beat)*d)
+        obj.position.y=l.home.y+run*strideLift*.082
+        obj.position.z=l.home.z+d*(.047*anticipation-.062*impulse)
+      }
     }
     if (l.r == 'a') {
       ax = (d < 0 ? lx : rx) - d * stepSin * run * stride * 0.76 + d * breath * 0.051;
@@ -5030,8 +5254,8 @@ function choreograph(model, h, time, seed, run = 0, action = null, fl = 0, death
       ay = -d * hurt * 0.16;
     }
     if (l.r == 'w') {
-      az = d * (0.26 + wing + Math.sin(t * (5.2 + run * 3)) * (0.36 + run * 0.34));
-      ay = d * run * 0.18;
+      az = d * (0.26 + wing + Math.sin(t * (h===2?4.7:5.2)) * (0.36 + run * 0.34));
+      ay = d*(run*.18+.14*Math.cos(t*4.7-.58));
     }
     obj.rotation.set(ax, ay, az, 'YXZ');
   }
@@ -5047,7 +5271,7 @@ function choreograph(model, h, time, seed, run = 0, action = null, fl = 0, death
     rig.orb.rotation.y = t * 1.75;
     rig.orb.position.y = 1.8 + breath * 0.12;
   }
-  if (rig.cape) rig.cape.rotation.x = 0.18 + run * 0.51 + Math.cos(t * 3) * 0.08 + push * 0.28;
+  if(rig.cape)rig.cape.rotation.set(.113+run*.52+Math.cos(t*2.85-.4)*.061+push*.29-.081*impulse,-turn*.23,tilt*-.26+.021*Math.sin(t*2.1));
   if (rig.ammo) rig.ammo.visible = showAmmo;
   if (h === 4 && typeof poseBow === 'function') poseBow(rig, pull, showAmmo);
   if ([16, 17, 25].includes(h) && typeof braceGrip === 'function') braceGrip(model, h === 17 ? 1 : brace);
@@ -5461,12 +5685,12 @@ function sculptSpell(id,big,A,B){
   if(move)moves.push((t,p,w)=>move(m,t,p,w));return m
  };
  const radial=(count,fn)=>{for(let j=0;j<count;j++){let a=2*PI*j/count;fn(a,cos(a),sin(a),j)}};
- const gem=(b,c,x,y,z,w,h,d,r=0)=>b('oct',c,x,y,z,w,h,d,0,r);
+ const gem=(b,c,x,y,z,w,h,d,r=0)=>b(w>h*.55?'bead':'oct',c,x,y,z,w,h,d,0,r);
  function wing(b){
   for(let j=0;j<7;j++){
    let x=.2+j*.158,y=.18+j*.088;
-   gem(b,j%2?skin:core,x,y,0,.255,.85-j*.043,.15,-.65-j*.065);
-   gem(b,rim,x,y+.13,.045,.086,.51,.07,-.73)
+   b('ribbon',j%2?skin:core,x,y,0,.255,.85-j*.043,.15,0,-.65-j*.065);
+   b('ribbon',rim,x,y+.13,.045,.086,.51,.07,0,-.73)
   }
  }
  function spear(b){b('cyl6',dark,0,0,0,.07,1.4,.07);gem(b,rim,0,-.8,0,.29,.66,.23);b('box',core,0,-.48,0,.45,.08,.11)}
@@ -5495,8 +5719,32 @@ function sculptSpell(id,big,A,B){
  const hatch=(m,t,p,w)=>{m.position.copy(target);m.scale.set(w,w*p,w);m.rotation.y=t*.66};
  const fan=(n,shape,fn)=>radial(n,(a,x,z,j)=>part('fan',shape,(m,t,p,w)=>fn(m,t,p,w,a,x,z,j)));
  if(big)switch(id){
- case 0:fan(9,b=>{b('cone6',skin,0,.78,0,.5,1.6,.5);gem(b,core,0,1.6,0,.3,.75,.3)},(m,t,p,w,a,x,z,j)=>{m.position.copy(origin);m.position.x+=x*p*1.6;m.position.z+=z*p*1.6;m.scale.set(w,w*(.75+.25*sin(t*16+j)),w)});break;
- case 1:B.slice(0,3).forEach(([x,y,z],j)=>part('meteor',b=>{b('gem',dark,0,0,0,.95,.9,.95);radial(7,(a,x,z)=>gem(b,core,x*.35,.56,z*.35,.21,1.76,.21))},(m,t,p,w)=>{let k=Math.max(0,1-t*2.7+j*.14);m.position.set(x-2*k,.4+4*k*k,z);m.rotation.set(0,t*6,-.46);m.scale.setScalar(w)}));break;
+ case 0:
+  B.slice(0,4).forEach(dest=>part('breach',b=>{
+   radial(12,(a,x,z,j)=>{
+    let r=.47+.12*sin(7*j),d=.23+.17*cos(j*4)
+    b('bead',j%3?0x492c30:dark,x*r,.024,z*r,.28,d,.29,.45,a,j)
+    b('ribbon',j%2?skin:core,x*r*.77,.056,z*r*.77,.083,.46,.061,PI/2,0,PI/2-a)
+   })
+  },(m,t,p,w)=>{
+   let r=Math.max(.001,Math.min(1,(t-.18)*8))
+   m.position.set(dest[0],.088,dest[2]);m.scale.set(w*r*1.6,w*r*(1.85+sin(11*t)),w*r*1.6)
+  }));break;
+ case 1:
+  B.slice(0,3).forEach((dest,j)=>part('meteor',b=>{
+   b('bead',skin,0,0,0,.78,.81,.82)
+   for(let i=0;i<24;i++){
+    let y=1-(2*i+1)/24,r=Math.sqrt(1-y*y),a=i*2.39996,x=r*cos(a),z=r*sin(a)
+    b('rock',i%3?0x332332:0x5b3530,x*.374,y*.374,z*.374,.313,.32,.334,i,a,i*.41)
+    if(i%4===0)b('bead',core,x*.501,y*.501,z*.501,.095,.082,.107)
+   }
+  },(m,t,p,w)=>{
+   let [x,y,z]=dest
+   m.position.set(x+.67*(1-p),y+2.18*(1-p*p),z-.33*(1-p))
+   m.rotation.set(t*9+j,t*5,-.46)
+   m.scale.setScalar(w*.84*Math.max(.001,1-Math.max(0,t-.246)*8))
+  }));break;
+
  case 2:case 23:case 7:
   part('body',id===7?skull:id===23?spear:bird,rise);
   for(let d of [-1,1])part('wing',wing,(m,t,p,w)=>{m.position.copy(origin);m.position.y+=1.28*w+.4;m.scale.set(d*w*1.5,w*1.35,w);m.rotation.y=d*.45*sin(t*13);m.rotation.z=d*(1-p)*1.7});
@@ -5658,9 +5906,9 @@ const spellFX = (() => {
    varying vec4 tint; varying vec2 uv0;
    void main(){
     float falloff=max(0.,1.-length(uv0));
-    float glow=falloff*falloff*falloff;
+    float glow=falloff*falloff*(.52+.48*falloff);
     float a=abs(tint.a)*glow;
-    gl_FragColor=vec4(tint.rgb*a,tint.a<0.?a*.07:a);
+    gl_FragColor=vec4(mix(tint.rgb,tint.rgb*tint.rgb,.22)*a,tint.a<0.?a*.07:a);
    }`,
   });
   function acquire() {
@@ -5749,7 +5997,7 @@ const spellFX = (() => {
       wave = sin(q * PI),
       front = sin(p * PI),
       grow = clamp(t / 0.32),
-      fade = (1-q*q)*(1-q*.42),
+      fade = (1-q*q)*(1-q*.42)*(ST.em?.81:1),
       reach = 1 - (1 - q) ** 3;
     function vertex(v, c, a, x = 0, y = 0) {
       if (n >= capacity) return;
@@ -5975,18 +6223,18 @@ const spellFX = (() => {
           break;
         }
         case 'pillar':
-          for (let j = 0; j < 5; j++) {
-            let v = theta + (j * turn) / 5;
-            spike(
-              arc(G, v, 0.36),
-              arc(G, v + 1.1, 0.23, (1.86 + sin(v) * 0.46) * grow),
-              0.15,
-              j % 2 ? red : amber,
-              ivory,
-              0.74,
-            );
-          }
-          halo(B, 0.93, red);
+          halo(B, .63, red,.48);
+
+
+
+
+
+
+
+
+
+
+
           fragments(B, amber, 5, 0.46, 2);
           break;
         case 'fireball': {
@@ -6000,11 +6248,14 @@ const spellFX = (() => {
           break;
         }
         case 'meteors': {
-          let path = (f) => off(B, (1 - f) * (ix % 2 ? 1.6 : -1.6), 4.5 - 4.5 * f, 1 - f),
-            o = path(p);
-          plume(path, 0.44, red, 0.2, 0.77);
-          plume(path, 0.31, ivory, 0.103);
-          orb(o, 0.27, coal, red);
+          let path=f=>off(B,.67*(1-f),2.18*(1-f*f),-.33*(1-f));
+          halo(path(p),.82,red,.41);
+          for(let j of [-1,1])
+            plume(f=>off(path(f),j*.11*sin(10*f),0,j*.07),.38,amber,.028,.53);
+
+
+
+
           fragments(G, amber, 9, 0.93, 2.4);
           break;
         }
@@ -6567,6 +6818,7 @@ const spellFX = (() => {
       [from, to, impact, harmonic] = voices[id].slice(which * 4),
       speed = busy && screenMode === 'game' ? spd : 1,
       landed = false;
+    const drawAether=attachAether(m,id,ultimate,A,B);
     sculptSpell(id,ultimate,A,B);soundscape('cast',id,u.x??3.5,ultimate);let weight = ultimate ? 0.037 : 0.026;
     tone(from, 0, 0.29 / speed, weight, id % 3 ? 'triangle' : 'sine', to);
     tone(impact, 0.3 / speed, 0.31 / speed, weight, 'triangle', max(40, impact * 0.61));
@@ -6584,6 +6836,7 @@ const spellFX = (() => {
         landed = k * 0.84 >= 0.3;
       }
       render(group.children[0], key, id, B, A, k * 0.84, which);
+      drawAether(k*.84);
     });
   }
   spellFX.names = names;
@@ -7375,8 +7628,8 @@ function cast(u, isUlt = false) {
     }
     if (isUlt) {
       targets=ultTargets(u,rivals,center);shk = 0.16;
-      flashRune(u,cl(u),[9,27].includes(u.h)?3:1.65);
-      if(u.h===27)for(let j=0;j<8;j++){let a=j*Math.PI/4;ringfx(pp(u).x+3*Math.cos(a),pp(u).z+3*Math.sin(a),0xaa67ff,.43)}
+      flashRune(u,cl(u),[9,27].includes(u.h)?1.21:.89);
+
       toast(q.n + ' · ' + m.n, 950);
     }
     spellFX(u, isUlt, targets);
@@ -7629,26 +7882,368 @@ function contactShade(g, r = 1.98) {
   m.renderOrder = -1;
   g.add(m);
 }
-vertexMat.onBeforeCompile = (s) => {
-  s.fragmentShader = s.fragmentShader
-    .replace(
-      '#include <roughnessmap_fragment>',
-      `#include <roughnessmap_fragment>
- float armor = smoothstep(.4,.89, max(vColor.r,vColor.b)) * smoothstep(.13,.58,vColor.g);
- roughnessFactor=mix(.75,.32,armor);`,
-    )
-    .replace(
-      '#include <metalnessmap_fragment>',
-      `#include <metalnessmap_fragment>
- metalnessFactor=mix(.035,.46,armor);`,
-    )
-    .replace(
-      'gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
-      `float rimVal = 1.0 - max(0.,dot(normal,normalize(vViewPosition)));
- outgoingLight+=vec3(.24,.55,.76)*pow(rimVal,3.1)*(.45+.5*armor);
- gl_FragColor = vec4( outgoingLight, diffuseColor.a );`,
-    );
-};
+// Tileable fBm stored once. UVs stay on the model when its skeleton moves.
+const atelier=(()=>{
+ let state=932991
+ const noise=()=>((state=Math.imul(1664525,state)+1013904223>>>0)>>>8)/16777216
+ const size=256,data=new Uint8Array(size*size*4)
+ const field=new Float32Array(size*size)
+ for(let step=32;step>=1;step>>=1){
+   let n=size/step,lut=Float32Array.from({length:n*n},noise)
+   for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+     let x=i/step,y=j/step,a=x|0,b=y|0,u=x-a,v=y-b
+     u=u*u*(3-2*u);v=v*v*(3-2*v)
+     let k=b*n,t=(b+1)%n*n,z=(a+1)%n
+     field[j*size+i]+=(((1-u)*lut[k+a]+u*lut[k+z])*(1-v)+v*((1-u)*lut[t+a]+u*lut[t+z]))*Math.sqrt(step)
+   }
+ }
+ for(let i=0;i<field.length;i++){
+   data[i*4]=Math.min(255,Math.max(0,128+(field[i]-8.45)*31))
+   data[i*4+1]=Math.min(255,Math.max(0,128+(field[(i+256)%field.length]-field[i])*100))
+   data[i*4+2]=Math.min(255,Math.max(0,128+(field[(i+1)%field.length]-field[i])*100))
+   data[i*4+3]=255
+ }
+ const tex=new THREE.DataTexture(data,size,size,THREE.RGBAFormat)
+ tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.magFilter=THREE.LinearFilter
+ tex.minFilter=THREE.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true
+ const lamps=Array.from({length:2},()=>new THREE.Vector4(0,0,0,0))
+ const colors=[new THREE.Color(),new THREE.Color()]
+ const uniforms={velvet:{value:tex},aTime:{value:0},gleams:{value:lamps},hues:{value:colors}}
+ function update(dt,scene){
+   uniforms.aTime.value+=dt
+   let slots=[],effects=scene===stage?menuFX:FX
+   for(let f of effects){
+     let g=f.m.userData?.gleam
+     if(g&&g.power>.02)slots.push(g)
+   }
+   slots.sort((a,b)=>b.power-a.power)
+   lamps.forEach((v,i)=>{
+     let l=slots[i]
+     if(!l){v.w=0;return}
+     v.set(l.x,l.y,l.z,l.power);colors[i].setHex(l.rgb)
+   })
+ }
+ return {uniforms,update}
+})()
+const reflectedCast=`
+uniform vec4 gleams[2];
+uniform vec3 hues[2];
+vec3 castLight(vec3 world,vec3 norm){
+ vec3 sum=vec3(0.);
+ for(int i=0;i<2;i++){
+  vec3 ray=gleams[i].xyz-world;
+  float dd=dot(ray,ray)+.05;
+  vec3 dir=(viewMatrix*vec4(ray*inversesqrt(dd),0.)).xyz;
+  sum+=hues[i]*gleams[i].w*(.18+.82*max(0.,dot(norm,dir)))/(1.+dd*2.7);
+ }
+ return sum;
+}
+`
+vertexMat.onBeforeCompile=s=>{
+ Object.assign(s.uniforms,atelier.uniforms)
+ s.vertexShader=`attribute vec3 finishType;
+ uniform float aTime;
+ varying vec3 loomP,loomType,loomGlow;
+ ${reflectedCast}
+ `+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ loomP=position;loomType=finishType;
+ if(finishType.z>.5){
+   float drop=max(0.,-position.y);
+   float swing=aTime*2.85-drop*4.6+position.x*2.;
+   transformed.z+=drop*drop*(.057*sin(swing)+.028*sin(2.32*swing));
+   transformed.x+=.053*drop*sin(aTime*2.-drop*3.);
+ }
+ loomGlow=castLight((modelMatrix*vec4(transformed,1.)).xyz,normalize(transformedNormal));`)
+ s.fragmentShader=`varying vec3 loomP,loomType,loomGlow;
+ uniform sampler2D velvet;
+ `+s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+ vec2 grainUV=loomP.xy+loomP.z*vec2(.31,.77);
+ vec3 grain=texture2D(velvet,grainUV*.83).rgb-.5;
+ float metal=loomType.x,occ=loomType.y;
+ vec2 weave=grainUV*vec2(260.,320.);
+ float nearView=1.-smoothstep(.75,2.,length(fwidth(weave)));
+ float thread=sin(weave.x)*sin(weave.y)*nearView;
+ diffuseColor.rgb*=occ*(1.+grain.r*.18+thread*.042*(1.-metal));
+ roughnessFactor=clamp(mix(.69,.245,metal)+grain.r*.19,.195,.84);`)
+ .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+ metalnessFactor=.026+.59*metal;`)
+ .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ normal=normalize(normal+vec3(grain.gb,grain.r)*mix(.037,.095,metal));`)
+ .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',`
+ vec3 Vstudio=normalize(vViewPosition);
+ float angle=1.-clamp(dot(normal,Vstudio),0.,1.);
+ vec3 Rstudio=reflect(-Vstudio,normal);
+ float topBand=smoothstep(.03,.41,Rstudio.y);
+ float softBox=pow(max(0.,1.-abs(Rstudio.y+.27*Rstudio.x-.39)),16.);
+ float strip=pow(max(0.,dot(Rstudio,normalize(vec3(-.72,.05,.62)))),48.);
+ vec3 env=mix(vec3(.085,.043,.083),vec3(.44,.62,.83),topBand)+softBox*vec3(.92,.90,.83)+strip*vec3(1.,.73,.42);
+ outgoingLight+=env*metal*mix(diffuseColor.rgb,vec3(1.),.14)*(.53+.33*angle);
+ outgoingLight+=pow(angle,3.8)*mix(vec3(.78,.365,.15),vec3(.24,.57,.9),smoothstep(-.5,.45,normal.x))*(.33+.36*metal)*occ;
+ outgoingLight+=loomGlow*(diffuseColor.rgb+.19);
+ outgoingLight=outgoingLight/(1.+max(outgoingLight-.72,vec3(0.))*.78);
+ gl_FragColor=vec4(outgoingLight,diffuseColor.a);`)
+}
+const textileMat=vertexMat.clone()
+textileMat.side=THREE.DoubleSide
+textileMat.onBeforeCompile=vertexMat.onBeforeCompile
+const jewelMat=new THREE.MeshBasicMaterial({vertexColors:true})
+jewelMat.onBeforeCompile=s=>{
+ s.vertexShader='varying vec3 gemNormal;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ gemNormal=normalize(normalMatrix*normal);`)
+ s.fragmentShader='varying vec3 gemNormal;\n'+s.fragmentShader.replace('#include <envmap_fragment>',`#include <envmap_fragment>
+ vec3 Nstone=normalize(gemNormal);
+ float sheen=pow(max(0.,dot(Nstone,normalize(vec3(-.34,.4,.85)))),24.);
+ float heart=pow(max(0.,Nstone.z),3.);
+ outgoingLight=outgoingLight*(.59+.69*heart)+vec3(1.,.94,.83)*(.54*sheen+.14*heart);
+ `)
+}
+relicLight.onBeforeCompile=s=>{
+ s.fragmentShader=s.fragmentShader.replace('#include <envmap_fragment>',`#include <envmap_fragment>
+ vec3 eyeRay=normalize(vViewPosition);
+ float fringe=pow(1.-clamp(dot(eyeRay,normal),0.,1.),2.6);
+ float energy=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b));
+ outgoingLight=mix(outgoingLight,diffuseColor.rgb,.23)+energy*fringe*(diffuseColor.rgb+.15)*.71;`)
+}
+
+// Per-fragment light pools and slate grain on the arena. Preserve tile hover colors.
+function floorShader(s){
+ Object.assign(s.uniforms,atelier.uniforms)
+ s.vertexShader='varying vec3 floorP;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ floorP=(modelMatrix*vec4(position,1.)).xyz;`)
+ s.fragmentShader='varying vec3 floorP;uniform sampler2D velvet;\n'+reflectedCast+s.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',`
+ vec3 fissure=texture2D(velvet,floorP.xz*.245).rgb;
+ vec2 cut=abs(fract(floorP.xz)-.5);
+ float bevel=smoothstep(.467,.497,max(cut.x,cut.y));
+ float grit=texture2D(velvet,floorP.xz*1.84).g;
+ vec3 n=normalize(mat3(viewMatrix)*vec3((fissure.g-.5)*.11,1.,(fissure.b-.5)*.11));
+ outgoingLight*=.883+.19*fissure.r+.085*grit-.23*bevel;
+ outgoingLight+=castLight(floorP,n)*(.34+.23*fissure.r);
+ gl_FragColor=vec4(outgoingLight,diffuseColor.a);`)
+}
+TL.forEach(m=>{m.material.onBeforeCompile=floorShader})
+// Shield is a thin Fresnel shell with slow luminous fault lines, never an opaque ball.
+const shieldGlass=new THREE.ShaderMaterial({
+ uniforms:atelier.uniforms,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ vertexShader:`varying vec3 localP;varying float facing;
+ void main(){vec4 p=modelViewMatrix*vec4(position,1.);localP=position;
+ facing=max(0.,dot(normalize(normalMatrix*normal),normalize(-p.xyz)));gl_Position=projectionMatrix*p;}`,
+ fragmentShader:`varying vec3 localP; varying float facing;uniform sampler2D velvet;uniform float aTime;
+ void main(){
+ float rim=pow(1.-clamp(facing,0.,1.),2.55);
+ vec2 p=localP.xy+vec2(.54,.18)*localP.z;
+ float ice=texture2D(velvet,p*.52+vec2(.018,-.033)*aTime).r;
+ float line=1.-smoothstep(.008,.045,abs(ice-.415));
+ float pulse=pow(max(0.,sin(8.*localP.y-2.7*aTime)),12.);
+ gl_FragColor=vec4(mix(vec3(.12,.49,1.),vec3(.64,1.,1.),line+.3*rim),.016+.49*rim+.09*line*rim+.115*pulse*(rim+.14));
+ }`
+})
+
+// Instanced camera-facing wisps, impact shards and decals. One draw call per cast.
+// Each row holds the two optical treatments, hue, arc height and impact radius.
+const runeProfiles=[
+ [4,0,0xff6821,.19,.77],[0,0,0xff4711,.48,.72],[3,0,0xffbd36,.61,.66],[1,1,0x71dfff,.24,.68],
+ [1,1,0x89eaff,.11,.63],[4,1,0x82bbff,.16,.76],[2,4,0xe44292,.43,.65],[2,2,0x955cff,.33,.79],
+ [3,3,0x59efa0,.42,.68],[3,3,0xb6ed56,.11,.75],[3,5,0x52ebb3,.45,.6],[0,0,0xff5118,.13,.8],
+ [5,1,0x5bbfff,.32,.72],[2,2,0xb851ff,.48,.61],[2,2,0xa279ff,.34,.65],[4,4,0xa7fb67,.33,.69],
+ [4,0,0xff932d,.15,.86],[0,0,0xffbc38,.51,.67],[0,0,0xff5020,.39,.78],[0,0,0xffbf4b,.46,.74],
+ [4,1,0x77cffb,.29,.69],[5,5,0x44f0e2,.58,.72],[1,4,0x83ceff,.09,.78],[1,1,0xbcfaff,.55,.72],
+ [2,2,0x9165ef,.5,.68],[4,2,0x9357ef,.36,.78],[4,2,0xff67ac,.23,.69],[2,2,0x995af6,.35,.81],
+ [3,4,0xaadd44,.21,.65],[3,3,0xffb837,.47,.69],[4,4,0x5df9a6,.18,.72],[5,3,0x62ffd0,.43,.75]
+]
+const aetherPool=[]
+function aetherMaterial(){
+ return new THREE.ShaderMaterial({
+  uniforms:{velvet:atelier.uniforms.velvet},transparent:true,depthWrite:false,
+  blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
+  side:THREE.DoubleSide,
+  vertexShader:`attribute vec4 seedPos,form,lightInk,style;
+   varying vec2 uv0;varying vec4 tint,rule;
+   void main(){
+     vec2 q=position.xy*2.;uv0=q;tint=lightInk;rule=style;
+     vec2 d=q*form.xy;
+     d=mat2(form.z,form.w,-form.w,form.z)*d;
+     vec4 mv=viewMatrix*vec4(seedPos.xyz,1.);
+     if(seedPos.w>.5)mv=viewMatrix*vec4(seedPos.xyz+vec3(d.x,0.,d.y),1.);
+     else mv.xy+=d;
+     gl_Position=projectionMatrix*mv;
+   }`,
+  fragmentShader:`varying vec2 uv0;varying vec4 tint,rule;uniform sampler2D velvet;
+    float satM(float x){return clamp(x,0.,1.);}
+    float vein(float x,float w){return 1.-smoothstep(.0,w,abs(x));}
+    void main(){
+     vec2 p=uv0;float r=length(p),mode=rule.x,age=rule.y,seed=rule.z,kind=rule.w;
+     if(r>1.)discard;
+     vec3 col=tint.rgb;
+     vec3 core=mix(col,vec3(1.,.98,.85),.76);
+     float f=0.,hot=0.,density=.23;
+     if(kind>1.5){
+       // Fine tapered sparks, sparks with split tips, petal veins.
+       float leaf=max(.03,1.-p.y*p.y);
+       f=vein(p.x+.16*leaf*sin(seed),leaf)*leaf;
+       hot=f*f*.81;
+       if(mode==3.){hot=vein(p.x+.16*leaf*sin(seed),.12)*leaf;density=.71;}
+     }else{
+       vec2 flow=p*.235+vec2(seed,-age*.34);
+       vec3 n=texture2D(velvet,flow).rgb-.5;
+       float t=texture2D(velvet,flow*2.35+n.gb*.081+vec2(age*.15,seed)).r-.5;
+       float a=atan(p.y,p.x+.00001);
+       float edge=1.-smoothstep(.55,1.,r);
+       float fog=1.-smoothstep(.13,.94,r+.23*n.r);
+       if(kind>.5){
+         float spokes=sin((a+.18*n.r+.08*t)*(4.+floor(fract(seed)*5.))+.72*r);
+         float cracks=vein(spokes,.05+.18*(1.-r))*smoothstep(.065,.25,r);
+         float border=vein(r+.14*n.r+.087*t-(.18+.65*(1.-pow(1.-age,3.))),.084);
+         f=(.28*fog+.48*cracks+.29*border)*edge;
+         hot=.76*cracks*edge+border*.16;
+         density=.38;
+       }else if(mode<.5){
+         // Two scales of advected turbulence give fire a soft smoking edge and an incandescent heart.
+         float y=p.y*.5+.5;
+         float plume=length(vec2((p.x+.24*n.r+.116*t)*(.81+.84*y),p.y+.15));
+         float burn=satM(1.-plume+.56*n.r+.29*t);
+         hot=smoothstep(.43,.88,burn);
+         f=(burn+.38*fog)*edge;col=mix(vec3(.44,.045,.009),col,smoothstep(.08,.51,burn));
+         density=.56;
+       }else if(mode<1.5){
+         float ice=abs(sin(a*3.+seed*7.));
+         float ridge=vein(ice,.105+.11*(1.-r));
+         float splinter=vein(abs(ice*r)-.3*abs(fract(r*4.)-.5),.041);
+         f=(ridge*.86+splinter*.58+fog*.31+max(0.,t)*.44)*edge;
+         hot=splinter+.62*ridge;
+       }else if(mode<2.5){
+         float scar=length(vec2(p.x+.44*n.r+.22*t,p.y*.53));
+         float rim=vein(scar-.168,.09);hot=rim*.82;
+         f=(.72*rim+.42*fog+.35*n.r)*edge;
+         col=mix(vec3(.045,.012,.097),col,smoothstep(.045,.21,scar));
+         density=.85;
+       }else if(mode<3.5){
+         float curve=abs(p.x+.17*sin(p.y*4.+seed)+n.r*.19);
+         float root=vein(curve,.046);
+         float rib=vein(curve-.28*abs(sin((p.y+.12*t)*9.)),.038);
+         f=(.53*fog+root+.41*rib)*edge;hot=.72*root+.43*rib;
+       }else if(mode<4.5){
+         float cut=vein(p.x-.25*p.y*p.y+.055*n.r,.088);
+         f=(cut+.54*fog+.3*vein(p.x+.224-.23*p.y*p.y,.036))*edge;
+         hot=cut+.3*fog;
+       }else{
+         float ripple=vein(sin(17.*r+1.9*n.r+1.7*t-8.*age),.42);
+         f=(.39*fog+.55*ripple+.32*n.r)*edge;hot=.56*ripple;
+       }
+     }
+     f=satM(f)*tint.a;
+     gl_FragColor=vec4(mix(col,core,satM(hot))*f,f*density);
+    }`
+ })
+}
+let aetherShader
+function attachAether(group,h,ult,A,targets){
+ if(!ST.em)return ()=>{}
+ const [first,second,rgb,arch,radius]=runeProfiles[h],mode=ult?second:first
+ const maxSprites=112,region=screenMode==='heroes',q=H[h],kind=q.sk.k,
+   fromSky=ult?[1,4,13,16,17,23,28].includes(h):[11,23].includes(h),
+   local=!ult&&['shield','buff','summon'].includes(kind),
+   drain=!ult&&kind==='drain',
+   shade=new THREE.Color(rgb),light=new THREE.Color(rgb).lerp(new THREE.Color(0xfff0cc),.53)
+ let mesh=aetherPool.pop()
+ if(!mesh){
+   let geo=new THREE.InstancedBufferGeometry()
+   geo.index=Gm.pl.index.clone();geo.setAttribute('position',Gm.pl.attributes.position.clone())
+   for(let name of ['seedPos','form','lightInk','style'])
+     geo.setAttribute(name,new THREE.InstancedBufferAttribute(new Float32Array(maxSprites*4),4).setUsage(THREE.DynamicDrawUsage))
+   mesh=new THREE.Mesh(geo,aetherShader??=aetherMaterial())
+   mesh.frustumCulled=false;mesh.renderOrder=4
+ }
+ group.add(mesh);mesh.geometry.instanceCount=0
+ const prev=group.material.dispose
+ group.material.dispose=()=>{
+  prev()
+  if(!mesh)return
+  group.remove(mesh)
+  if(aetherPool.length<22)aetherPool.push(mesh);else mesh.geometry.dispose()
+  mesh=null
+ }
+ const gl=group.userData.gleam={x:0,y:0,z:0,power:0,rgb}
+ const {sin,cos,min,max,PI}=Math
+ const geo=mesh.geometry,attr=geo.attributes
+ let n=0
+ function emit(x,y,z,w,l,angle,c,alpha,type,life,key){
+   if(alpha<.006||n>=maxSprites)return
+   attr.seedPos.setXYZW(n,x,y,z,type===1?1:0)
+   attr.form.setXYZW(n,w,l,cos(angle),sin(angle))
+   attr.lightInk.setXYZW(n,c.r,c.g,c.b,alpha)
+   attr.style.setXYZW(n,mode,life,key,type);n++
+ }
+ return t=>{
+   n=0
+   let f=min(1,t/.3),p=f*f*(3-2*f),life=max(0,(t-.3)/.54),tail=1-life,
+      multi=targets.length, main=targets[0],amount=qualityTier||!region&&multi>3?10:ult?30:19
+   const size=radius*(ult?1:.82)*(multi>3?.81:1)
+   for(let i=0;i<min(multi,qualityTier?3:6);i++){
+     let B=targets[i],seed=h*.728+i*.342+(ult?.42:0),x=B[0],z=B[2],y=B[1],a=Math.atan2(z-A[2],x-A[0]),rate=i?.56:1
+     if(f<1){
+       let height=local?.61:.18,charge=sin(PI*f)
+       for(let j=0;j<(i?3:7);j++){
+         let v=max(0,p-j*.049),u=drain?1-v:v,arc=sin(PI*v)
+         let X=fromSky?x+.67*(1-v):A[0]+(x-A[0])*u,Z=fromSky?z-.33*(1-v):A[2]+(z-A[2])*u,
+          Y=fromSky?y+2.18*(1-v*v):A[1]+(y-A[1])*u+arch*arc+height*(local?v-.54:0)
+         if(!i&&!j)Object.assign(gl,{x:X,y:Y,z:Z,power:charge*.64})
+         let r=size*(.39-.03*j)
+         emit(X,Y,Z,r,r*(fromSky?1.57:1.04),-.22*cos(a),j?shade:light,charge*rate*(.68-j*.081),0,f,seed+j*.031)
+       }
+     }else{
+       let flash=Math.exp(-life*6),rise=1-tail**3
+       if(!i)Object.assign(gl,{x,y,z,power:(ult?1.56:1.04)*(.75*flash+.25*tail*tail)})
+       let k=size*(.78+.49*rise)
+       if(h===0&&ult){
+         for(let j=0;j<4;j++){
+           let u=(life-.044*j)*1.13
+           if(u<0||u>1)continue
+           let phase=j*2.4+seed,wave=sin(PI*u),drift=.22*cos(phase)+.087*sin(7*u+phase)
+           emit(x+drift,.32+.97*u,z+.17*sin(phase),.24*wave+.08,.45+.64*wave,
+             -.23*sin(phase+u*5),j?shade:light,rate*wave*.86,0,u,seed+j*.733)
+         }
+       }
+       emit(x,region?.079:.032,z,k,k,a,shade,tail*rate*.94,1,life,seed)
+       let angle=mode===4?(.82*(h%2?1:-1)):mode===2?-.21:.06
+       emit(x,y+life*.35-.17,z,k*.83,k*(mode===0?1.38:1.06),angle,shade,(flash*.72+.57*tail)*rate,0,life,seed)
+       for(let j=0;j<(i?6:amount);j++){
+         let r=seed*21.57+j*2.39996,u=(life-.016*(j%7))*(1.12+.27*cos(r*4)),spd=.62+.46*sin(r*7)
+         if(u<0||u>1)continue
+         let v=u*(1.77-.77*u),d=spd*size*v,up=mode===0||mode===3,
+             alt=up?u*(.65+spd*.86):u*(1.9*spd+.4)-1.77*u*u
+         let x0=x+cos(r)*d,z0=z+sin(r)*d,y0=max(.075,y-.14+alt)
+         let alpha=sin(PI*u)**.52,swirl=mode===3?.6*sin(6*u+r):0
+         let width=mode===3?.037:mode===1?.021:.011
+         emit(x0,y0,z0,width*alpha,(.029+spd*.057)*alpha,-cos(r)*(up?.29:1.27)+swirl,j%3?shade:light,alpha*.96,2,u,r)
+       }
+     }
+   }
+   geo.instanceCount=n
+   for(let name of ['seedPos','form','lightInk','style']){
+     let at=attr[name];at.updateRange.count=n*4;at.needsUpdate=true
+   }
+ }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 const bloomPass = (() => {
   let target,
     bright,
@@ -7680,7 +8275,7 @@ const bloomPass = (() => {
       'vec3 c=texture2D(src,v).rgb*.227027;vec2 a=px*1.384615,b=px*3.230769;c+=.316216*(texture2D(src,v+a).rgb+texture2D(src,v-a).rgb);c+=.070270*(texture2D(src,v+b).rgb+texture2D(src,v-b).rgb);gl_FragColor=vec4(c,1.);',
     ),
     combine = pass(
-      'vec3 a=texture2D(src,v).rgb;vec3 b=texture2D(glow,v).rgb;gl_FragColor=vec4(a+gain*b*(1.-a*.56),1.);',
+      'vec3 a=texture2D(src,v).rgb;vec3 b=texture2D(glow,v).rgb;gl_FragColor=vec4((a+gain*b*(1.-a*.56))*(1.027-.17*dot(v-.5,v-.5)),1.);',
     );
   function draw(mat, out, src) {
     quad.material = mat;
@@ -7712,13 +8307,14 @@ const bloomPass = (() => {
     uniforms.px.value.set(0, 1.42 / sh);
     draw(gauss, bright, blur);
     uniforms.glow.value = bright.texture;
-    uniforms.gain.value = scene === S ? 0.28 : 0.39;
+    uniforms.gain.value = scene === S ? 0.315 : 0.345;
     draw(combine, null, target);
   };
 })();
 let slowFrames = 0,
   qualityTier = 0;
 function displayScene(scene, camera, dt) {
+  atelier.update(dt,scene);
   if (dt > 0 && !modal()) {
     slowFrames = Math.max(0, slowFrames + (dt > 0.042 ? 1 : -0.44));
     if (slowFrames > 24 && qualityTier < 2) {
@@ -7730,7 +8326,7 @@ function displayScene(scene, camera, dt) {
       }
     }
   }
-  if (ST.em && ST.sh && !qualityTier && cv.width * cv.height < 3100000) bloomPass(scene, camera);
+  if (ST.em && ST.sh && !qualityTier && cv.width * cv.height < 4880000) bloomPass(scene, camera);
   else rd.render(scene, camera);
 }
 // Гравировка на плитах, каменные обломки и подсвеченные кромки по краям поля.
@@ -7798,9 +8394,9 @@ edges.finish();
 // Цитадель. Отдельная сцена использует ту же камеру WebGL и модели, что и бой.
 const stage = new THREE.Scene(),
   lens = new THREE.PerspectiveCamera(32, 1, 0.1, 78),
-  stageKey = new THREE.DirectionalLight(0xffe0b5, 1.38),
-  stageRim = new THREE.DirectionalLight(0x78daff, 2.24),
-  stageBack = new THREE.DirectionalLight(0xff8743, 1.37);
+  stageKey = new THREE.DirectionalLight(0xffe0b5, 1.25),
+  stageRim = new THREE.DirectionalLight(0x78daff, 1.69),
+  stageBack = new THREE.DirectionalLight(0xff8743, 1.12);
 stageKey.position.set(-4, 7, 5);
 stageRim.position.set(5, 4, -4);
 stageBack.position.set(-3, 1, -6);
@@ -7809,7 +8405,7 @@ stageKey.shadow.mapSize.set(1024, 1024);
 Object.assign(stageKey.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 21 });
 stageKey.shadow.normalBias = 0.012;
 stageKey.shadow.bias = -0.00036;
-stage.add(new THREE.HemisphereLight(0xe0efff, 0x967098, 1), stageKey, stageRim, stageBack);
+stage.add(new THREE.HemisphereLight(0xe0efff, 0x967098, .79), stageKey, stageRim, stageBack);
 stage.fog = new THREE.FogExp2(0x28445c, 0.038);
 const stageSolid = batch(stage, stone, false),
   stageGold = batch(stage, unlit, false),
@@ -8136,6 +8732,9 @@ function selectModel(id) {
   stage.add(actor.g);
   contactShade(actor.g, 2.5);
   backlight.material.color.set(FC(H[id].f));
+  stageRim.color.set(FC(H[id].f)).lerp(new THREE.Color(0xd0eeff),.46);
+  stageBack.color.set(livery[H[id].f][1]);
+
 }
 function showcase(kind) {
   const q = H[featured];
@@ -8153,11 +8752,11 @@ function renderMenu(t, dt) {
   let aspect = w / h,
     frustum = portraitMode
       ? Math.max(book ? 7.95 : 8.3, 4.2 / aspect)
-      : Math.max(book ? 4.75 : 4.43, (book ? 8.06 : 6.72) / aspect);
+      : Math.max(book ? 4.38 : 4.03, (book ? 8.06 : 6.72) / aspect);
   stageTime += dt;
   let s = stageTime;
   if (stageAnim) {
-    stageAnim.p += dt / (stageAnim.kind === 'attack' ? 1.08 : 1.39);
+    stageAnim.p += dt / (stageAnim.kind === 'attack' ? 1.16 : 1.55);
     if (stageAnim.p >= 0.5 && !stageAnim.sent) {
       stageAnim.sent = true;
       if (stageAnim.kind !== 'attack') {
@@ -8217,7 +8816,7 @@ function renderMenu(t, dt) {
   }
   for (let i = menuFX.length - 1; i >= 0; i--) {
     let f = menuFX[i];
-    f.t += dt;
+    f.t += dt*.79;
     f.u(f.m, Math.min(1, f.t / f.d));
     if (f.t >= f.d) {
       stage.remove(f.m);

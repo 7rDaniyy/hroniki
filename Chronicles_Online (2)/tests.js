@@ -29,6 +29,11 @@ for(let h=0;h<32;h++)for(let big of [false,true]){
  assert(FX[0].m.children.length>0)
  for(let t of [.01,.23,.47,.8,1]){
   for(let f of FX)f.u(f.m,t)
+  const motes=FX.flatMap(f=>f.m.children).find(m=>m.geometry?.isInstancedBufferGeometry)?.geometry
+  assert(motes && motes.instanceCount<=112)
+  if(t<1)assert(motes.instanceCount>0)
+  for(const name of ['seedPos','form','style','lightInk'])
+   assert(motes.attributes[name].array.subarray(0,motes.instanceCount*4).every(Number.isFinite))
   FX[0].m.updateMatrixWorld(true)
   FX[0].m.traverse(m=>assert(m.matrixWorld.elements.every(Number.isFinite)))
  }
