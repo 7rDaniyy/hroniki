@@ -72,3 +72,35 @@ for(let page=0;page<6;page++){guide(page);assert($('cfg').innerHTML.includes('le
 for(let t=0;t<5;t++){catalog(t);assert.equal(($('cfg').innerHTML.match(/<article>/g)||[]).length,8)}
 closeDlg();fight();assert($('opp').innerHTML.includes('enemyLinks'))
 console.log('Scouting, save migration, inventory, atlas and lessons OK')
+
+// Check rotation with real camera projection, including the reserve row and screen cutout offsets.
+{
+ const old={...view}
+ for(const [a,b] of [[1,0],[0,1],[0,-1],[-1,0]]){
+   const w=780,h=360,scale=.82
+   Object.assign(view,{w,h,a,b,scale,x:27+(a<0?w:b>0?h:0)*scale,y:4+(a<0?h:b<0?w:0)*scale})
+   let event=(x,y)=>({clientX:view.x+(a*x-b*y)*scale,clientY:view.y+(b*x+a*y)*scale})
+   topY=45;lowY=h-8;areaW=510;cam.aspect=w/h;camU()
+   for(let i=0;i<8;i++)for(let j of [4,5,6,7,9]){
+     let p=new THREE.Vector3(i-3.5,0,j===9?5:j-3.5).project(cam)
+     const e=event((p.x+1)*w/2,(1-p.y)*h/2)
+     assert.deepEqual(cell(e),j===9?{b:i}:{x:i,y:j})
+   }
+ }
+ Object.assign(view,old)
+ console.log('Touch projection OK: four orientations, 160 board and reserve positions')
+}
+for(let h=0;h<32;h++){
+ const model=build(h)
+ let blink=0,glance=0
+ for(let j=0;j<320;j++){
+   choreograph(model,h,j/40,.123)
+   assert(model.rig.gaze,'missing animated eye for '+h)
+   blink=Math.max(blink,model.rig.gaze.z)
+   glance=Math.max(glance,Math.abs(model.rig.gaze.x))
+ }
+ assert(blink>.93&&glance>.24,'idle sequence '+h)
+ model.g.updateMatrixWorld(true)
+ model.g.traverse(m=>assert(m.matrixWorld.elements.every(Number.isFinite)))
+}
+console.log('32 gaze and blink animations OK')

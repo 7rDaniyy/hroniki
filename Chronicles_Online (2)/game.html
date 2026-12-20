@@ -2,10 +2,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 
-:root{color-scheme:dark;--gold:#ffda8b;--muted:#a2b3c5;--line:#b8975d69;--side:clamp(196px,16vw,258px);--edge:clamp(14px,1.9vw,38px);--dk:clamp(150px,20vh,218px);--panel:linear-gradient(125deg,#152637f5,#09141ff7 74%);--ser:Georgia,"Times New Roman",serif}
+.canvasRoot{color-scheme:dark;--gold:#ffda8b;--muted:#a2b3c5;--line:#b8975d69;--side:clamp(196px,16cqw,258px);--edge:clamp(14px,1.9cqw,38px);--dk:clamp(150px,20cqh,218px);--panel:linear-gradient(125deg,#152637f5,#09141ff7 74%);--ser:Georgia,"Times New Roman",serif}
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08121f;color:#f2eee3;font:14px/1.35 "Segoe UI",Arial,sans-serif}
-body:after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 34%,#02071652 76%,#020511bf),linear-gradient(#050c18de,transparent 19%,transparent 68%,#030712e0)}
+#arenaScreen:after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 34%,#02071652 76%,#020511bf),linear-gradient(#050c18de,transparent 19%,transparent 68%,#030712e0)}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 svg{width:1.36em;height:1.36em;flex:none;vertical-align:middle;display:inline-block}
 button{border:1px solid #6878877a;background:linear-gradient(#24374a,#11202e);color:#e8edf0;border-radius:6px;cursor:pointer;font:600 14px "Segoe UI",Arial;display:flex;align-items:center;justify-content:center;gap:7px;min-height:34px;transition:filter .15s,transform .15s,border-color .15s;padding:0 10px}
@@ -13,8 +13,8 @@ button:hover:not(:disabled),button.on{border-color:var(--gold);filter:brightness
 button:active:not(:disabled){transform:translateY(1px)}button:disabled{opacity:.52;cursor:default}
 kbd{font:600 10px "Segoe UI",Arial;padding:2px 5px;border:1px solid #ffffff27;background:#060c167d;border-radius:4px;color:#c2cede}
 #top,#dock,#left,#right,#ts,#tp,#cfg,#mid,#quick,.nm{position:fixed;z-index:2}
-#top{inset:0 0 auto;height:clamp(66px,8.75vh,88px);display:flex;align-items:center;justify-content:space-between;padding:0 var(--edge);background:linear-gradient(#060d18f5,#08121ce6);border-bottom:1px solid var(--line);box-shadow:0 6px 24px #02050877}
-.brand{font:700 clamp(15px,1.43vw,25px) var(--ser);letter-spacing:.085em;text-transform:uppercase;display:flex;gap:12px;align-items:center;color:#ffe1a3}
+#top{inset:0 0 auto;height:clamp(66px,8.75cqh,88px);display:flex;align-items:center;justify-content:space-between;padding:0 var(--edge);background:linear-gradient(#060d18f5,#08121ce6);border-bottom:1px solid var(--line);box-shadow:0 6px 24px #02050877}
+.brand{font:700 clamp(15px,1.43cqw,25px) var(--ser);letter-spacing:.085em;text-transform:uppercase;display:flex;gap:12px;align-items:center;color:#ffe1a3}
 .brand svg{height:2.22em;width:2.22em;filter:drop-shadow(0 0 8px #fbb96544)}
 .brand small,.cap,.section,.phase{font:600 11px/1.35 "Segoe UI",Arial;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .brand small{display:block;font-size:10px;letter-spacing:.27em;margin-top:3px;color:#c09f6c}
@@ -23,29 +23,29 @@ kbd{font:600 10px "Segoe UI",Arial;padding:2px 5px;border:1px solid #ffffff27;ba
 #ctr:before,#ctr:after,.section:after,.section:before{content:"";flex:1;background:linear-gradient(90deg,transparent,#eabe7190);height:1px}
 #ctr:after,.section:after{transform:rotate(180deg)}#ctr b{font:700 23px var(--ser);color:#ffe2a6;letter-spacing:.075em;text-transform:uppercase}
 .phase{color:#71ead1;letter-spacing:.22em;margin-top:2px}.fight .phase{color:#ffb18a}
-#left,#right{width:var(--side);top:calc(clamp(66px,8.75vh,88px) + 2.8vh);display:flex;flex-direction:column;gap:clamp(12px,2vh,26px);max-height:calc(100vh - var(--dk) - 133px);overflow:auto;scrollbar-width:none}
+#left,#right{width:var(--side);top:calc(clamp(66px,8.75cqh,88px) + 2.8cqh);display:flex;flex-direction:column;gap:clamp(12px,2cqh,26px);max-height:calc(100cqh - var(--dk) - 133px);overflow:auto;scrollbar-width:none}
 #left{left:var(--edge)}#right{right:var(--edge)}
 .panel,#dock,.cb,#tp,#ts,#mid{background:var(--panel);border:1px solid var(--line);box-shadow:inset 0 0 0 3px #08132080,0 8px 25px #0005;border-radius:9px}
-.panel{padding:clamp(10px,1vw,17px)}
+.panel{padding:clamp(10px,1cqw,17px)}
 .section{display:flex;align-items:center;gap:9px;text-align:center;color:#e8c586;font-size:11px;margin:2px 0 12px}
-.er{display:flex;gap:9px;align-items:center;height:clamp(43px,6.2vh,68px);border-bottom:1px solid #b5c8dc19}
+.er{display:flex;gap:9px;align-items:center;height:clamp(43px,6.2cqh,68px);border-bottom:1px solid #b5c8dc19}
 .er:last-child{border:0}.er .av{color:var(--c);width:32px;height:36px;display:grid;place-items:center;position:relative;flex:none;background:color-mix(in srgb,var(--c) 22%,#091424);clip-path:polygon(50% 0,100% 16%,92% 70%,50% 100%,8% 70%,0 16%)}
 .av svg{width:22px;height:22px}.er .name{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:4px;font-size:13px;font-weight:600}.name b{font-size:13px;color:var(--c)}
 .grow{flex:1;min-width:0}.hb,.bar{height:5px;border-radius:3px;background:#030913;overflow:hidden}.hb i,.bar i{display:block;height:100%;background:var(--c);border-radius:3px}
 .nx .name>span{color:#ffdc91}.er.dead{opacity:.4}
-.fc{display:flex;gap:10px;align-items:center;height:clamp(35px,4.8vh,60px);font-size:13px}
+.fc{display:flex;gap:10px;align-items:center;height:clamp(35px,4.8cqh,60px);font-size:13px}
 .fc>svg{color:var(--c);height:25px;width:25px}.fc b{font-weight:500}.pips{display:flex;gap:3px;margin-top:5px}.pips i{flex:1;background:#364353;border-radius:1px;height:3px}.pips i:nth-child(2n){margin-right:3px}.pips i.f{background:var(--c);box-shadow:0 0 6px var(--c)}
 .fc em{font:600 12px "Segoe UI";color:var(--muted)}.fc.on em{color:var(--c)}
 .scout{display:flex;gap:7px;justify-content:center;margin:10px 0;flex-wrap:wrap}
-.mini{width:clamp(39px,3.8vw,60px);aspect-ratio:1;border:1px solid var(--c);border-radius:6px;background:radial-gradient(at bottom,var(--c),#102033);position:relative;cursor:pointer}
+.mini{width:clamp(39px,3.8cqw,60px);aspect-ratio:1;border:1px solid var(--c);border-radius:6px;background:radial-gradient(at bottom,var(--c),#102033);position:relative;cursor:pointer}
 .mini img{width:100%;height:100%;object-fit:contain;display:block}.mini small{position:absolute;bottom:-6px;color:var(--gold);font-size:12px;left:50%;transform:translateX(-50%);text-shadow:0 1px 3px black}
 .center{text-align:center}.between{display:flex;align-items:center;justify-content:space-between;gap:6px}
 small,.muted{color:var(--muted);font-size:12px}.warm,u,.stars{color:var(--gold);text-decoration:none}.mint{color:#62e1bc}
 #stb{display:flex;gap:5px;margin-bottom:8px}#stb button{flex:1;padding:0;min-height:30px;font-size:13px}
-#sl{max-height:clamp(110px,21vh,224px);overflow:auto;scrollbar-width:thin}.sr{position:relative;display:flex;justify-content:space-between;gap:3px;align-items:center;height:25px;padding:0 6px;border-radius:3px;overflow:hidden;margin:3px 0;font-size:12px}.sr i{position:absolute;left:0;inset-block:0;opacity:.34}.sr span,.sr b{z-index:1}
+#sl{max-height:clamp(110px,21cqh,224px);overflow:auto;scrollbar-width:thin}.sr{position:relative;display:flex;justify-content:space-between;gap:3px;align-items:center;height:25px;padding:0 6px;border-radius:3px;overflow:hidden;margin:3px 0;font-size:12px}.sr i{position:absolute;left:0;inset-block:0;opacity:.34}.sr span,.sr b{z-index:1}
 .hint{font-size:13px;line-height:1.55;color:#c1cedd}.hint b{color:#f4dfb6}.hint .line{align-items:flex-start;margin-top:12px}.hint svg{color:#e9bb75;margin-top:2px}
-#dock{left:50%;bottom:clamp(9px,1.65vh,20px);transform:translateX(-50%);width:min(1530px,calc(100% - var(--edge)*2));padding:11px 14px;display:grid;grid-template-columns:clamp(169px,15.2vw,252px) minmax(0,1fr) clamp(186px,15.8vw,260px);gap:clamp(12px,1.25vw,23px);height:var(--dk);background:linear-gradient(#162737fa,#080f1bee);border-color:#c1995d9c;box-shadow:inset 0 0 0 4px #060e1899,0 -8px 33px #0308166b}
-#sp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,.78vw,16px);min-height:0;position:relative}
+#dock{left:50%;bottom:clamp(9px,1.65cqh,20px);transform:translateX(-50%);width:min(1530px,calc(100% - var(--edge)*2));padding:11px 14px;display:grid;grid-template-columns:clamp(169px,15.2cqw,252px) minmax(0,1fr) clamp(186px,15.8cqw,260px);gap:clamp(12px,1.25cqw,23px);height:var(--dk);background:linear-gradient(#162737fa,#080f1bee);border-color:#c1995d9c;box-shadow:inset 0 0 0 4px #060e1899,0 -8px 33px #0308166b}
+#sp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,.78cqw,16px);min-height:0;position:relative}
 #bank,#ctl{display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-height:0}
 #bank{padding:1px 4px}#gd{color:var(--gold);font-size:23px;font-weight:700;gap:7px;display:flex;align-items:center}#gd svg{width:24px}#inc{font-size:12px;color:#80debf}
 #lv{font-size:13px}#lv b{font-size:14px}#lv .bar{margin-top:7px;--c:#52dbd1}
@@ -61,60 +61,60 @@ small,.muted{color:var(--muted);font-size:12px}.warm,u,.stars{color:var(--gold);
 .card:not(.x):hover{transform:translateY(-5px);filter:brightness(1.18);border-color:var(--gold)}.card:hover img{transform:scale(1.09)}
 .card.x{background:#08111c;display:grid;place-content:center;color:#617081;border-color:#293542;cursor:default}.card.x:before,.card.x:after{display:none}
 .card.up{border-color:#ffe48b;box-shadow:inset 0 0 14px #ebbf5488,0 0 9px #fbc45466}
-.lb{position:absolute;inset:auto 0 0;text-align:center;font-size:clamp(13px,1.05vw,17px);font-weight:600;padding:25px 0 7px;background:linear-gradient(transparent,#05101ee8 55%,#050e19);border-bottom:3px solid var(--cc)}
+.lb{position:absolute;inset:auto 0 0;text-align:center;font-size:clamp(13px,1.05cqw,17px);font-weight:600;padding:25px 0 7px;background:linear-gradient(transparent,#05101ee8 55%,#050e19);border-bottom:3px solid var(--cc)}
 .card .fi{position:absolute;left:7px;top:7px;color:var(--cc);filter:drop-shadow(0 1px 3px #000);width:23px;height:23px}
 .cs{position:absolute;top:6px;right:6px;display:flex;align-items:center;gap:3px;color:var(--gold);font-size:14px;font-weight:bold;background:#06111fd9;padding:2px 6px;border-radius:5px}.cs svg{width:15px}.cs.no{color:#ff8f7e}
 .own{position:absolute;right:5px;bottom:34px;font-size:11px;padding:2px 5px;background:#0a0c15ce;color:#ffe3a0;border-radius:4px}.card kbd{position:absolute;left:6px;bottom:35px}
 #sz{display:none;pointer-events:none;position:absolute;inset:0;background:#511e29fa;border-radius:9px;align-items:center;justify-content:center;font-weight:700;font-size:17px}
 .sell #sz{display:flex}
 #cfg{inset:0;display:none;background:#010511b8;backdrop-filter:blur(7px);align-items:center;justify-content:center;z-index:10}
-.cb{padding:20px 24px;width:min(520px,96vw);max-height:88vh;overflow:auto;scrollbar-width:thin;border-color:#d6ae6e9c}
+.cb{padding:20px 24px;width:min(520px,96cqw);max-height:88cqh;overflow:auto;scrollbar-width:thin;border-color:#d6ae6e9c}
 .cb h2,.cb h3{color:#ffe1a2;font-family:var(--ser);margin:7px 0}.cb p{line-height:1.62}.cb b{color:#80ead9}.rw{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-bottom:1px solid #cad7e315}.rw button{font-size:13px}
-#tp{display:none;pointer-events:none;padding:12px 14px;max-width:min(310px,88vw);z-index:8;font-size:13px;line-height:1.6;background:#081321fa}#tp b{color:#ffdf9d}
+#tp{display:none;pointer-events:none;padding:12px 14px;max-width:min(310px,88cqw);z-index:8;font-size:13px;line-height:1.6;background:#081321fa}#tp b{color:#ffdf9d}
 #ts,#mid{top:12%;left:50%;transform:translateX(-50%);pointer-events:none;padding:10px 18px;font-size:14px;text-align:center;transition:opacity .22s;color:#ffe6ae;opacity:0;z-index:5}
 #mid{top:39%;font:700 28px var(--ser);padding:16px 38px}#mid small{display:block;margin-top:6px;font:14px "Segoe UI"}
 .nm{pointer-events:none;font-weight:800;font-size:16px;text-shadow:0 2px 3px #000,0 0 5px #000;animation:up .74s forwards}
 @keyframes up{from{transform:translate(-50%,0)}to{transform:translate(-50%,-44px);opacity:0}}
 #quick{display:none}.hidden,[hidden]{display:none!important}.pick{display:flex;align-items:center;gap:8px}.pick img{width:37%;background:radial-gradient(#477388,transparent 70%)}.pick b{font-size:15px}
 #hp .bar{height:7px;margin:3px 0 5px}#hp button{margin-top:9px;width:100%}#hp .line{margin:7px 0;font-size:13px;color:#d4e4f2}
-@media(max-height:760px){:root{--dk:141px}#top{height:56px}#left,#right{top:69px;gap:10px;max-height:calc(100vh - 235px)}.er{height:42px}.fc{height:33px}.section{margin-bottom:7px}#dock{padding:8px 12px}.panel{padding:9px 11px}.hint{font-size:12px}.hint .line{margin-top:7px}.brand{font-size:16px}}
-@media(max-width:1150px){:root{--edge:12px;--side:180px}.brand{font-size:15px}.brand small{font-size:9px}#dock{grid-template-columns:155px 1fr 169px;padding-inline:9px;gap:9px}#sp{gap:6px}.card kbd,#xp kbd,#go kbd{display:none}.tools{gap:5px}.tools button{min-width:35px}.card .fi{width:18px;height:18px}.panel{padding:10px}.er{gap:6px}.cap{font-size:10px}}
-@media(max-width:939px),(max-height:550px){
+@container arena (max-height:760px){.canvasRoot{--dk:141px}#top{height:56px}#left,#right{top:69px;gap:10px;max-height:calc(100cqh - 235px)}.er{height:42px}.fc{height:33px}.section{margin-bottom:7px}#dock{padding:8px 12px}.panel{padding:9px 11px}.hint{font-size:12px}.hint .line{margin-top:7px}.brand{font-size:16px}}
+@container arena (max-width:1150px){.canvasRoot{--edge:12px;--side:180px}.brand{font-size:15px}.brand small{font-size:9px}#dock{grid-template-columns:155px 1fr 169px;padding-inline:9px;gap:9px}#sp{gap:6px}.card kbd,#xp kbd,#go kbd{display:none}.tools{gap:5px}.tools button{min-width:35px}.card .fi{width:18px;height:18px}.panel{padding:10px}.er{gap:6px}.cap{font-size:10px}}
+@container arena (max-width:939px) or (max-height:550px){
 #quick{display:flex;gap:5px;position:fixed;top:61px;left:9px;flex-direction:column}#left,#right{display:none;width:190px;top:58px;max-height:calc(100% - 65px);z-index:6;background:#0b1522}#left.open,#right.open{display:flex}#left{left:52px}#right{right:auto;left:52px}
 #top{height:52px}.brand small,.brand div,.tools .secondary{display:none}.tools button,#quick button{min-width:33px;min-height:32px;height:32px;padding:0 6px}
 #ctr{min-width:0;left:40%;white-space:nowrap;gap:4px}#ctr b{font-size:17px}.phase{font-size:9px}
-:root{--dk:125px;--edge:6px}#dock{grid-template-columns:116px 1fr 129px;bottom:5px;padding:6px;gap:6px}#bank{padding:0}#lv b,#lv small,#count,#xp,#rr{font-size:11px}#rr,#xp{padding:0 3px;gap:4px}#gd{font-size:17px}#go{font-size:17px}.card .fi{top:4px;left:4px}.cs{font-size:11px;top:3px;right:3px;padding:1px 3px}.lb{font-size:11px}.own{bottom:26px}#dock button{min-height:26px}#sp{gap:4px}}
-@media(max-width:680px){
-:root{--dk:173px}#dock{grid-template-columns:1fr 1.15fr;grid-template-rows:1fr 62px}#sp{grid-area:1/1/2/3}#bank,#ctl{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:26px 31px;gap:4px}#xp,#go{height:100%}#xp{grid-area:2/1/3/3}#ctl>.line:first-child{height:100%;gap:3px;grid-area:1/1/2/3}#go{grid-area:2/2/3/3;font-size:14px;gap:3px;padding:0}#inc,#count svg{display:none}#lv{letter-spacing:-.3px}#lv .bar{margin-top:3px}.card .fi{width:15px;height:15px}.card img{width:122%;left:-11%}.lb{font-size:clamp(9px,2.4vw,12px);padding-bottom:4px}.tools{gap:3px}#ctr{left:31%}#ctr b{font-size:14px}.brand svg{width:26px}#ts,#mid{width:86%;font-size:13px}#mid{font-size:19px}#quick{flex-direction:row}#left,#right{top:98px;max-height:calc(100% - 110px);left:7px}.cb{padding:14px}.rw{font-size:12px}}
-@media(max-height:550px) and (min-width:681px){:root{--dk:98px}#top{height:41px}#quick{top:47px}#bank,#ctl{gap:2px}#gd{font-size:14px}#gd svg{height:16px}#lv .bar{margin-top:2px}#go{font-size:15px}#dock button{min-height:22px}.lb{padding-bottom:2px}}
-@media(max-width:680px){#count{grid-area:2/1/3/2;white-space:nowrap}#ctl>.line:first-child{grid-area:1/1/2/3}#go{grid-area:2/2/3/3}#lv b{white-space:nowrap}#lv small{font-size:10px}#lv .between{gap:2px}}
-@media(min-width:940px) and (max-height:699px){.fc{height:30px}.er{height:36px}.er .av{height:28px;width:26px}#left,#right{max-height:calc(100vh - 229px)}}
+.canvasRoot{--dk:125px;--edge:6px}#dock{grid-template-columns:116px 1fr 129px;bottom:5px;padding:6px;gap:6px}#bank{padding:0}#lv b,#lv small,#count,#xp,#rr{font-size:11px}#rr,#xp{padding:0 3px;gap:4px}#gd{font-size:17px}#go{font-size:17px}.card .fi{top:4px;left:4px}.cs{font-size:11px;top:3px;right:3px;padding:1px 3px}.lb{font-size:11px}.own{bottom:26px}#dock button{min-height:26px}#sp{gap:4px}}
+@container arena (max-width:680px){
+.canvasRoot{--dk:173px}#dock{grid-template-columns:1fr 1.15fr;grid-template-rows:1fr 62px}#sp{grid-area:1/1/2/3}#bank,#ctl{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:26px 31px;gap:4px}#xp,#go{height:100%}#xp{grid-area:2/1/3/3}#ctl>.line:first-child{height:100%;gap:3px;grid-area:1/1/2/3}#go{grid-area:2/2/3/3;font-size:14px;gap:3px;padding:0}#inc,#count svg{display:none}#lv{letter-spacing:-.3px}#lv .bar{margin-top:3px}.card .fi{width:15px;height:15px}.card img{width:122%;left:-11%}.lb{font-size:clamp(9px,2.4cqw,12px);padding-bottom:4px}.tools{gap:3px}#ctr{left:31%}#ctr b{font-size:14px}.brand svg{width:26px}#ts,#mid{width:86%;font-size:13px}#mid{font-size:19px}#quick{flex-direction:row}#left,#right{top:98px;max-height:calc(100% - 110px);left:7px}.cb{padding:14px}.rw{font-size:12px}}
+@container arena (max-height:550px) and (min-width:681px){.canvasRoot{--dk:98px}#top{height:41px}#quick{top:47px}#bank,#ctl{gap:2px}#gd{font-size:14px}#gd svg{height:16px}#lv .bar{margin-top:2px}#go{font-size:15px}#dock button{min-height:22px}.lb{padding-bottom:2px}}
+@container arena (max-width:680px){#count{grid-area:2/1/3/2;white-space:nowrap}#ctl>.line:first-child{grid-area:1/1/2/3}#go{grid-area:2/2/3/3}#lv b{white-space:nowrap}#lv small{font-size:10px}#lv .between{gap:2px}}
+@container arena (min-width:940px) and (max-height:699px){.fc{height:30px}.er{height:36px}.er .av{height:28px;width:26px}#left,#right{max-height:calc(100cqh - 229px)}}
 #ctl #count{height:auto}#hp:not([hidden])+#stat:has(.hint){display:none}
 #left,#right{scrollbar-width:thin;scrollbar-color:#b3965f70 transparent}
 #right .panel{min-height:0;flex-shrink:0}#right #stat:has(#sl){display:flex;flex-direction:column;flex-shrink:1;min-height:136px}
 #right #sl{min-height:32px}
-@media(min-width:940px){#right:has(.mini:nth-child(5)) .mini{width:24%;max-width:49px}#right:has(.mini:nth-child(5)) .scout{gap:9px 5px}#right:has(.mini:nth-child(5)) .center{display:none}}
-@media(max-width:680px){#ctl #count{grid-area:2/1/3/2}#bank{grid-template-columns:0.72fr 1.28fr}#ctl{grid-template-columns:.94fr 1.06fr}#ctl #count{font-size:11px}#gd{gap:3px}#lv .between{justify-content:space-around}#quick{top:56px}}
-@media(max-width:365px){#ctr{left:28%}.brand{visibility:hidden}.card .fi{width:12px}.cs{font-size:10px}#lv b,#lv small,#count{font-size:9px}.cs svg{width:11px}.own{font-size:9px;right:2px}.cb .line{flex-wrap:wrap}}
+@container arena (min-width:940px){#right:has(.mini:nth-child(5)) .mini{width:24%;max-width:49px}#right:has(.mini:nth-child(5)) .scout{gap:9px 5px}#right:has(.mini:nth-child(5)) .center{display:none}}
+@container arena (max-width:680px){#ctl #count{grid-area:2/1/3/2}#bank{grid-template-columns:0.72fr 1.28fr}#ctl{grid-template-columns:.94fr 1.06fr}#ctl #count{font-size:11px}#gd{gap:3px}#lv .between{justify-content:space-around}#quick{top:56px}}
+@container arena (max-width:365px){#ctr{left:28%}.brand{visibility:hidden}.card .fi{width:12px}.cs{font-size:10px}#lv b,#lv small,#count{font-size:9px}.cs svg{width:11px}.own{font-size:9px;right:2px}.cb .line{flex-wrap:wrap}}
 #cfg .cb{overscroll-behavior:contain}
 button,.mini{touch-action:manipulation}button svg,button span,button kbd{pointer-events:none}
-@media(min-width:681px) and (max-width:939px), (min-width:681px) and (max-height:550px){#ctl>.line:first-child{gap:4px}#lk{width:29px;min-width:29px;padding:0;aspect-ratio:auto}#rr>svg{display:none}#rr{font-size:11px}}
+@container arena (min-width:681px) and ((max-width:939px) or (max-height:550px)){#ctl>.line:first-child{gap:4px}#lk{width:29px;min-width:29px;padding:0;aspect-ratio:auto}#rr>svg{display:none}#rr{font-size:11px}}
 
 /* Compact HUD */
-:root{--side:clamp(172px,13.7vw,210px);--edge:clamp(11px,1.35vw,25px);--dk:clamp(124px,16.3vh,165px);--hudTop:clamp(52px,6.6vh,64px);--hudGap:clamp(9px,1.4vh,17px)}
+.canvasRoot{--side:clamp(172px,13.7cqw,210px);--edge:clamp(11px,1.35cqw,25px);--dk:clamp(124px,16.3cqh,165px);--hudTop:clamp(52px,6.6cqh,64px);--hudGap:clamp(9px,1.4cqh,17px)}
 #top{height:var(--hudTop)}
-#brand{gap:9px;font-size:clamp(15px,1.2vw,21px)}
+#brand{gap:9px;font-size:clamp(15px,1.2cqw,21px)}
 #brand svg{width:2em;height:2em}
 #tools{gap:5px}
 #tools button{min-width:34px;min-height:32px;height:34px;padding:0 7px;font-size:13px}
 #tools #hudHome{color:#f3d396}
 #ctr{min-width:290px}
-#ctr b{font-size:clamp(17px,2.4vh,20px)}
+#ctr b{font-size:clamp(17px,2.4cqh,20px)}
 #phase{font-size:10px;letter-spacing:.18em;margin-top:1px}
-#left,#right{top:calc(var(--hudTop) + var(--hudGap));gap:var(--hudGap);max-height:calc(100vh - var(--dk) - var(--hudTop) - var(--hudGap)*3);overscroll-behavior:contain}
+#left,#right{top:calc(var(--hudTop) + var(--hudGap));gap:var(--hudGap);max-height:calc(100cqh - var(--dk) - var(--hudTop) - var(--hudGap)*3);overscroll-behavior:contain}
 #left .panel,#right .panel{padding:9px 10px}
 #left .section,#right .section{font-size:10px;letter-spacing:.13em;gap:6px;margin:0 0 6px}
-#left .er{height:clamp(34px,4.7vh,46px);gap:7px}
+#left .er{height:clamp(34px,4.7cqh,46px);gap:7px}
 #left .av{width:25px;height:28px}
 #left .av svg{width:18px;height:18px}
 #left .name{font-size:12px;margin-bottom:4px}
@@ -135,7 +135,7 @@ button,.mini{touch-action:manipulation}button svg,button span,button kbd{pointer
 #right .sr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #right #stb{gap:4px;margin-bottom:4px}
 #right #stb button{min-height:26px;font-size:12px}
-#right #sl{max-height:clamp(110px,22vh,260px)}
+#right #sl{max-height:clamp(110px,22cqh,260px)}
 #hp .pick{font-size:12px;gap:4px}
 #hp .pick b{font-size:14px}
 #hp .pick img{width:31%;height:auto}
@@ -150,9 +150,9 @@ button,.mini{touch-action:manipulation}button svg,button span,button kbd{pointer
 .hudSpells div{display:flex;align-items:center;gap:4px;margin-top:3px}
 .hudSpells .spent{opacity:.55}
 #hp #sell{font-size:12px;min-height:28px;margin-top:7px}
-#dock{width:min(1390px,calc(100% - var(--edge)*2));padding:8px 10px;bottom:var(--hudGap);gap:clamp(8px,1vw,18px);grid-template-columns:clamp(148px,13.2vw,198px) minmax(0,1fr) clamp(151px,13.6vw,205px)}
+#dock{width:min(1390px,calc(100% - var(--edge)*2));padding:8px 10px;bottom:var(--hudGap);gap:clamp(8px,1cqw,18px);grid-template-columns:clamp(148px,13.2cqw,198px) minmax(0,1fr) clamp(151px,13.6cqw,205px)}
 #bank,#ctl{gap:4px}
-#sp{gap:clamp(5px,.6vw,12px)}
+#sp{gap:clamp(5px,.6cqw,12px)}
 #xp,#rr,#lk{min-height:28px;font-size:12px;padding:0 6px;gap:6px}
 #lk{min-width:30px}
 #rr>svg{display:block;color:#9ae7df}
@@ -164,14 +164,14 @@ button,.mini{touch-action:manipulation}button svg,button span,button kbd{pointer
 #lv .bar{margin-top:4px}
 #lv b{font-size:13px}
 #lv small{font-size:11px}
-#sp .lb{font-size:clamp(12px,.96vw,15px);padding:19px 2px 4px;line-height:1.3}
+#sp .lb{font-size:clamp(12px,.96cqw,15px);padding:19px 2px 4px;line-height:1.3}
 #sp .card img{height:104%;bottom:3%}
 #sp .cs{font-size:12px;top:5px;right:5px;padding:2px 4px}
 #sp .fi{width:20px;height:20px;top:5px;left:5px}
 #sp .card kbd,#sp .own{bottom:28px}
 #sp .own{font-size:10px}
 #sp .card{min-width:0}
-#tp{font-size:12px;line-height:1.5;max-width:min(288px,calc(100vw - 14px));padding:10px 12px}
+#tp{font-size:12px;line-height:1.5;max-width:min(288px,calc(100cqw - 14px));padding:10px 12px}
 #tp svg{height:1.1em;width:1.1em}
 #tp small{font-size:11px}
 #tp .between b{font-size:14px}
@@ -185,8 +185,8 @@ button,.mini{touch-action:manipulation}button svg,button span,button kbd{pointer
 #cfg .line{flex-wrap:wrap}
 #cfg .cb p.line button{flex:1}
 #cfg .cb .rw button{min-height:30px}
-@media(min-width:940px) and (max-height:660px){
- :root{--dk:110px;--hudTop:46px;--hudGap:7px}
+@container arena (min-width:940px) and (max-height:660px){
+ .canvasRoot{--dk:110px;--hudTop:46px;--hudGap:7px}
  #left .er{height:31px}
  #left #fac .fc{padding:3px 4px}
  #right #stat:has(#sl){min-height:104px}
@@ -197,11 +197,11 @@ button,.mini{touch-action:manipulation}button svg,button span,button kbd{pointer
  #hp .pick img{max-width:38px}
  #right #opp .mini{max-width:34px}
 }
-@media(max-width:1150px){
+@container arena (max-width:1150px){
  #rr kbd,#xp kbd,#go kbd,#sp .card kbd{display:none}
 }
-@media(max-width:939px),(max-height:550px){
- :root{--dk:110px;--hudTop:46px;--edge:6px;--hudGap:6px}
+@container arena (max-width:939px) or (max-height:550px){
+ .canvasRoot{--dk:110px;--hudTop:46px;--edge:6px;--hudGap:6px}
  #quick{top:calc(var(--hudTop) + 6px);left:6px}
  #left,#right{max-height:calc(100% - var(--hudTop) - 13px);width:188px}
  #ctr{min-width:0}
@@ -216,8 +216,8 @@ button,.mini{touch-action:manipulation}button svg,button span,button kbd{pointer
  #sp .lb{font-size:11px}
  #sp .own{bottom:23px}
 }
-@media(max-width:680px){
- :root{--dk:clamp(146px,19vh,166px);--hudTop:46px}
+@container arena (max-width:680px){
+ .canvasRoot{--dk:clamp(146px,19cqh,166px);--hudTop:46px}
  #left,#right{top:calc(var(--hudTop) + 45px);max-height:calc(100% - var(--hudTop) - 52px)}
  #tools{gap:3px}
  #tools button{min-width:32px;font-size:12px;gap:3px;padding:0 4px}
@@ -231,7 +231,7 @@ button,.mini{touch-action:manipulation}button svg,button span,button kbd{pointer
  #sp .card .fi{width:14px;height:14px;left:3px;top:3px}
  #sp .cs{top:3px;right:3px;font-size:11px;gap:2px;padding:1px 3px}
  #sp .cs svg{width:11px;height:11px}
- #sp .lb{font-size:clamp(9px,2.5vw,12px);padding-bottom:3px;letter-spacing:-.24px}
+ #sp .lb{font-size:clamp(9px,2.5cqw,12px);padding-bottom:3px;letter-spacing:-.24px}
  #sp .card img{height:97%;width:115%;left:-7.5%;bottom:6%}
  #sp .card .own{font-size:9px;bottom:20px;padding:1px 2px}
  #bank,#ctl{grid-template-rows:26px 31px;gap:4px}
@@ -249,15 +249,15 @@ button,.mini{touch-action:manipulation}button svg,button span,button kbd{pointer
  #cfg .rw .line{gap:5px}
  #cfg .rw button{font-size:12px;padding-inline:7px}
 }
-@media(max-width:365px){
+@container arena (max-width:365px){
  #sp .lb{font-size:8.5px}
  #tools #sound{display:none}
  #sp .card .fi{width:12px;height:12px}
  #count svg{display:none}
  #lv b,#lv small{font-size:9px}
 }
-@media(max-height:550px) and (min-width:681px){
- :root{--dk:92px;--hudTop:39px;--hudGap:4px}
+@container arena (max-height:550px) and (min-width:681px){
+ .canvasRoot{--dk:92px;--hudTop:39px;--hudGap:4px}
  #dock{padding:4px 6px}
  #go{font-size:14px}
  #tools button{height:30px;min-height:30px}
@@ -270,8 +270,8 @@ button,.mini{touch-action:manipulation}button svg,button span,button kbd{pointer
  #sp .fi{left:3px;top:3px;width:14px;height:14px}
  #sp .lb{font-size:10.5px;padding-bottom:2px}
 }
-@media(max-height:460px) and (max-width:680px) and (min-width:500px){
- :root{--dk:84px;--hudTop:36px;--hudGap:3px}
+@container arena (max-height:460px) and (max-width:680px) and (min-width:500px){
+ .canvasRoot{--dk:84px;--hudTop:36px;--hudGap:3px}
  #dock{grid-template-columns:93px minmax(0,1fr) 92px;grid-template-rows:1fr;padding-block:4px}
  #bank,#ctl{display:flex;gap:2px}
  #sp{grid-area:auto}
@@ -291,7 +291,7 @@ button,.mini{touch-action:manipulation}button svg,button span,button kbd{pointer
   visibility: hidden;
   pointer-events: none;
 }
-body:not([data-screen='game']):after {
+body:not([data-screen='game']) #arenaScreen:after {
   display: none;
 }
 #citUI {
@@ -299,7 +299,7 @@ body:not([data-screen='game']):after {
   inset: 0;
   z-index: 4;
   touch-action: pan-y;
-  --margin: 5.4vw;
+  --margin: 5.4cqw;
   --ivory: #fff0ce;
   --dim: #c2c8ce;
   --goldLine: #edb75e5c;
@@ -410,7 +410,7 @@ body:not([data-screen='result']) #citResult {
   color: #ffe0a1;
 }
 .citProgress {
-  width: clamp(174px, 14.6vw, 245px);
+  width: clamp(174px, 14.6cqw, 245px);
 }
 .citProgress strong {
   font-size: 15px;
@@ -449,13 +449,13 @@ body:not([data-screen='result']) #citResult {
   position: absolute;
   top: 51%;
   left: var(--margin);
-  width: min(30vw, 53vh);
+  width: min(30cqw, 53cqh);
   transform: translateY(-50%);
   text-align: center;
 }
 .citTitle h1,
 #citResult h1 {
-  font: 700 clamp(32px, min(4.7vw, 8vh), 100px) / 0.97 var(--ser);
+  font: 700 clamp(32px, min(4.7cqw, 8cqh), 100px) / 0.97 var(--ser);
   letter-spacing: 0.035em;
   text-transform: uppercase;
   margin: 0;
@@ -469,11 +469,11 @@ body:not([data-screen='result']) #citResult {
   align-items: center;
   gap: 14px;
   width: 80%;
-  margin: 0 auto 1.5vh;
+  margin: 0 auto 1.5cqh;
   color: #ffd587;
 }
 .citMark svg {
-  width: clamp(40px, 6vh, 80px);
+  width: clamp(40px, 6cqh, 80px);
   height: auto;
   filter: drop-shadow(0 0 11px #ffb7415e);
 }
@@ -489,27 +489,27 @@ body:not([data-screen='result']) #citResult {
 }
 .citEyebrow {
   font:
-    600 clamp(10px, 1vw, 16px) 'Segoe UI',
+    600 clamp(10px, 1cqw, 16px) 'Segoe UI',
     Arial;
   letter-spacing: 0.19em;
   text-transform: uppercase;
   color: #fad090;
 }
 .citTitle .citEyebrow {
-  margin: 2vh 0 5vh;
+  margin: 2cqh 0 5cqh;
   letter-spacing: 0.23em;
 }
 .citButtons {
   display: grid;
-  gap: clamp(8px, 1.3vh, 17px);
+  gap: clamp(8px, 1.3cqh, 17px);
   max-width: 384px;
   width: 80%;
   margin: auto;
 }
 #citUI .citButtons button {
   justify-content: flex-start;
-  height: clamp(41px, 6.6vh, 78px);
-  font-size: clamp(15px, min(1.44vw, 2.25vh), 24px);
+  height: clamp(41px, 6.6cqh, 78px);
+  font-size: clamp(15px, min(1.44cqw, 2.25cqh), 24px);
   padding: 0 8%;
 }
 #citUI .citButtons svg:first-child {
@@ -527,10 +527,10 @@ body:not([data-screen='result']) #citResult {
   color: #b8c6d8;
 }
 #citUI #citPlay {
-  height: clamp(48px, 8.2vh, 90px);
+  height: clamp(48px, 8.2cqh, 90px);
   margin-bottom: 5px;
   letter-spacing: 0.03em;
-  font: 700 clamp(19px, min(1.9vw, 3vh), 28px) var(--ser);
+  font: 700 clamp(19px, min(1.9cqw, 3cqh), 28px) var(--ser);
 }
 #citPlay svg:last-child {
   margin-left: auto;
@@ -550,14 +550,14 @@ body:not([data-screen='result']) #citResult {
 }
 #citName {
   background: radial-gradient(ellipse at center, #040b1ca3, transparent 73%);
-  min-width: clamp(136px, 13vw, 260px);
+  min-width: clamp(136px, 13cqw, 260px);
   text-shadow:
     0 2px 5px #060814,
     0 0 11px #020612;
 }
 #citName b {
   display: block;
-  font: 700 clamp(22px, 2.2vw, 36px) var(--ser);
+  font: 700 clamp(22px, 2.2cqw, 36px) var(--ser);
   letter-spacing: 0.06em;
 }
 #citName span,
@@ -587,7 +587,7 @@ body[data-screen='heroes'] #citPlayer {
 }
 #citUI #citBack {
   position: absolute;
-  left: 4vw;
+  left: 4cqw;
   top: 5.5%;
   padding: 10px 16px;
   z-index: 3;
@@ -597,8 +597,8 @@ body[data-screen='heroes'] #citPlayer {
   position: absolute;
   top: 51%;
   transform: translateY(-50%);
-  width: clamp(228px, 23vw, 375px);
-  max-height: 74vh;
+  width: clamp(228px, 23cqw, 375px);
+  max-height: 74cqh;
   overflow: auto;
   scrollbar-width: thin;
   touch-action: pan-y;
@@ -609,10 +609,10 @@ body[data-screen='heroes'] #citPlayer {
 }
 #citDetail {
   right: 4%;
-  width: clamp(240px, 24vw, 410px);
+  width: clamp(240px, 24cqw, 410px);
 }
 #citUI h2 {
-  font: 700 clamp(25px, 2.56vw, 54px) var(--ser);
+  font: 700 clamp(25px, 2.56cqw, 54px) var(--ser);
   margin: 5px 0;
 }
 .citTabs {
@@ -639,7 +639,7 @@ body[data-screen='heroes'] #citPlayer {
   gap: 7px;
 }
 #citUI .citGrid button {
-  height: clamp(65px, 13.1vh, 136px);
+  height: clamp(65px, 13.1cqh, 136px);
   overflow: hidden;
   position: relative;
 }
@@ -666,7 +666,7 @@ body[data-screen='heroes'] #citPlayer {
   line-height: 1.5;
 }
 .citMetrics {
-  margin: 2.2vh 0;
+  margin: 2.2cqh 0;
   padding: 12px 0;
   border-block: 1px solid var(--goldLine);
 }
@@ -683,7 +683,7 @@ body[data-screen='heroes'] #citPlayer {
 .citMoves {
   display: grid;
   gap: 10px;
-  margin-bottom: 2vh;
+  margin-bottom: 2cqh;
 }
 #citUI .citMoves button {
   text-align: left;
@@ -693,7 +693,7 @@ body[data-screen='heroes'] #citPlayer {
 }
 #citUI .citMoves b {
   display: block;
-  font: 700 clamp(17px, 1.42vw, 24px) var(--ser);
+  font: 700 clamp(17px, 1.42cqw, 24px) var(--ser);
   margin: 3px 0;
 }
 #citUI .citMoves p {
@@ -716,9 +716,9 @@ body[data-screen='result'] #citUI {
   backdrop-filter: blur(7px);
 }
 #citResult {
-  width: min(475px, 94vw);
-  padding: clamp(15px, 4vh, 35px);
-  max-height: 96vh;
+  width: min(475px, 94cqw);
+  padding: clamp(15px, 4cqh, 35px);
+  max-height: 96cqh;
   overflow: auto;
   touch-action: pan-y;
   border: 1px solid var(--goldLine);
@@ -727,12 +727,12 @@ body[data-screen='result'] #citUI {
   box-shadow: 0 13px 70px #0008;
 }
 #citResult h1 {
-  font-size: clamp(30px, 5.4vh, 51px);
+  font-size: clamp(30px, 5.4cqh, 51px);
   line-height: 1.14;
   margin: 8px 0 20px;
 }
 #citResult .citEyebrow {
-  font-size: clamp(9px, 2.8vw, 11px);
+  font-size: clamp(9px, 2.8cqw, 11px);
   letter-spacing: 0.1em;
 }
 #citResult .citRow {
@@ -762,10 +762,10 @@ body[data-screen='result'] #citUI {
 #citUp {
   color: #6ff6d6;
 }
-@media (max-width: 990px) and (orientation: landscape) {
+@container arena (max-width: 990px) and (orientation: landscape) {
   #citNav {
-    --margin: 3.4vw;
-    width: 34vw;
+    --margin: 3.4cqw;
+    width: 34cqw;
   }
   #citUI .citButtons {
     width: 90%;
@@ -796,7 +796,7 @@ body[data-screen='result'] #citUI {
     font-size: 15px;
   }
 }
-@media (max-height: 580px) and (orientation: landscape) {
+@container arena (max-height: 580px) and (orientation: landscape) {
   #citTop {
     top: 4%;
   }
@@ -812,28 +812,28 @@ body[data-screen='result'] #citUI {
   }
   #citNav {
     top: 55%;
-    width: 32vw;
+    width: 32cqw;
   }
   .citMark {
     display: none;
   }
   .citTitle h1 {
-    font-size: min(4.45vw, 8.3vh);
+    font-size: min(4.45cqw, 8.3cqh);
   }
   .citTitle .citEyebrow {
-    margin: 1vh 0 3vh;
+    margin: 1cqh 0 3cqh;
     font-size: 9px;
     letter-spacing: 0.11em;
   }
   #citUI .citButtons button,
   #citUI #citPlay {
-    height: 9.8vh;
+    height: 9.8cqh;
     min-height: 0;
     font-size: 14px;
     margin: 0;
   }
   .citButtons {
-    gap: 1.7vh;
+    gap: 1.7cqh;
   }
   #citUI .citButtons button span {
     font-size: 10px;
@@ -862,7 +862,7 @@ body[data-screen='result'] #citUI {
   }
   #citList,
   #citDetail {
-    max-height: 80vh;
+    max-height: 80cqh;
     top: 57%;
   }
   #citUI h2 {
@@ -872,7 +872,7 @@ body[data-screen='result'] #citUI {
     font-size: 10px;
   }
 }
-@media (orientation: portrait) {
+@container arena (orientation: portrait) {
   #citNav {
     width: 100%;
     inset: 0;
@@ -882,39 +882,39 @@ body[data-screen='result'] #citUI {
     align-items: center;
     justify-content: space-between;
     flex-direction: column;
-    padding-top: 11vh;
-    padding-bottom: 4vh;
+    padding-top: 11cqh;
+    padding-bottom: 4cqh;
   }
   #citUI .citButtons {
     margin: 0;
     pointer-events: auto;
     grid-template-columns: 1fr 1fr;
-    width: min(92vw, 476px);
+    width: min(92cqw, 476px);
     gap: 8px;
   }
   #citUI #citPlay,
   #citUI .citButtons button {
-    height: 6.6vh;
-    font-size: clamp(13px, 3vw, 18px);
+    height: 6.6cqh;
+    font-size: clamp(13px, 3cqw, 18px);
     padding: 0 9%;
     margin: 0;
   }
   #citUI #citPlay {
-    font-size: clamp(13px, 3.5vw, 17px);
+    font-size: clamp(13px, 3.5cqw, 17px);
   }
   #citPlay svg:last-child,
   #citUI .citButtons button span {
     display: none;
   }
   .citTitle h1 {
-    font-size: min(7.8vw, 4.4vh);
+    font-size: min(7.8cqw, 4.4cqh);
     line-height: 1.02;
   }
   .citMark {
     display: none;
   }
   .citTitle .citEyebrow {
-    margin-top: 1vh;
+    margin-top: 1cqh;
     font-size: 10px;
   }
   #citTop {
@@ -970,14 +970,14 @@ body[data-screen='result'] #citUI {
     display: none;
   }
   body[data-screen='heroes'] #citLabel {
-    gap: 64vw;
+    gap: 64cqw;
   }
   body[data-screen='heroes'] #citUI {
     background: linear-gradient(#0409185e, transparent 32%, #030916db 57%, #060d1a);
   }
   #citList,
   #citDetail {
-    max-height: 44vh;
+    max-height: 44cqh;
     top: 54%;
     transform: none;
     scrollbar-width: thin;
@@ -1005,7 +1005,7 @@ body[data-screen='result'] #citUI {
     gap: 3px;
   }
   #citUI .citGrid button {
-    height: 9vh;
+    height: 9cqh;
     padding: 0;
   }
   .citGrid span {
@@ -1056,27 +1056,27 @@ body[data-screen='result'] #citUI {
 #rack .relic{display:flex;width:100%;height:auto;justify-content:flex-start;text-align:left;gap:6px;white-space:normal;color:var(--ink);border-left:2px solid;background:linear-gradient(115deg,#20324b,#091424);margin:2px 0}
 #rack .relic:hover{background:#233e59}#rack .relic small{display:block;color:white}
 .jewel{width:39px;height:39px;flex:none;filter:drop-shadow(0 0 5px color-mix(in srgb,currentColor 40%,transparent))}
-#cfg .cb:has(.loot),#cfg .cb:has(.atlas){width:min(920px,96vw);background:radial-gradient(ellipse at top,#213957,#080f1c 75%)}
+#cfg .cb:has(.loot),#cfg .cb:has(.atlas){width:min(920px,96cqw);background:radial-gradient(ellipse at top,#213957,#080f1c 75%)}
 #cfg .cb:has(.loot)>.between button{display:none}
 .loot{text-align:center}.loot small{letter-spacing:.13em;text-transform:uppercase}
 .triptych{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px auto}
 #cfg .triptych button{position:relative;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:12px;height:auto;white-space:normal;line-height:1.45;padding:24px 12px 16px;border:1px solid var(--ink);border-radius:14px;background:radial-gradient(circle at 50% 20%,color-mix(in srgb,var(--ink) 24%,transparent),transparent 40%),#0d192b;box-shadow:inset 0 0 0 5px #0e1929,inset 0 0 0 6px #ffffff18;transition:.18s}
 #cfg .triptych button:hover{transform:translateY(-5px);box-shadow:0 6px 25px color-mix(in srgb,var(--ink) 28%,transparent)}
-.triptych .jewel{width:clamp(75px,15vh,146px);height:auto;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--ink) 45%,transparent))}
+.triptych .jewel{width:clamp(75px,15cqh,146px);height:auto;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--ink) 45%,transparent))}
 .triptych b{font:700 21px var(--ser);color:var(--ink)}.triptych strong{color:#f3e7d0}
 .triptych span,.atlas article{font:14px/1.5 system-ui;color:#c4d5ec}.triptych em{margin-top:auto;color:var(--ink);font:700 14px system-ui}
 .rates{justify-content:center;gap:10px;font-size:12px}.atlas{display:grid;grid-template-columns:1fr 1fr;gap:10px}.atlas p,.atlas .rates{grid-column:1/-1}.atlas article{display:flex;align-items:center;gap:14px;background:#ffffff06;padding:9px;border-radius:8px}.atlas .jewel{width:58px;height:58px}
-@media(max-width:670px){.atlas,.triptych{grid-template-columns:1fr}#cfg .triptych button{display:grid;grid-template-columns:65px 1fr;gap:3px;padding:10px;font-size:12px}.triptych .jewel{grid-row:1/6;width:60px}.triptych b{font-size:16px}.triptych span{font-size:12px}.triptych em{display:none}}
-#citUI .citButtons{gap:clamp(5px,1vh,12px)}
-#citUI .citButtons button:not(#citPlay){height:clamp(32px,5.9vh,70px)}
-#citNav{max-height:82vh;overflow-y:auto;scrollbar-width:thin}
+@container arena (max-width:670px){.atlas,.triptych{grid-template-columns:1fr}#cfg .triptych button{display:grid;grid-template-columns:65px 1fr;gap:3px;padding:10px;font-size:12px}.triptych .jewel{grid-row:1/6;width:60px}.triptych b{font-size:16px}.triptych span{font-size:12px}.triptych em{display:none}}
+#citUI .citButtons{gap:clamp(5px,1cqh,12px)}
+#citUI .citButtons button:not(#citPlay){height:clamp(32px,5.9cqh,70px)}
+#citNav{max-height:82cqh;overflow-y:auto;scrollbar-width:thin}
 </style>
 <style>
 .party{display:grid;gap:12px}.party input,.party div{border:1px solid #536984;background:#0a1422;color:#fff4d8;border-radius:8px;padding:10px;font-size:16px}.party small,.party h2{color:#ffd893;letter-spacing:.13em}.party button{min-height:37px}.party p{line-height:1.55}.party #netNote{color:#aac9d9}
 .blitz :is(#dock,#left,#right,#quick,#top),.blitz #cfg .between button,body:not(.blitz) #duelInfo{display:none!important}
-#duelInfo{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:4;background:#091322ec;border:1px solid #ad8b59;border-radius:12px;text-align:center;padding:8px;width:max-content;max-width:96vw;font-size:14px}
+#duelInfo{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:4;background:#091322ec;border:1px solid #ad8b59;border-radius:12px;text-align:center;padding:8px;width:max-content;max-width:96cqw;font-size:14px}
 .fighter{display:flex;align-items:center;width:100%;gap:8px}.fighter img{width:37px;border-radius:50%}.blitz .triptych .jewel{width:62px;grid-row:auto}.blitz #cfg .triptych button{gap:6px;padding:10px}
-@media(max-width:670px){.blitz #cfg .triptych button{grid-template-columns:1fr 1fr}.blitz .triptych .fighter img{width:24px}.blitz .triptych button span:last-of-type{grid-column:1/-1}}
+@container arena (max-width:670px){.blitz #cfg .triptych button{grid-template-columns:1fr 1fr}.blitz .triptych .fighter img{width:24px}.blitz .triptych button span:last-of-type{grid-column:1/-1}}
 </style>
 <style>
 #rack{grid-template-columns:minmax(0,1fr)}#rack .relic span{min-width:0;overflow-wrap:anywhere}
@@ -1085,7 +1085,7 @@ body[data-screen='result'] #citUI {
 #cfg .triptych small{font-size:11px}
 </style>
 <style>
-:root{--surface:#0b1524f2;--contour:#b4d6ff26;--sea:#79e3d5;--softgold:#ffe5ac;--panel:var(--surface);--line:var(--contour)}
+.canvasRoot{--surface:#0b1524f2;--contour:#b4d6ff26;--sea:#79e3d5;--softgold:#ffe5ac;--panel:var(--surface);--line:var(--contour)}
 body{font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif}
 #top,#dock,.panel,#cfg .cb,#tp,#ts,#mid{background:linear-gradient(148deg,#14263aef,#081324f5 76%);border:1px solid var(--contour);box-shadow:0 12px 30px #02081355,inset 0 1px #ffffff09;border-radius:14px}
 #top{border-radius:0 0 16px 16px;border-top:0}
@@ -1114,7 +1114,7 @@ body{font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif}
 #sp .card .cs{border:1px solid #ecbd6833;border-radius:7px}
 #sp .card.x{background:#08132380;border:1px dashed #b6cadd26}
 #cfg:has(.socialSheet){justify-content:flex-start;background:linear-gradient(90deg,#010914b8,#0108183a);backdrop-filter:blur(4px)}
-#cfg .cb:has(.socialSheet){width:min(418px,100vw);height:100%;max-height:100dvh;border-radius:0 18px 18px 0;padding:20px clamp(14px,2vw,24px);background:radial-gradient(circle at 0 0,#223751,#0e1a2a 40%,#091320 100%);box-shadow:20px 0 60px #01081188;animation:openSocial .24s ease-out}
+#cfg .cb:has(.socialSheet){width:min(418px,100cqw);height:100%;max-height:100cqh;border-radius:0 18px 18px 0;padding:20px clamp(14px,2cqw,24px);background:radial-gradient(circle at 0 0,#223751,#0e1a2a 40%,#091320 100%);box-shadow:20px 0 60px #01081188;animation:openSocial .24s ease-out}
 @keyframes openSocial{from{transform:translateX(-96%)}to{transform:none}}
 #cfg:has(.socialSheet) .between h2{font-size:23px;margin:0}
 .socialSheet,.socialSheet #groupView,.socialSheet #contacts{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
@@ -1147,8 +1147,8 @@ body{font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif}
 #netNote{color:#ffdc91}
 #groupView{padding:4px 0 18px;border-bottom:1px solid #acbfd32b}
 body.authLoading:before{content:'Подключение профиля…';position:fixed;inset:0;display:grid;place-items:center;background:#060f20e8;color:#ffe5ac;z-index:40}
-@media(max-height:670px){#cfg .cb:has(.socialSheet){padding-block:12px}.socialSheet{gap:8px;padding-top:10px}.partySeats div{padding:5px 1px}}
-@media(max-width:540px){#citUI #citNav .citButtons button{font-size:12px;padding-inline:6px;gap:5px}#citUI #citNav .citButtons button svg{width:15px}}
+@container arena (max-height:670px){#cfg .cb:has(.socialSheet){padding-block:12px}.socialSheet{gap:8px;padding-top:10px}.partySeats div{padding:5px 1px}}
+@container arena (max-width:540px){#citUI #citNav .citButtons button{font-size:12px;padding-inline:6px;gap:5px}#citUI #citNav .citButtons button svg{width:15px}}
 @media(prefers-reduced-motion:reduce){#cfg .cb:has(.socialSheet){animation:none}}
 body:not([data-screen="home"]) #partyBtn{display:none!important}
 #citUI #partyBtn{position:fixed;left:0;top:17%;width:48px;height:62px;padding:0 6px 0 0;display:grid;place-items:center;clip-path:polygon(0 0,100% 0,78% 50%,100% 100%,0 100%);background:linear-gradient(130deg,#227676,#113449);border:1px solid #e6ba71;z-index:10;pointer-events:auto}
@@ -1158,13 +1158,13 @@ body:not([data-screen="home"]) #partyBtn{display:none!important}
 .citProgress .citRow strong{max-width:95px;overflow:hidden;text-overflow:ellipsis}
 #citUI .itemsTab{padding:7px 10px;font:600 12px var(--ser);color:#ffd383;border:1px solid #f6cc8266}
 #citList .citRow small{display:none}
-@media(min-width:941px) and (min-height:540px){
- #left{left:auto;right:var(--edge);align-items:stretch;height:calc(100vh - var(--dk) - var(--hudTop) - var(--hudGap)*3)}
+@container arena (min-width:941px) and (min-height:540px){
+ #left{left:auto;right:var(--edge);align-items:stretch;height:calc(100cqh - var(--dk) - var(--hudTop) - var(--hudGap)*3)}
  #right{right:auto;left:var(--edge)}
  #left,#right{gap:7px;overflow-y:auto;scrollbar-width:thin}
  #left .panel,#right .panel{padding:8px;flex-shrink:0}
  #left #hp{margin-top:auto}
- #left .er{height:clamp(23px,3.55vh,37px)}
+ #left .er{height:clamp(23px,3.55cqh,37px)}
  #left .av{height:21px;width:20px}
  #left .name{margin-bottom:1px}
  #left .hudFactions{grid-template-columns:repeat(4,1fr);gap:3px}
@@ -1191,7 +1191,7 @@ body:not([data-screen="home"]) #partyBtn{display:none!important}
 .dropHere,.socket:hover,#rack .relic:hover{outline:2px solid #ffd982;box-shadow:0 0 16px #edba5566}
 .carried{position:fixed;pointer-events:none;transform:translate(-50%,-50%);z-index:9999;width:48px;height:48px}
 .lessonArt{display:flex;justify-content:center;align-items:center;gap:10px;height:155px;border:1px solid #a68c594d;border-radius:12px;background:radial-gradient(#284861,#061121);color:#ffdc89;font-size:20px}
-.lessonArt img,.lessonArt .jewel{width:min(70px,14vw);height:auto;border-radius:12px;animation:deal .45s ease-out}
+.lessonArt img,.lessonArt .jewel{width:min(70px,14cqw);height:auto;border-radius:12px;animation:deal .45s ease-out}
 .lessonArt span{display:grid;justify-items:center;gap:10px;font-size:12px}
 .lessonArt span svg{width:38px;height:38px}
 .lesson h3{color:#ffdf9a;margin:15px 0 4px}
@@ -1201,14 +1201,14 @@ body:not([data-screen="home"]) #partyBtn{display:none!important}
 .demoGrid i:nth-child(-n+8){background:#d85c5326;border-color:#dc786333}
 .demoGrid i img{width:100%}
 @keyframes deal{from{opacity:0;transform:translateY(12px)}}
-#cfg .cb:has(.market){width:min(870px,97vw)}
+#cfg .cb:has(.market){width:min(870px,97cqw)}
 .market #netTime{font-size:20px;color:#ffdc89;white-space:nowrap}
 .buyRow{display:grid;grid-template-columns:38px repeat(3,minmax(0,1fr));align-items:center;gap:6px;margin:7px 0}
 .buyRow button{display:flex;text-align:left;justify-content:flex-start;align-items:center;gap:7px;padding:5px;min-height:54px;font-size:13px;border:1px solid #53677b}
 .buyRow button[aria-pressed=true]{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 18%,#091727);box-shadow:inset 3px 0 var(--ink)}
 .buyRow small{display:block;color:var(--ink);margin-top:3px}
 .buyRow img,.buyRow .jewel{width:41px;height:41px;object-fit:cover;border-radius:5px}
-@media(max-width:700px){.buyRow button{flex-direction:column;font-size:10px;text-align:center}.buyRow small{font-size:9px}.buyRow{grid-template-columns:23px repeat(3,minmax(0,1fr))}#citUI #partyBtn{top:12%;width:36px;height:44px}.citProgress .citRow{flex-wrap:wrap}}
+@container arena (max-width:700px){.buyRow button{flex-direction:column;font-size:10px;text-align:center}.buyRow small{font-size:9px}.buyRow{grid-template-columns:23px repeat(3,minmax(0,1fr))}#citUI #partyBtn{top:12%;width:36px;height:44px}.citProgress .citRow{flex-wrap:wrap}}
 #rack .worn{display:flex;flex-wrap:wrap;width:100%;border-top:1px solid #97a8be44;gap:6px;padding-top:7px}
 #rack .worn button.relic,#rack #activeGear button.relic{border-radius:50%;cursor:pointer}
 .coolIcon{position:relative}
@@ -1220,12 +1220,161 @@ body:not([data-screen="home"]) #partyBtn{display:none!important}
 #citPlayer #mmrBadge{margin:0}
 
 </style>
-<style>#citUI #soloPlay[hidden]{display:none!important}.socialSheet .joinHint{color:#ffe5ac}#groupView .sendLink{color:#9df4dc}</style></head>
-<body data-screen="home"><div id="citUI"></div><canvas id="cv"></canvas><header id="top"><div class="brand" id="brand"></div><div id="ctr"></div><div class="tools" id="tools"></div></header>
+<style>#citUI #soloPlay[hidden]{display:none!important}.socialSheet .joinHint{color:#ffe5ac}#groupView .sendLink{color:#9df4dc}</style><style>
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#arenaScreen{position:fixed;left:0;top:0;transform-origin:0 0;container:arena / size;overflow:hidden;isolation:isolate}
+.canvasRoot{display:contents}
+#rotateView{position:fixed;z-index:18;left:5px;bottom:5px;width:36px;height:36px;padding:4px;color:#ffe0a2;background:#09172ae8;border-radius:50%;box-shadow:0 2px 6px #0007}
+#rotateView svg{width:24px;height:24px}
+.phone :is(button,input,select,.card){-webkit-touch-callout:none}
+.phone #citUI{touch-action:manipulation}
+.phone #cfg input{font-size:16px}
+.phone #cfg .cb{max-height:96cqh;max-width:calc(100cqw - 86px);padding:11px 15px;scroll-padding-block:44px}
+.phone #cfg .cb>.between:first-child{position:sticky;z-index:5;top:-11px;background:#102034;padding:5px 0;margin:-4px 0 5px}
+.phone #cfg .cb h2{font-size:19px;margin:0}
+.phone #cfg #close{width:35px;height:34px;padding:6px;min-height:0}
+.phone #tp{max-height:96cqh;overflow:hidden;font-size:11.5px;line-height:1.35}
+.phone #citUI #partyBtn{top:29%;height:48px;width:37px}
+.phone #citUI #citNav{--margin:7cqw;left:var(--margin)}
+.phone #citUI #citToggles button{height:36px;width:36px}
+.phone #citUI #citLabel button{height:36px;width:36px}
+.phone #citUI #citList,.phone #citUI #citDetail,.phone #cfg .cb,.phone #right,.phone #left{touch-action:pan-y;overscroll-behavior:contain;overflow-y:auto}
+.phone #citUI #citList,.phone #citUI #citDetail{scrollbar-width:thin}
+.compact #quick{inset:3px auto auto 7px;display:flex;flex-direction:row;gap:5px;z-index:5}
+.compact #quick button{width:38px;height:34px;padding:0}
+.compact #quick button[aria-expanded=true]{color:#ffe09a;border-color:#e4b46c;background:#523d29}
+.compact #brand{visibility:hidden}
+.compact #top{height:41px;padding-right:6px}
+.compact #ctr{left:44%;gap:0;min-width:0}
+.compact #ctr b{letter-spacing:.02em;font-size:16px}
+.compact #phase{font-size:10px;letter-spacing:.08em}
+.compact #tools button{min-width:36px;min-height:34px;height:34px}
+.compact #left,.compact #right{position:fixed;top:44px;left:6px;right:auto;bottom:5px;width:min(268px,36cqw);max-height:none;height:auto;gap:6px;border-radius:12px;box-shadow:5px 8px 26px #020913b8;overflow-y:auto;z-index:6;display:none}
+.compact :is(#left,#right).open{display:flex}
+.compact :is(#left,#right) .panel{flex:none}
+.compact #right #hp{order:-2;margin:0}
+.compact #right #rack{order:-1}
+.compact #right #hp .pick img{width:42px}
+.compact #hp .hudMetrics{margin:4px 0;padding:4px}
+.compact #hp .hudSpells{margin:3px 0}
+.compact #hp #sell{height:32px}
+.compact #hp .socket,.compact #rack .relic{width:40px;height:40px}
+.compact #left .er{height:31px}
+.compact #mid{width:max-content;max-width:62%;font-size:17px}
+.compact #ts{max-width:57%;font-size:12px}
+body[data-screen='game'] .compact #rotateView{left:94px;top:3px;bottom:auto;height:34px;width:34px;z-index:5}
+body[data-screen='game']:has(#cfg[style*="flex"]) .compact #rotateView,.blitz .compact #rotateView{left:4px;top:auto;bottom:4px;z-index:18}
+.rails .canvasRoot{--rail:clamp(112px,16.3cqw,168px);--hudTop:41px;--panelSide:linear-gradient(145deg,#172e45f7,#081324f5)}
+.rails #dock{inset:45px 5px 5px auto;width:var(--rail);height:auto;padding:4px;transform:none;display:block;backdrop-filter:none;filter:none;border-radius:11px}
+.rails #sp{height:100%;grid-template-columns:1fr;grid-template-rows:repeat(5,minmax(0,1fr));gap:4px}
+.rails #sp .card{min-height:0;transform:none;background:radial-gradient(ellipse at 27% 53%,color-mix(in srgb,var(--cc) 40%,transparent),transparent 65%),#0a1422;border-left:3px solid var(--cc)}
+.rails #sp .card img{left:-6%;width:61%;height:108%;bottom:-6%;transform:none}
+.rails #sp .card .lb{left:41%;bottom:3%;font:600 clamp(10px,1.5cqw,14px)/1.08 "Segoe UI",sans-serif;border:none;background:none;white-space:normal;overflow-wrap:anywhere;padding:0 2px 3px;text-shadow:0 1px 3px #000;text-align:right}
+.rails #sp .card .fi{left:auto;right:33%;top:6%;width:16px;height:16px}
+.rails #sp .card .cs{right:1px;top:4%;font-size:12px;padding:0 2px}
+.rails #sp .own{left:0;right:auto;bottom:0;background:#030d1bd9;padding:1px 2px;font-size:10px;transform:none}
+.rails #dock :is(#bank,#ctl){position:fixed;left:5px;width:var(--rail);padding:7px;gap:4px;background:var(--panelSide);border:1px solid var(--contour);border-radius:11px;display:flex;flex-direction:column;justify-content:space-between}
+.rails #bank{top:45px;height:clamp(110px,35cqh,155px)}
+.rails #ctl{bottom:5px;height:clamp(126px,39cqh,175px)}
+.rails #bank #gd{font-size:17px}
+.rails #bank #inc,.rails #bank #lv b,.rails #bank #lv small{display:block;font-size:12px}
+.rails #bank #xp,.rails #ctl>.line:first-child{height:clamp(34px,10.5cqh,50px);font-size:13px;gap:4px}
+.rails #ctl #rr,.rails #ctl #lk{font-size:14px;min-width:34px}
+.rails #ctl #go{height:36%;font-size:17px;padding:0 3px}
+.rails #ctl #count{font-size:14px}
+.rails #sz{padding:4px;font-size:14px;line-height:1.35;text-align:center;white-space:normal;flex-direction:column}
+.rails #duelInfo{font-size:12px;padding:5px;top:3px}
+.phone #duelInfo{max-width:84cqw}
+@container arena (max-height:550px){
+ .phone #citUI #citTop{top:2%;left:5%;right:3%}
+ .phone #citUI #citPlayer{padding:1px 7px;min-height:0;height:41px}
+ .phone #citUI #citNav{width:31%;top:55%}
+ .phone #citUI #citNav .citButtons{gap:1.2cqh;width:100%}
+ .phone #citUI #citNav .citButtons button{font-size:13px;min-height:0;height:9.75cqh;padding:0 8px}
+ .phone #citUI #citNav .citTitle h1{font-size:min(4.22cqw,7.45cqh)}
+ .phone #citUI #citNav .citTitle .citEyebrow{margin:.5cqh 0 2cqh}
+ .phone #citUI #citLabel{left:60%;bottom:2%}
+ .phone #citUI #citBack{left:2%;top:2%;height:36px}
+ .phone #citUI #citList,.phone #citUI #citDetail{top:54%;max-height:80cqh;padding:7px}
+ .phone #citUI #citList{left:2%;width:26%}
+ .phone #citUI #citDetail{right:1%;width:29%}
+ .phone #citUI .citMoves button{padding:6px}
+ .phone #citUI .citMoves b{font-size:14px}
+ .phone #citUI .citMoves span{font-size:12px}
+ .phone #citUI .citGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .phone #citUI .citGrid span{font-size:10px}
+ .phone #cfg .triptych button{padding:7px;gap:4px;min-height:0;font-size:12px}
+ .phone #cfg .triptych .jewel{width:40px;height:40px}
+ .phone #cfg .triptych button span{font-size:11px}
+ .phone #cfg .triptych button b{font-size:14px}
+ .phone #cfg .socialSheet{gap:6px}
+ .phone #cfg .socialSheet button{min-height:32px}
+}
+
+#arenaScreen.rails:after{background:radial-gradient(ellipse at center,transparent 58%,#01031179 100%)}
+.phone #citNav{overflow-x:hidden;scrollbar-width:none}
+.phone #citUI #citNav .citButtons button{width:100%;min-width:0}
+.phone #citUI #citNav .citButtons{grid-template-columns:minmax(0,1fr)}
+.phone #citUI #citNav button span{white-space:nowrap;flex-shrink:1}
+.phone #citUI #citNav button:active{transform:translateY(1px)}
+body[data-screen="heroes"] .phone #rotateView{bottom:auto;left:calc(2% + 110px);top:2%}
+body:has(#cfg .socialSheet):has(#cfg[style*="flex"]) .phone #rotateView{left:auto;right:6px;bottom:6px;top:auto}
+.phone #citUI #citList,.phone #citUI #citDetail{scrollbar-color:#b3a37355 transparent}
+.phone #citUI .citMoves button p{margin:2px 0;font-size:12px}
+.phone #citUI #citList .citGrid img{max-height:72px}
+.phone #citUI #citList .citGrid button{min-width:0}
+.phone #citUI #citList .citTabs{justify-content:space-between}
+.phone .relic{-webkit-touch-callout:none}
+.phone #rack button.relic{touch-action:none}
+.phone .carried{width:39px;height:39px}
+.phone #hp .slots{justify-content:space-evenly}
+.phone .buyRow button{touch-action:manipulation}
+.rails #sp .card .lb{bottom:1%;font-size:clamp(10.5px,1.52cqw,14px)}
+.rails #sp .card .cs,.rails #sp .card .fi{top:6%}
+.rails #sp .card img{width:58%;height:104%;bottom:-1%}
+.rails #sp .card .own{left:0;max-width:95%;line-height:1.04}
+.rails #ctl #go{white-space:nowrap}
+.rails #ctl .line:first-child{gap:4px}
+.rails #dock #rr>svg{display:block}
+.rails #dock #lk{width:35%}
+.rails #quick #inspect{position:relative}
+.rails #quick #inspect[data-stock]::after{content:attr(data-stock);position:absolute;top:-2px;right:-3px;border-radius:12px;background:#ffdc89;color:#301c11;font:bold 10px/15px Arial;min-width:15px}
+@container arena (max-height:550px){
+ .phone #cfg .cb:has(.market){max-height:98cqh;padding:4px 8px;width:min(860px,calc(100cqw - 86px))}
+ .phone #cfg .cb:has(.market)>.between:first-child{display:none}
+ .phone #cfg .market{font-size:12px}
+ .phone #cfg .market>.between{position:sticky;top:-4px;background:#14263a;z-index:2;min-height:26px;gap:4px;line-height:1.12}
+ .phone #cfg .market #netTime{font-size:17px}
+ .phone #cfg .market p{margin:3px 0;color:#d4be93}
+ .phone #cfg .market .buyRow{grid-template-columns:24px repeat(3,minmax(0,1fr));gap:4px;margin:3px 0}
+ .phone #cfg .market .buyRow button{font-size:12px;flex-direction:row;text-align:left;min-height:0;height:clamp(39px,12.85cqh,58px);gap:5px;padding:2px 3px;line-height:1.06}
+ .phone #cfg .market .buyRow :is(img,.jewel){height:10cqh;width:10cqh;max-height:46px;max-width:46px}
+ .phone #cfg .market .buyRow small{font-size:10px;margin-top:1px}
+ .phone #cfg .market .readyActions{margin:0;position:sticky;bottom:-4px;background:#0d1a2c;gap:6px}
+ .phone #cfg .market .readyActions button{height:34px;min-height:0;white-space:nowrap}
+ .phone #cfg .market .readyActions small{font-size:10px;text-align:center}
+ .phone #citUI #citLabel{top:auto}
+ body[data-screen='heroes'] .phone #citUI #citLabel{left:48%}
+ .phone #citUI #citNav .citButtons button{gap:5px}
+ .phone #citUI .citButtons button svg{width:17px}
+ .phone #citUI #citNav .citTitle h1{line-height:.96}
+ .phone #citUI #citNav .citButtons button{margin:0}
+ .phone #citUI #citNav .citButtons #citPlay span{padding:1px 3px}
+ .phone #citUI #citNav .citButtons #soloPlay{color:#a7f4df;border-color:#76d6c654}
+ .phone #citUI #citNav .citTitle .citEyebrow{white-space:nowrap}
+ .phone #citUI #citList,.phone #citUI #citDetail{top:56%;max-height:81cqh}
+ .phone #citUI #citName{min-width:99px}
+ .phone #citUI #citName b{font-size:17px}
+ .phone #citUI #citName span{font-size:11px}
+}
+</style></head>
+<body data-screen="home"><div id="arenaScreen"><div class="canvasRoot">
+<button hidden id="rotateView" title="Развернуть на 180°" aria-label="Развернуть на 180°"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><rect x="6" y="8" width="12" height="8" rx="1.5"/><path d="M3 11A9 9 0 0 1 17 4l-4 .5M17 4l-1-3M21 13A9 9 0 0 1 7 20l4-.5M7 20l1 3"/></svg></button>
+<div id="citUI"></div><canvas id="cv"></canvas><header id="top"><div class="brand" id="brand"></div><div id="ctr"></div><div class="tools" id="tools"></div></header>
 <div id="left"><div class="panel" id="en"></div><div class="panel" id="fac"></div><div class="panel" id="opp"></div><div class="panel" id="hp" hidden></div></div>
 <div id="right"><div class="panel" id="stat"></div><div class="panel" id="rack"></div></div>
 <div id="duelInfo"></div><div id="quick"></div><div id="dock"><div id="bank"></div><div id="sp"></div><div id="ctl"></div><div id="sz"></div></div>
-<div id="mid"></div><div id="ts" role="status"></div><div id="tp" role="tooltip"></div><div id="cfg"></div>
+<div id="mid"></div><div id="ts" role="status"></div><div id="tp" role="tooltip"></div><div id="cfg"></div></div></div>
 <script>window.addEventListener('error',function initError(e){if(!document.querySelector('.card')&&/webgl/i.test(e.message)){document.getElementById('cfg').style.display='flex';document.getElementById('cfg').innerHTML='<div class="cb"><h2>Не удалось запустить 3D</h2><p>Для арены нужен WebGL. Проверь аппаратное ускорение в браузере или открой файл в другом браузере.</p></div>'}})</script>
 <noscript>Для запуска игры включите JavaScript.</noscript>
 
@@ -2046,6 +2195,72 @@ const $ = (i) => document.getElementById(i),
   R = (n) => (Math.random() * n) | 0,
   K = (s) => [1,1.67,2.78][s-1],
   FC = (f) => parseInt(F[f].c.slice(1), 16);
+// All game positions and projection matrices use the same landscape coordinate system.
+const view={w:innerWidth,h:innerHeight,x:0,y:0,a:1,b:0,scale:1,turn:0,phone:false,compact:false,flip:false,side:1}
+function fitScreen(){
+  const area=$('arenaScreen'),root=document.documentElement
+  if(!root)return
+  const handheld=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&Math.min(innerWidth,innerHeight)<820)
+  const safe=getComputedStyle(document.body)
+  let left=parseFloat(safe.paddingLeft)||0,top=parseFloat(safe.paddingTop)||0
+  let width=innerWidth-left-(parseFloat(safe.paddingRight)||0),height=innerHeight-top-(parseFloat(safe.paddingBottom)||0)
+  const portrait=height>width&&(handheld||width<=680)
+  const phone=handheld||Math.min(width,height)<=550||portrait
+  let w=portrait?height:width,h=portrait?width:height
+  let scale=phone?Math.min(1,w/690,h/326):1
+  const turn=portrait?view.side:(view.flip&&phone?2:0)
+  const [a,b]=turn===0?[1,0]:turn===1?[0,1]:turn===2?[-1,0]:[0,-1]
+  const x=left+(a<0||b>0?width:0),y=top+(a<0||b<0?height:0)
+  w/=scale;h/=scale
+  Object.assign(view,{turn,scale,w,h,x,y,a,b,phone,portrait,compact:w<940||h<=550,rails:h<=550&&w/h>1.47})
+  Object.assign(area.style,{width:w+'px',height:h+'px',transform:`matrix(${a*scale},${b*scale},${-b*scale},${a*scale},${x},${y})`})
+  area.classList.toggle('phone',phone)
+  area.classList.toggle('compact',view.compact)
+  area.classList.toggle('rails',view.rails)
+  $('rotateView').hidden=!phone
+}
+function localXY(x,y,v=view){
+  x-=v.x;y-=v.y
+  return [(v.a*x+v.b*y)/v.scale,(v.a*y-v.b*x)/v.scale]
+}
+function localX(e){return localXY(e.clientX,e.clientY)[0]}
+function localY(e){return localXY(e.clientX,e.clientY)[1]}
+function localBox(r){
+  if(!r)return null
+  const [x,y]=localXY(r.left,r.top),[u,v]=localXY(r.right,r.bottom)
+  return {left:Math.min(x,u),right:Math.max(x,u),top:Math.min(y,v),bottom:Math.max(y,v),width:Math.abs(u-x),height:Math.abs(v-y)}
+}
+function refreshSurface(){
+  cancelDrag();tt();held=null;tap=null
+  fitScreen();rs()
+  if(screenMode==='game'&&(paused||modal()))rd.render(S,cam)
+}
+let manualSide=false,tiltSince=0,tiltSide=0
+$('rotateView').onclick=()=>{
+  if(view.portrait){view.side*=-1;manualSide=true}
+  else view.flip=!view.flip
+  refreshSurface()
+}
+addEventListener('deviceorientation',e=>{
+  if(!view.portrait||manualSide||document.hidden||e.gamma==null||e.beta==null)return
+  const tilt=Math.sin(e.gamma*Math.PI/180)*Math.cos(e.beta*Math.PI/180)
+  const dir=tilt>0?-1:1
+  if(Math.abs(tilt)<.66||dir===view.side){tiltSide=0;return}
+  if(tiltSide!==dir){tiltSince=performance.now();tiltSide=dir;return}
+  if(performance.now()-tiltSince>380&&!sdn&&!dv&&!held&&!tap){
+    view.side=dir;tiltSide=0;refreshSurface()
+  }
+},{passive:true})
+async function preferLandscape(){
+  if(!view.phone)return
+  try{await window.screen?.orientation?.lock?.('landscape')}catch{}
+}
+document.addEventListener('fullscreenchange',()=>{
+  if(document.fullscreenElement)preferLandscape()
+  else if(view.phone)try{window.screen?.orientation?.unlock?.()}catch{}
+  refreshSurface()
+})
+fitScreen()
 let ST = { sound: 1, sh: 1, ol: 1, em: 1, ln: 0, shk: 1, nm: 1, rs: 1.5 },
   HK = {
     go: 'Space',
@@ -2929,14 +3144,15 @@ let topY,
   areaW,
   battleCam = 0;
 function rs() {
-  const w = innerWidth,
-    h = innerHeight;
-  rd.setPixelRatio(Math.min(qualityTier === 2 ? 0.86 : ST.rs, devicePixelRatio));
+  arrangeDrawers();
+  const w = view.w,
+    h = view.h;
+  rd.setPixelRatio(Math.min(qualityTier === 2 ? 0.86 : ST.rs * view.scale, devicePixelRatio));
   rd.setSize(w, h, false);
   cam.aspect = w / h;
-  topY = online ? Math.min(h*.22,85) : $('top').getBoundingClientRect().bottom + 7;
-  lowY = online ? h-14 : $('dock').getBoundingClientRect().top - 9;
-  areaW = w - ($('left').offsetWidth && w >= 940 && h > 550 ? 2 * ($('left').offsetWidth + 20) : 8);
+  topY = online ? Math.min(h*.22,85) : localBox($('top').getBoundingClientRect()).bottom + 7;
+  lowY = online||view.rails ? h-8 : localBox($('dock').getBoundingClientRect()).top - 9;
+  areaW = view.rails&&!online?w-2*($('dock').offsetWidth+10):w - ($('left').offsetWidth && w >= 940 && h > 550 ? 2 * ($('left').offsetWidth + 20) : 8);
   camU();
 }
 const corners = [-4.12, 4.12].flatMap((x) => [
@@ -2968,11 +3184,11 @@ function camU() {
     hi = Math.max(...ys),
     lo = Math.min(...ys);
   let scale =
-    Math.min(areaW / (innerWidth * mx), (((lowY - topY) / innerHeight) * 2) / (hi - lo)) * (0.96 + 0.08 * zc);
+    Math.min(areaW / (view.w * mx), (((lowY - topY) / view.h) * 2) / (hi - lo)) * (view.rails?1.005:0.96 + 0.08 * zc);
   cam.fov = (360 / pi) * Math.atan(Math.tan(pi / 10) / scale);
   cam.updateProjectionMatrix();
   cam.projectionMatrix.elements[9] =
-    ((hi + lo) / 2) * scale - 1 + (topY + lowY) / innerHeight + (Math.random() - 0.5) * q * 0.04;
+    ((hi + lo) / 2) * scale - 1 + (topY + lowY) / view.h + (Math.random() - 0.5) * q * 0.04;
   cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
 }
 addEventListener(
@@ -3005,16 +3221,126 @@ const AUM = {},
     }));
 const parts = new Map(),
   border = new THREE.MeshBasicMaterial({ color: 0x070b15, side: THREE.BackSide });
-function tailor(h,rig,lm){
-  if(rig.face&&![2,5,10,13,15,17,18,20,22,28,30,31].includes(h)){
-    rig.face.scale.multiplyScalar(h<16?.856:.907)
-    rig.face.position.y-=.03
-  }
-  for(const l of lm){
-    if(l.r==='l')l.home=l.p.position.clone()
-    if(l.r==='w')l.p.scale.z*=1.08
-  }
+// Each face carries its own gaze. Share the eye surface and shader program across the roster.
+const eyeSurface=new THREE.PlaneGeometry(1,1,16,8),irisLight=new THREE.ShaderMaterial({
+ uniforms:{focus:{value:new THREE.Vector3()},tint:{value:new THREE.Color()},roundness:{value:0}},
+ vertexShader:`varying vec2 pupilUV;
+ void main(){
+   vec3 p=position;pupilUV=uv*2.-1.;
+   p.z+=.14*(1.-dot(pupilUV,pupilUV));
+   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+ }`,
+ fragmentShader:`varying vec2 pupilUV;
+ uniform vec3 tint,focus;uniform float roundness;
+ void main(){
+   vec2 p=pupilUV;
+   float x=abs(p.x);
+   float lid=mix(max(0.,1.-pow(x,1.52)),sqrt(max(0.,1.-x*x)),roundness);
+   if(abs(p.y)>lid)discard;
+   float lower=-lid*.7;
+   float upper=mix(lid*.73,lower,focus.z);
+   vec3 c=vec3(.039,.042,.08);
+   if(p.y<upper && p.y>lower){
+     vec2 q=(p-focus.xy)*vec2(mix(1.78,1.05,roundness),1.);
+     float d=length(q);
+     float spoke=.5+.5*cos(24.*atan(q.y,q.x)+4.*d);
+     vec3 ring=tint*(.94+.28*spoke+.28*(1.-d))+.14;
+     c=mix(ring,tint*.53+.07,smoothstep(.55,.78,d));
+     float dark=length(q*vec2(1.55,1.));
+     c=mix(vec3(.026,.015,.07),c,smoothstep(.32,.44,dark));
+     c+=1.-smoothstep(.096,.179,length(q-vec2(-.18,.24)));
+     c+=tint*.45*(1.-smoothstep(.05,.4,abs(q.y+.47)));
+     c*=.53+.47*smoothstep(.0,.32,upper-p.y);
+   }
+   gl_FragColor=vec4(c,1.);
+ }`
+})
+function livingEye(rig,face,x,y,z,w,h,color,angle=0,round=0){
+ const eye=new THREE.Mesh(eyeSurface,irisLight)
+ eye.position.set(x,y,z);eye.scale.set(w,h,w);eye.rotation.set(0,-x*.62,angle,'YXZ')
+ const hue=new THREE.Color(Math.abs(color))
+ const focus=rig.gaze??=new THREE.Vector3(0,0,0)
+ eye.onBeforeRender=()=>{
+   irisLight.uniforms.focus.value.copy(focus)
+   irisLight.uniforms.tint.value.copy(hue)
+   irisLight.uniforms.roundness.value=round
+   irisLight.uniformsNeedUpdate=true
+ }
+ face.add(eye)
 }
+const animalFrame=[2,13,15,18,22,28,30,31]
+const greatFrame=[5,9,11,16,20,23]
+Gm.visor=profileMesh([[-.5,0],[-.486,.165],[-.35,.338],[-.18,.44],[.085,.47],[.252,.455],[.412,.348],[.5,.1],[.5,0]],12)
+Gm.mantlet=profileMesh([[-.5,0],[-.48,.426],[-.374,.489],[-.29,.49],[-.259,.448],[.04,.459],[.36,.222],[.5,0]],10)
+Gm.hauberk=profileMesh([[-.5,0],[-.5,.267],[-.287,.317],[-.07,.408],[.135,.505],[.295,.472],[.449,.246],[.5,0]],12)
+Gm.vambrace=profileMesh([[-.5,0],[-.485,.322],[-.279,.339],[.232,.451],[.407,.419],[.5,.402],[.5,0]],10)
+function tailor(h,rig,lm){
+ const beast=animalFrame.includes(h),great=greatFrame.includes(h),short=h===10||h===17
+ rig.form=beast?[.91,1,.91]:short?[.87,1.025,.87]:great?[.844,1.042,.857]:[.791,1.052,.814]
+ const face=rig.face,empyrean=[1,7,8,12,14,19,21,24,25,26,27,29].includes(h)
+ if(face){
+   let ratio=beast?.91:short?.89:great?.743:empyrean?.725:.71
+   face.scale.multiplyScalar(ratio)
+   face.position.y+=beast?0:short?-.032:.016
+ }
+ const lift=!beast&&!short&&h<16?.158:0
+ for(const p of face.parent.children){
+   const limb=lm.find(l=>l.p===p)
+   if(limb?.r==='l'){
+     p.scale.y*=1+lift/p.position.y
+     p.scale.x*=beast?.93:.91
+     p.position.y+=lift
+     limb.home=p.position.clone()
+   }else if(limb?.r==='a'){
+     p.position.y+=lift
+     p.position.x*=.955
+     p.scale.x*=.91;p.scale.z*=.916
+   }else if(limb?.r==='w')p.scale.z*=1.08
+   else p.position.y+=lift
+ }
+ if(rig.cape&&lift)rig.cape.scale.y*=1.095
+}
+function ancientArmor(h,body,wide,y,main,trim){
+ let [cloth,gold,flame]=livery[H[h].f]
+ body('vambrace',0x1d1b2e,0,y+.254,-.018,wide*.486,.49,wide*.438)
+ body('ferrule',trim,0,y+.262,-.008,wide*.581,.046,wide*.525)
+ for(let d of [-1,1]){
+   // Overlapping gorget plates and a narrow, chased central ridge.
+   let faction=H[h].f,rings=faction==='nt'?4:faction==='fl'?3:2
+   for(let j=0;j<rings;j++){
+     let x=wide*(.231-.032*j),z=wide*(.376+.026*j)
+     const angle=faction==='fr'?.53:faction==='nt'?1.31:faction==='sh'?-.56:.94
+     if(faction==='sh')x+=.032*j
+     body('ribbon',j===1?cloth:main,d*x,y+.077-j*.107,z,wide*.181,.406,.08,.096,-d*angle)
+     body('ribbon',trim,d*(x+.021),y+.082-j*.107,z+.037,.026,.407,.046,.09,-d*angle)
+   }
+   if(faction==='fr'||faction==='sh'){
+     body('ribbon',-flame,d*wide*.31,y+.174,wide*.285,.044,.175,.038,0,d*.42)
+     body('ribbon',trim,d*wide*.271,y+.225,wide*.313,.086,.211,.051,0,d*.63)
+   }
+   body('ribbon',trim,d*wide*.268,y+.214,-.036,wide*.17,.465,.105,-.18,-d*.47)
+   body('ribbon',cloth,d*wide*.22,y-.52,.262*wide,wide*.26,.58,.178,.073,-d*.211)
+   body('ribbon',gold,d*wide*.22,y-.53,.329*wide,.021,.542,.04,.066,-d*.211)
+ }
+}
+function elbow(part,arm,rig,d,w,c,h){
+ if(h===4)return arm
+ let k=part(d===1?'elbowR':'elbowL',0,-.268,.038,arm.joint)
+ k('bead',0x211c2b,d*.043,0,0,w*.7,w*.66,w*.68)
+ k('vambrace',c,d*.046,-.104,.039,w*.92,.251,w*.912,-.235)
+ const draw=(shape,col,x,y,z,...rest)=>k(shape,col,x,y+.268,z-.038,...rest)
+ draw.joint=k.joint;draw.end=k.end
+ return draw
+}
+
+
+
+
+
+
+
+
+
 // Silhouette profiles, forged edges and a swept, keeled feather.
 function profileMesh(points,n=14){
  return new THREE.LatheGeometry(points.map(([y,r])=>new THREE.Vector2(r,y)),n)
@@ -3134,7 +3460,7 @@ function refineHero(h,body,head){
    }
  }
 }
-function mail(h,p,d,w){
+function mail(h,p,d,w,hand=p){
  const [cloth,gold,fire]=livery[H[h].f]
  for(let j=0;j<3;j++){
    let k=w*(1.13-.095*j)
@@ -3142,7 +3468,7 @@ function mail(h,p,d,w){
    p('seam',gold,d*w*.26,-.066-j*w*.207,.048,k,k*1.07,k,Math.PI/2,0,d*.25)
  }
  for(let j=0;j<3;j++)p('bead',j===1?-fire:gold,d*w*(.26+j*.15),-.108-j*.042,.075+.49*w,.042,.057,.043)
- for(let j=0;j<4;j++)p('cast',j===0?gold:cloth,d*(.045+w*(j-1.5)*.177),-.57,.132+w*.425,w*.19,w*.62,w*.274,-.11,-d*.035)
+ for(let j=0;j<4;j++)hand('cast',j===0?gold:j===3?cloth:0x312432,d*(.045+w*(j-1.5)*.177),-.564,.132+w*.414,w*.189,w*.482,w*.274,-.11,-d*.035)
 }
 // Fabric drapes use an actual pleated cross-section. The shader deforms it along the hem.
 function weave(p,w,h,c,trim,light){
@@ -3192,7 +3518,8 @@ function build(h) {
       if(saved)return;
       const [x,y,z,w,height,depth]=args;
       const big=Math.max(w,height,depth)>.196
-      if(k==='rock')k=big?(role===''&&y>.56&&w>.5?'cuirass':'cast'):'bead'
+      if(k==='rock'&&role==='face'&&w>.56&&!animalFrame.includes(h))k='visor'
+      else if(k==='rock')k=big?(role===''&&y>.56&&w>.5?'hauberk':'cast'):'bead'
       else if(k==='box'&&big&&Math.min(w,height,depth)>.066)k='softbox'
       else if(k==='pillar'&&big&&w>.126)k='ferrule'
       else if(k==='spire'&&big)k='greave'
@@ -3288,7 +3615,7 @@ function build(h) {
       head('cone4', fc, d * 0.327, 0.42, 0.045, 0.24, 0.48, 0.235, 0, -d * 0.29);
       head('oct', white, d * 0.41, -0.09, 0.22, 0.35, 0.59, 0.22, 0, -d * 1.23);
       head('rock', ink, d * 0.218, 0.04, 0.383, 0.226, 0.17, 0.1, 0, d * 0.22);
-      head('oct', -eye, d * 0.209, 0.045, 0.435, 0.145, 0.12, 0.064, 0, d * 0.24);
+      livingEye(rig,head.joint,d*.209,.045,.45,.176,.118,eye,d*.24)
     }
     let t = part('tail', 0, 0.64, -0.42);
     for (let d of h == 13 ? [-1, 0, 1] : [0]) {
@@ -3322,7 +3649,7 @@ function build(h) {
     head('rock', 0xff7926, 0, -0.05, 0.16, 0.68, 0.66, 0.72);
     head('cone4', gold, 0, -0.12, 0.6, 0.22, 0.44, 0.22, pi / 2);
     for (let d of sides) {
-      head('gem', ink, d * 0.14, 0.005, 0.435, 0.13, 0.12, 0.1);
+      livingEye(rig,head.joint,d*.148,.005,.483,.14,.118,0xffac37,d*.23,.17)
       head('oct', 0xffda49, d * 0.12, 0.3, 0.04, 0.18, 0.63, 0.18, -0.42, -0.45 * d);
       let wing = part('w', d * 0.24, 1, 0);
       for (let j = 0; j < 5; j++)
@@ -3360,23 +3687,29 @@ function build(h) {
   } else {
     let wide = large ? 1.22 : heavy ? 0.89 : 0.73;
     if (robe) {
-      body('cone6', main, 0, 0.7, 0, 1.04, 1.65, 0.91);
-      body('pillar', trim, 0, 0.095, 0, 1, 0.098, 0.9);
+      body('cone6', main, 0, 0.706, 0, 1.04, 1.715, 0.91);
+      body('pillar', trim, 0, -.068, 0, 1, 0.098, 0.9);
       body('cone4', dark, 0, 0.55, 0.24, 0.46, 1, 0.48);
+      for(let j=-3;j<=3;j++){
+       let u=j*.403
+       body('ribbon',j%2?trim:main,Math.sin(u)*.378,.338,Math.cos(u)*.365,j%2?.034:.193,.783,.064,-.237,0,u)
+      }
+
     }
+    ancientArmor(h,body,wide,.98,main,trim)
     body('spire', large ? main : dark, 0, 0.815, 0, wide, 0.87, wide * 0.79, pi);
     body('rock', main, 0, 0.97, 0.035, wide * 1.08, 0.72, wide * 0.9);
     body('pillar', large ? dark : 0x533239, 0, 0.632, 0, wide * 0.91, 0.15, wide * 0.79);
     body('softbox', trim, 0, 0.63, wide * 0.39, 0.223, 0.171, 0.09);
-    body('oct', trim, 0, 0.98, wide * 0.47, 0.35, 0.48, 0.128);
-    body('oct', hot, 0, 1, wide * 0.53, 0.184, 0.284, 0.135);
+    body('oct', trim, 0, 0.98, wide * 0.47, 0.258, 0.41, 0.128);
+    body('oct', hot, 0, 1, wide * 0.53, 0.134, 0.238, 0.135);
     let radius = large ? 1.11 : h == 10 ? 1.14 : 0.935;
     head('rock', h == 5 ? white : h == 10 ? 0xac682f : h == 14 ? 0xdedacc : main, 0, 0.01, 0, radius, 0.94, radius);
     head('rock', h == 14 ? 0xeeeadb : ink, 0, -0.02, radius * 0.288, radius * 0.858, 0.59, radius * 0.51);
     for (let d of sides) {
       if (h == 14) head('rock', ink, 0.158 * d, 0.01, 0.489, 0.206, 0.24, 0.094);
-      head('cast', -eye, d * 0.167, 0.018, radius * 0.528, 0.171, h == 10 ? 0.206 : 0.115, 0.08, 0, d * 0.23);
-      head('oct', -0xffffff, d * 0.161, 0.025, radius * 0.55, 0.039, 0.079, 0.038);
+      livingEye(rig,head.joint,d*.167,.018,radius*.537,.228,h===10?.173:.123,eye,d*.227,h===10?.7:0)
+
       if (![7, 10, 5, 9].includes(h))
         head('oct', trim, d * 0.206, 0.144, radius * 0.443, 0.48, 0.079, 0.096, 0, d * 0.29);
       if ([0, 3, 11].includes(h))
@@ -3519,30 +3852,31 @@ function build(h) {
       for (let d of sides) {
         let arm = part('a', d * wide * 0.548, 1.105, 0),
           w = large ? 0.471 : heavy ? 0.36 : 0.261;
-        arm('spire', main, d * 0.048, -0.278, 0.036, w, 0.58, w);
-        arm('rock', dark, d * 0.047, -0.56, 0.113, w * 1.12, w * 1.16, w * 1.15);
-        arm('pillar', trim, d * 0.05, -0.409, 0.067, w * 1.13, 0.104, w * 1.13);
-        arm('rock', large ? main : heavy ? trim : main, 0, 0.009, 0, w * 1.49, w * 1.32, w * 1.44);
+        arm('vambrace', main, d * 0.048, -.151, 0.036, w*.85, .32,w*.82);
+        const hand=elbow(part,arm,rig,d,w,main,h);
+        hand('vambrace', dark, d * 0.047, -0.56, 0.113, w*.967,w*.913,w*.98);
+        hand('pillar', trim, d * 0.05, -0.409, 0.067, w * 1.13, 0.104, w * 1.13);
+        arm('mantlet', large ? main : heavy ? trim : main, 0, 0.009, 0, w * 1.454, w * 1.15, w * 1.31);
         if (heavy) arm('oct', hot, d * 0.075, 0.04, w * 0.62, 0.144, 0.186, 0.126);
-        mail(h,arm,d,w);
+        mail(h,arm,d,w,hand);
         if (d == 1 && [1, 8, 12, 14].includes(h)) {
-          arm('pillar', gold, 0.115, -0.031, 0.22, 0.079, 1.834, 0.079, 0, -0.106);
-          arm('oct', trim, 0.207, 0.783, 0.22, 0.416, 0.538, 0.411);
-          arm('oct', hot, 0.207, 0.878, 0.22, 0.291, 0.497, 0.339);
-          arm('oct', -0xffffff, 0.207, 0.91, 0.365, 0.105, 0.269, 0.122);
+          hand('pillar', gold, 0.115, -0.031, 0.22, 0.079, 1.834, 0.079, 0, -0.106);
+          hand('oct', trim, 0.207, 0.783, 0.22, 0.416, 0.538, 0.411);
+          hand('oct', hot, 0.207, 0.878, 0.22, 0.291, 0.497, 0.339);
+          hand('oct', -0xffffff, 0.207, 0.91, 0.365, 0.105, 0.269, 0.122);
         }
         if (d == -1 && (h == 0 || h == 3)) {
-          arm('pillar', trim, -0.074, -0.39, 0.273, 0.821, 0.17, 0.82, pi / 2);
-          arm('pillar', main, -0.074, -0.39, 0.377, 0.68, 0.097, 0.68, pi / 2);
-          arm('oct', trim, -0.074, -0.39, 0.451, 0.387, 0.623, 0.181);
-          arm('oct', hot, -0.074, -0.39, 0.546, 0.166, 0.336, 0.089);
+          hand('pillar', trim, -0.074, -0.39, 0.273, 0.821, 0.17, 0.82, pi / 2);
+          hand('pillar', main, -0.074, -0.39, 0.377, 0.68, 0.097, 0.68, pi / 2);
+          hand('oct', trim, -0.074, -0.39, 0.451, 0.387, 0.623, 0.181);
+          hand('oct', hot, -0.074, -0.39, 0.546, 0.166, 0.336, 0.089);
         }
         if (h === 6) {
-          arm('box', gold, 0, -0.46, 0.267, 0.441, 0.093, 0.122);
-          arm('oct', white, 0.04, -0.11, 0.493, 0.171, 1.02, 0.113, 0.491, -0.14);
+          hand('box', gold, 0, -0.46, 0.267, 0.441, 0.093, 0.122);
+          hand('oct', white, 0.04, -0.11, 0.493, 0.171, 1.02, 0.113, 0.491, -0.14);
         }
         if (d === 1 && (h === 0 || h === 3)) {
-          let blade = part('blade', 0.048, -0.55, 0.107, arm.joint);
+          let blade = part('blade', 0.048,-.282,.069,hand.joint);
           rig.bladeType = h;
           blade('pillar', 0x713a22, 0, 0.012, 0, 0.082, 0.442, 0.082);
           blade('oct', gold, 0, 0.139, 0.04, 0.554, 0.136, 0.261);
@@ -3557,6 +3891,7 @@ function build(h) {
           for (let i = 0; i < 3; i++)
             arm('oct', i % 2 ? trim : main, d * 0.103, 0.094 - i * 0.101, 0.22, 0.33, 0.2, 0.08, 0.23, -d * 0.166);
         }
+        if(hand!==arm)hand.end();
         arm.end();
       }
   }
@@ -3566,7 +3901,15 @@ function build(h) {
         let l = part('l', d * (large ? 0.269 : 0.186), 0.53, z),
           w = large ? 0.405 : animal ? 0.193 : 0.272;
         l('pillar', dark, 0, -0.193, 0, w, 0.446, w);
-        l('softbox', animal ? main : dark, 0, -0.413, 0.059, w * 1.12, 0.216, w * 1.451);
+        l('greave',animal?main:dark,0,-.394,.028,w*1.063,.249,w*1.195)
+        if(!animal){
+          l('mantlet',main,0,-.244,.062,w*1.14,.208,w*1.174)
+          l('ribbon',trim,0,-.307,.06+w*.53,.071,.32,.052,.11)
+          l('cast',dark,0,-.464,.109,w,.116,w*1.337)
+          l('mantlet',main,0,-.452,.204,w*.884,.089,w*.83,-.192)
+          for(let j=0;j<3;j++)l('ferrule',j===0?trim:main,0,-.415-j*.022,.121+j*.061,w*(.893-.05*j),.035,w*.38,-.197)
+          l('ferrule',0x181528,0,-.49,.082,w*1.09,.076,w*1.521)
+        }
         l('pillar', trim, 0, -0.306, 0, w * 1.082, 0.071, w * 1.082);
         l.end();
       }
@@ -3737,8 +4080,8 @@ function sculptHero(h, part, rig) {
   }
   function lens(p, x, y, z, w, c, angle = 0) {
     p('gem', ink, x, y, z, w, w * 0.81, w * 0.58, 0, angle);
-    p('rock', c, x, y, z + 0.23 * w, w * 0.74, w * 0.56, w * 0.28, 0, angle);
-    p('gem', -0xffffff, x - w * 0.09, y + 0.09 * w, z + 0.37 * w, w * 0.124, w * 0.24, w * 0.09);
+    livingEye(rig,p.joint,x,y,z+w*.291,w*.91,w*.55,c,angle)
+
   }
   function stone(p, x, y, z, w, k, c = gold) {
     let d = Math.sign(w);
@@ -3783,6 +4126,7 @@ function sculptHero(h, part, rig) {
   }
   function coat(w, y, c, t, k) {
     body('spire', c, 0, y * 0.68, 0, w, y * 0.797, w * 0.776, pi);
+    ancientArmor(h,body,w,y*.777,c,t)
     body('rock', c, 0, y * 0.778, 0, w * 1.078, y * 0.636, w * 0.812);
     body('pillar', ink, 0, y * 0.482, 0, w * 0.91, 0.154, w * 0.762);
     body('pillar', t, 0, y * 0.45, 0, w * 0.921, 0.04, w * 0.767);
@@ -3819,12 +4163,12 @@ function sculptHero(h, part, rig) {
     arms[d] = a.joint;
     a('pillar', c, d * 0.029, -0.266, 0.034, w * 0.705, 0.522, w * 0.692, -0.182);
     if (mode !== 2) {
-      a('rock', c, 0, -0.012, 0, w * 1.43, w * 1.03, w * 1.371);
+      a('mantlet', c, 0, -0.012, 0, w * 1.43, w * 1.03, w * 1.371);
       a('plate', t, 0, -0.085, 0, w * 1.31, w * 0.166, w * 1.201, 0, d * 0.16);
     }
     a('spire', mode === 1 ? ash : c, d * 0.041, -0.342, 0.073, w * 0.954, 0.227, w * 0.927, -0.26);
     a('plate', t, d * 0.047, -0.444, 0.091, w * 0.97, 0.047, w * 0.968, -0.227);
-    a('rock', mode === 1 ? ink : t, d * 0.05, -0.56, 0.127, w * 0.934, w * 0.896, w * 1.106);
+    a('vambrace', mode === 1 ? ink : t, d * 0.05, -0.56, 0.127, w * 0.934, w * 0.896, w * 1.106);
     if(mode!==2)mail(h,a,d,w);
     if (mode === 1)
       for (let j = 0; j < 3; j++) a('rock', t, d * 0.061, -0.492 - j * 0.066, 0.211, w * 0.726, 0.073, 0.163);
@@ -3889,9 +4233,9 @@ function sculptHero(h, part, rig) {
         -0.45 - i * 0.12,
       );
     for (let d of D) {
-      head('oct', ember, 0.21 * d, -0.004, 0.536, 0.366, 0.15, 0.076, 0, d * 0.302);
-      head('oct', sun, 0.204 * d, 0.001, 0.555, 0.267, 0.082, 0.054, 0, d * 0.302);
-      head('oct', -0xffffff, 0.162 * d, -0.013, 0.573, 0.097, 0.063, 0.029, 0, d * 0.302);
+      livingEye(rig,head.joint,.21*d,-.004,.564,.341,.133,ember,d*.302)
+
+
       head('oct', gold, 0.247 * d, 0.141, 0.466, 0.635, 0.151, 0.133, 0, d * 0.383);
       head('oct', alloy, 0.294 * d, -0.208, 0.379, 0.372, 0.482, 0.238, 0.137, -d * 0.296);
       twig(head, copper, [d * 0.367, 0.021, 0.44], [d * 0.224, -0.379, 0.407], 0.068);
@@ -4002,8 +4346,8 @@ function sculptHero(h, part, rig) {
       head('disc', copper, d * 0.219, 0.029, 0.452, 0.438, 0.194, 0.438, pi / 2);
       head('disc', gold, d * 0.219, 0.029, 0.57, 0.405, 0.071, 0.405, pi / 2);
       head('disc', ink, d * 0.219, 0.029, 0.599, 0.35, 0.052, 0.35, pi / 2);
-      head('silk', d > 0 ? ember : sun, d * 0.219, 0.029, 0.639, 0.289, 0.294, 0.158);
-      head('oct', -0xffffff, d * 0.219 - 0.055, 0.085, 0.716, 0.079, 0.123, 0.047, 0, -0.47);
+      livingEye(rig,head.joint,.219*d,.029,.664,.308,.304,d>0?ember:sun,0,1)
+
       head('pillar', copper, d * 0.452, 0, 0, 0.363, 0.118, 0.377, 0, pi / 2);
       head('rock', gold, d * 0.491, 0, 0, 0.171, 0.199, 0.199);
       body('pillar', copper, d * 0.283, 1.092, -0.251, 0.225, 0.873, 0.225, 0, -d * 0.28);
@@ -4379,8 +4723,8 @@ function sculptHero(h, part, rig) {
     head('pine', 0x593480, 0, 0.356, -0.293, 0.717, 0.928, 0.809, -0.819);
     head('rock', ink, 0, -0.036, 0.249, 1.038, 0.929, 0.804);
     for (let d of D) {
-      head('oct', violet, d * 0.192, 0.006, 0.617, 0.347, 0.122, 0.106, 0, d * 0.314);
-      head('oct', -0xffffff, d * 0.19, 0.01, 0.657, 0.108, 0.082, 0.041);
+      livingEye(rig,head.joint,d*.192,.006,.656,.325,.127,violet,d*.314)
+
       for (let j = 0; j < 3; j++) {
         head(
           'oct',
@@ -4476,10 +4820,10 @@ function sculptHero(h, part, rig) {
     head('silk', 0x421870, 0, 0.1, 0, 1.13, 1.127, 1.151);
     head('silk', ink, 0, 0.115, 0.259, 1.122, 1.082, 0.844);
     head('girdle', gold, 0, 0.138, 0.608, 0.863, 0.72, 0.993);
-    head('silk', 0xe9c5ff, 0, 0.141, 0.628, 0.746, 0.564, 0.298);
-    head('silk', violet, 0, 0.138, 0.741, 0.405, 0.442, 0.165);
-    head('oct', ink, 0, 0.137, 0.839, 0.164, 0.452, 0.061);
-    head('silk', -0xffffff, -0.084, 0.241, 0.853, 0.102, 0.107, 0.041);
+    livingEye(rig,head.joint,0,.138,.735,.731,.606,violet,0,.87)
+
+
+
     head('girdle', gold, 0, 0.466, -0.249, 1.312, 1.306, 1.327);
     for (let j = -2; j <= 2; j++)
       head(
@@ -5229,9 +5573,40 @@ function choreograph(model, h, time, seed, run = 0, action = null, fl = 0, death
     if(!rig.grip){rx+=.148*impulse;lx-=.052*impulse}
   }
   if(!death){turn+=Math.cos(beat)*run*.074+Math.sin(t*1.61)*.021;tilt+=.016*Math.sin(t*1.29)}
+// Brief glances lead the head turn. The two blink cycles drift relative to the breathing rhythm.
+  const rest=(1-run)*(1-sink)*(cheer?0:1)*(action?1-Math.min(1,Math.max(0,Math.sin(pi*sat(action.p))*3)):1)
+  const cycle=(t+h*.637+18)%(6.8+.22*(h%7))
+  const pulse=(v,inTime,hold,outTime)=>ease(sat(v/inTime))*(1-ease(sat((v-inTime-hold)/outTime)))
+  let look=pulse(cycle-.52,.158,.91,.23)-.87*pulse(cycle-3.98,.11,.62,.18)
+  let follow=pulse(cycle-.68,.39,.61,.54)-.78*pulse(cycle-4.12,.27,.54,.42)
+  let interest=pulse(cycle-2.14,.64,.31,.93)*rest
+  const side=h%2?-1:1, scan=side*rest*follow
+  if(rig.gaze){
+    let u=(t*1.07+h*.581+13)%(3.18+.41*(h%4))
+    const blink=Math.max(pulse(u-.34,.074,.019,.106),h%3===0?pulse(u-.65,.066,.015,.11):0)
+    rig.gaze.set(rest*(side*look*.32+.034*Math.sin(t*5)),rest*(.073*Math.sin(1.6*t)-.19*interest),Math.max(blink,sink))
+  }
+  turn+=.105*scan-.083*interest*side
+  tilt+=.018*scan
+  head+=.167*interest-.037*rest*Math.sin(t*1.6)
+  let mage=gait==='mage'||gait==='spirit',guard=gait==='guard'||gait==='heavy'
+  lx-=interest*(mage?.73:guard?.36:.29)+.095*rest*Math.sin(2.42*t+.73)
+  rx-=interest*(mage?.16:guard?.29:.48)+.066*rest*Math.cos(2.1*t+.6)
+  lz-=interest*(mage?.23:.12)
+  rz+=interest*(guard?.18:.12)
+  if(rig.grip&&rig.heavy){
+    rx-=rest*(.162+.096*Math.sin(1.43*t))+.23*interest
+    lx-=rest*(.27+.11*Math.sin(1.35*t))
+    lz-=rest*.095
+  }
+  if(rig.elbowL){
+    rig.elbowL.rotation.set(-rest*(.14+.069*Math.sin(t*2.37))-interest*(mage?.59:.31),.165*interest,.077*scan)
+    rig.elbowR.rotation.set(-rest*(.162+.093*Math.sin(t*2.17+.59))-.45*interest,-.225*interest,-.077*scan)
+  }
   b.rotation.set(pitch, turn, tilt, 'YXZ');
   b.position.set(0, lift, push);
   b.scale.set(1 + hurt * 0.065, (1 + breath * 0.012 - hurt * 0.062) * (1 - gone * 0.44), 1);
+  if(rig.form){b.scale.x*=rig.form[0];b.scale.y*=rig.form[1];b.scale.z*=rig.form[2]}
   for (const l of lm) {
     const d = l.s,
       obj = l.p;
@@ -5262,8 +5637,8 @@ function choreograph(model, h, time, seed, run = 0, action = null, fl = 0, death
   if (rig.face)
     rig.face.rotation.set(
       head + 0.04 * Math.cos(t * 2) - hurt * 0.24,
-      Math.sin(t * 1.32) * 0.091 - turn * 0.115 * (Math.abs(turn) < 1.5),
-      -0.38 * tilt,
+      scan*.27+Math.sin(t*1.32)*.068 - turn * 0.115 * (Math.abs(turn) < 1.5),
+      -.38*tilt+.049*scan,
     );
   if (rig.tail)
     rig.tail.rotation.set(0.21 * Math.cos(t * 4) - push * 0.5, 0.37 * Math.sin(t * 3.2), 0.11 * Math.cos(beat));
@@ -5275,7 +5650,7 @@ function choreograph(model, h, time, seed, run = 0, action = null, fl = 0, death
   if (rig.ammo) rig.ammo.visible = showAmmo;
   if (h === 4 && typeof poseBow === 'function') poseBow(rig, pull, showAmmo);
   if ([16, 17, 25].includes(h) && typeof braceGrip === 'function') braceGrip(model, h === 17 ? 1 : brace);
-  if (rig.blade) poseBlade(rig, brace);
+  if (rig.blade) {poseBlade(rig,brace);rig.blade.rotation.z+=.13*interest+.056*rest*Math.sin(t*2.08)}
 }
 function faceAngle(g, a, dt) {
   let da = Math.atan2(Math.sin(a - g.rotation.y), Math.cos(a - g.rotation.y));
@@ -5335,7 +5710,7 @@ function anim(dt, tm) {
     }
     if (o.st > 0 && !dead) v.b.rotation.z += 0.088 * Math.sin(28 * t);
     v.om.color.setRGB(0.021 + v.fl, 0.031 + v.fl, 0.059 + v.fl);
-    hb.position.set(P.x, s * (HT[o.h] + 0.175), P.z);
+    hb.position.set(P.x, s * (HT[o.h] + 0.236), P.z);
     hb.quaternion.copy(cam.quaternion);
     hb.scale.set(0.83, 0.82, 1);
     const sh = !!(fighting && !dead && o.mx);
@@ -5431,7 +5806,7 @@ function num(o, n, c) {
   d.className = 'nm';
   d.textContent = n;
   d.style.cssText = 'left:' + (p.x + 1) * 50 + '%;top:' + (1 - p.y) * 50 + '%;color:' + c;
-  document.body.appendChild(d);
+  $('arenaScreen').appendChild(d);
   setTimeout(() => d.remove(), 740);
 }
 const SR = new THREE.Mesh(Gm.ring, new THREE.MeshBasicMaterial({ color: 0xffdd85 }));
@@ -6896,21 +7271,28 @@ const coin = icon('coin'),
   modal = () => $('cfg').style.display == 'flex',
   interest = () => Math.min(5, Math.floor(gold / 10)),
   tip = (t, tappable = true) =>
-    `tabindex="0" aria-describedby="tp" onpointerenter="if(event.pointerType!=='touch')tt(event,${t})" onpointerleave="if(event.pointerType!=='touch')tt()" onfocus="if(this.matches(':focus-visible'))tt(event,${t})" onblur="tt()" ${tappable ? 'data-hudhint role="button" onclick="tt(event,' + t + ')"' : ''}`,
+    `tabindex="0" aria-describedby="tp" onpointerenter="if(!view.phone&&event.pointerType!=='touch')tt(event,${t})" onpointerleave="if(event.pointerType!=='touch')tt()" onfocus="if(this.matches(':focus-visible'))tt(event,${t})" onblur="tt()" ${tappable ? 'data-hudhint role="button" onclick="tt(event,' + t + ')"' : ''}`,
   hudHint = (name) => tip("3,'" + name + "'"),
   hudHot = (key) => KN(HK[key]).replace('Arrow', '').replace('ShiftLeft', 'L⇧').replace('ShiftRight', 'R⇧');
 $('brand').innerHTML = icon('logo') + '<div>Хроники фракций</div>';
 $('quick').innerHTML =
   btn('people', "drawer('left')", 'Игроки и фракции', icon('team')) +
-  btn('inspect', "drawer('right')", 'Отряд и статистика', icon('chart'));
+  btn('inspect', "drawer('right')", 'Герой, реликвии и урон', icon('chart'));
 function drawer(id) {
   tt();
   for (let n of ['left', 'right']) {
     let visible = id === n && !$(n).classList.contains('open');
+    if(visible)$(n).scrollTop=0
     $(n).classList.toggle('open', visible);
     $(n == 'left' ? 'people' : 'inspect').setAttribute('aria-expanded', visible);
   }
 }
+function arrangeDrawers(){
+ if(!document.documentElement)return
+ let el=$('hp'),dest=$(view.compact?'right':'left')
+ if(el.parentElement!==dest){drawer();dest.append(el)}
+}
+
 const TB = [
   ['atk', 'dmg', 'Урон'],
   ['heal', 'heal', 'Лечение и щиты'],
@@ -6953,19 +7335,19 @@ function tt(e, k, v, s) {
             ? `<b>Уровень отряда · ${lvl}</b><br>${lvl < 8 ? 'В конце раунда отряд получает 1 XP. Следующий уровень добавит место на поле.' : 'Отряд достиг предельного уровня.'}<div class="hudTips">${OD[lvl - 1].map((n, i) => '<span style="color:'+inks[i]+'">'+rar[i]+' '+money(i+1)+' · '+n+'%</span>').join('')}</div><small>Шанс героя каждой цены в магазине. Этот уровень действует до конца турнира.</small>`
             : v;
   el.style.display = 'block';
-  const r = e.currentTarget?.getBoundingClientRect?.() || e.target?.getBoundingClientRect?.(),
-    x = r ? r.left + r.width / 2 : e.clientX,
-    y = r ? r.top : e.clientY,
+  const r = localBox(e.currentTarget?.getBoundingClientRect?.() || e.target?.getBoundingClientRect?.()),
+    x = r ? r.left + r.width / 2 : localX(e),
+    y = r ? r.top : localY(e),
     w = el.offsetWidth,
     h = el.offsetHeight;
   let left = x - w / 2,
     top = y - h - 9;
   if (r && e.target?.closest?.('#right,#left')) {
-    left = x > innerWidth / 2 ? r.left - w - 10 : r.right + 10;
+    left = x > view.w / 2 ? r.left - w - 10 : r.right + 10;
     top = y + (r.height - h) / 2;
   } else if (top < 8) top = (r ? r.bottom : y) + 9;
-  el.style.left = Math.max(7, Math.min(innerWidth - w - 7, left)) + 'px';
-  el.style.top = Math.max(7, Math.min(innerHeight - h - 7, top)) + 'px';
+  el.style.left = Math.max(7, Math.min(view.w - w - 7, left)) + 'px';
+  el.style.top = Math.max(7, Math.min(view.h - h - 7, top)) + 'px';
 }
 // Touch users can inspect a shop card without buying it. A moving pointer stays a drag.
 let hudHold = 0;
@@ -7252,6 +7634,29 @@ function sockets(o){
  return '<div class="slots">'+[0,1].map(j=>'<div class="socket" data-slotgear="'+j+'">'+(g[j]!=null?itemButton(g[j],own?'wear('+j+',1)':'',own?'Снять':'Надето'):'＋')+'</div>').join('')+'</div>'
 }
 // Pointer capture lets inventory drags cross the canvas without moving the board.
+// Hold a relic to read its properties. Movement cancels the hold and starts dragging.
+let readingItem=null,readTimer=0
+document.addEventListener('pointerdown',e=>{
+ if(e.pointerType!=='touch'||!e.isPrimary)return
+ let item=e.target.closest('button[data-item]')
+ if(!item||busy)return
+ let x=e.clientX,y=e.clientY
+ clearTimeout(readTimer)
+ readingItem=null
+ const stop=()=>{clearTimeout(readTimer);removeEventListener('pointermove',move);removeEventListener('pointerup',stop);removeEventListener('pointercancel',stop)}
+ const move=p=>{if(Math.hypot(p.clientX-x,p.clientY-y)>5)stop()}
+ addEventListener('pointermove',move);addEventListener('pointerup',stop);addEventListener('pointercancel',stop)
+ readTimer=setTimeout(()=>{
+   stop();if(!item.isConnected)return
+   const d=relics[Number(item.dataset.item)]
+   readingItem=item
+   tt({currentTarget:item,target:item},3,'<b>'+d.name+'</b><br>'+statline(d)+'<br>'+detail(d))
+ },420)
+},true)
+document.addEventListener('click',e=>{
+ if(readingItem&&readingItem.contains(e.target)){e.stopImmediatePropagation();e.preventDefault();readingItem=null}
+},true)
+
 document.addEventListener('pointerdown',e=>{
  const el=e.target.closest?.('[data-bag],.socket .relic')
  if(!el||!free()||e.button!==0)return
@@ -7261,8 +7666,8 @@ document.addEventListener('pointerdown',e=>{
  el.setPointerCapture(e.pointerId)
  el.onpointermove=p=>{
    if(!ghost&&Math.hypot(p.clientX-x,p.clientY-y)<6)return
-   if(!ghost){ghost=el.querySelector('svg').cloneNode(true);ghost.classList.add('carried');document.body.append(ghost);tt()}
-   ghost.style.left=p.clientX+'px';ghost.style.top=p.clientY+'px'
+   if(!ghost){ghost=el.querySelector('svg').cloneNode(true);ghost.classList.add('carried');$('arenaScreen').append(ghost);tt()}
+   ghost.style.left=localX(p)+'px';ghost.style.top=localY(p)+'px'
    hot?.classList.remove('dropHere')
    hot=document.elementFromPoint(p.clientX,p.clientY)?.closest(from?'#rack':'.socket')
    hot?.classList.add('dropHere')
@@ -7311,7 +7716,7 @@ function draftShop(m){
   let d=relics[team.find(o=>o.gear.length).gear[0]]
   return `<button style="--ink:${inks[d.t]}" onclick="draftSelect(4,${i})" title="${statline(d)} · ${detail(d)}">${jewel(d.id)}<span>${d.name}<small>Для героя №${i+1}</small></span></button>`
  }).join('')
- dialog('Блиц · закупка '+m.round+' / 3',`<section class="market"><div class="between">${scoreLine(m.scores)}<b id="netTime">30 с</b></div><p>По одному герою каждой цены и одна реликвия. По таймеру состав фиксируется.</p>${rows}<div class="buyRow"><b>◆</b>${items}</div><div class="readyActions"><button onclick="location.reload()">Выйти</button><small id="netNote"></small><button onclick="draftSelect(-1,0,true);this.disabled=true">В бой · ×3</button></div></section>`)
+ dialog('Блиц · закупка '+m.round+' / 3',`<section class="market"><div class="between">${scoreLine(m.scores)}<b id="netTime">30 с</b></div><p>Раунд ${m.round} из 3 · Выбери по герою из каждой строки и одну реликвию.</p>${rows}<div class="buyRow"><b>◆</b>${items}</div><div class="readyActions"><button onclick="location.reload()">Выйти</button><small id="netNote"></small><button onclick="draftSelect(-1,0,true);this.disabled=true">В бой · ×3</button></div></section>`)
  draftSelect(-1,0,false)
 }
 function draftSelect(k,i,ready=false){
@@ -8322,7 +8727,7 @@ function displayScene(scene, camera, dt) {
       slowFrames = 0;
       if (qualityTier === 2) {
         rd.setPixelRatio(Math.min(0.86, devicePixelRatio));
-        rd.setSize(innerWidth, innerHeight, false);
+        rd.setSize(view.w, view.h, false);
       }
     }
   }
@@ -8744,11 +9149,11 @@ function showcase(kind) {
 function renderMenu(t, dt) {
   if (!actor) return;
   if (screenMode === 'result') animateReward(t);
-  let w = innerWidth,
-    h = innerHeight,
+  let w = view.w,
+    h = view.h,
     portraitMode = h >= w,
     book = screenMode === 'heroes',
-    center = portraitMode ? 0.5 : book ? 0.475 : 0.568;
+    center = portraitMode ? 0.5 : book ? 0.475 : view.phone?.608:.568;
   let aspect = w / h,
     frustum = portraitMode
       ? Math.max(book ? 7.95 : 8.3, 4.2 / aspect)
@@ -8799,7 +9204,7 @@ function renderMenu(t, dt) {
   skyPlane.scale.set(Math.max(72, frustum * aspect * 7), Math.max(36, frustum * 6), 1);
   poseYaw +=
     ((stageAnim && stageAnim.kind === 'attack' && H[featured].r > 1 ? 0.69 : 0) - poseYaw) * Math.min(1, dt * 8);
-  spin += (-0.21 + poseYaw + userYaw + Math.sin(0.62 * s) * 0.18 + pointerX * 0.26 - spin) * Math.min(1, 8 * dt);
+  spin += (-0.21 + poseYaw + userYaw + Math.sin(0.62 * s) * 0.09 + pointerX * 0.26 - spin) * Math.min(1, 8 * dt);
   actor.g.rotation.y = spin;
   choreograph(actor, featured, s, 0, 0, stageAnim);
   stageKey.castShadow = !!ST.sh;
@@ -9014,12 +9419,12 @@ function menuKey(e) {
 }
 $('citUI').onpointerdown = (e) => {
   if (e.target.closest('button,section,#citTop') || screenMode === 'result') return;
-  held = { id: e.pointerId, yaw: userYaw, x: e.clientX };
+  held = { id: e.pointerId, yaw: userYaw, x: localX(e) };
   $('citUI').setPointerCapture(e.pointerId);
 };
 $('citUI').onpointermove = (e) => {
-  pointerX = e.clientX / innerWidth - 0.5;
-  if (held) userYaw = held.yaw + (e.clientX - held.x) * 0.014;
+  pointerX = localX(e) / view.w - 0.5;
+  if (held) userYaw = held.yaw + (localX(e) - held.x) * 0.014;
 };
 $('citUI').onlostpointercapture = () => (held = null);
 function boot() {
@@ -9178,7 +9583,7 @@ const rc = new THREE.Raycaster(),
   pt = new THREE.Vector3(),
   v2 = new THREE.Vector2();
 function coord(e) {
-  rc.setFromCamera(v2.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2), cam);
+  rc.setFromCamera(v2.set((localX(e) / view.w) * 2 - 1, 1 - (localY(e) / view.h) * 2), cam);
   return rc.ray.intersectPlane(pn, pt);
 }
 function cell(e) {
@@ -9202,9 +9607,9 @@ function pick(e) {
     q.x += 0.99;
     q.y = 0.52;
     q.project(cam);
-    let size = Math.max(18, Math.hypot((q.x - p.x) * innerWidth, (q.y - p.y) * innerHeight) / 2),
+    let size = Math.max(18, Math.hypot((q.x - p.x) * view.w, (q.y - p.y) * view.h) / 2),
       d =
-        Math.hypot(((p.x + 1) * innerWidth) / 2 - e.clientX, (((1 - p.y) * innerHeight) / 2 - e.clientY) * 0.77) /
+        Math.hypot(((p.x + 1) * view.w) / 2 - localX(e), (((1 - p.y) * view.h) / 2 - localY(e)) * 0.77) /
         size;
     if (d < best) {
       best = d;
@@ -9262,7 +9667,8 @@ function sd(e, n) {
   if (!free() || e.button || !e.isPrimary || shop[n] == null) return;
   e.preventDefault();
   tt();
-  sdn = { n, x: e.clientX, y: e.clientY, id: e.pointerId };
+  drawer();
+  sdn = { n, x: localX(e), y: localY(e), id: e.pointerId };
 }
 cv.oncontextmenu = (e) => e.preventDefault();
 cv.ondblclick = () => {
@@ -9275,7 +9681,7 @@ cv.onpointerdown = (e) => {
   tt();
   drawer();
   if (e.button === 2) {
-    rot = { x: e.clientX, c: cyt };
+    rot = { x: localX(e), c: cyt };
     cv.setPointerCapture(e.pointerId);
     return;
   }
@@ -9286,16 +9692,16 @@ cv.onpointerdown = (e) => {
   sel = v?.o || null;
   selp();
   if (!v || busy || !loc(sel)) {
-    if (v && innerWidth < 940) drawer('right');
+    if (v && view.compact) drawer('right');
     return;
   }
-  sdn = { v, x: e.clientX, y: e.clientY, id: e.pointerId };
+  sdn = { v, x: localX(e), y: localY(e), id: e.pointerId };
   cv.setPointerCapture(e.pointerId);
 };
 addEventListener('pointermove', (e) => {
   if (screenMode !== 'game') return;
   if (rot) {
-    cyt = Math.min(1.2, Math.max(-1.2, rot.c - (e.clientX - rot.x) * 0.006));
+    cyt = Math.min(1.2, Math.max(-1.2, rot.c - (localX(e) - rot.x) * 0.006));
     return;
   }
   if (!sdn) {
@@ -9303,7 +9709,7 @@ addEventListener('pointermove', (e) => {
     return;
   }
   if (sdn.id !== e.pointerId) return;
-  if (!dv && Math.hypot(e.clientX - sdn.x, e.clientY - sdn.y) > 7) {
+  if (!dv && Math.hypot(localX(e) - sdn.x, localY(e) - sdn.y) > 7) {
     if (sdn.v) {
       dv = sdn.v;
       dloc = loc(dv.o);
@@ -9341,7 +9747,7 @@ addEventListener('pointerup', (e) => {
   sdn = null;
   if (!dv) {
     if (!s.v) buy(s.n);
-    else if (innerWidth < 940 || innerHeight <= 550) drawer('right');
+    else if (view.compact) drawer('right');
     return;
   }
   let l = cell(e),
@@ -9616,11 +10022,15 @@ cv.addEventListener('webglcontextrestored', () => {
   if (screenMode === 'game') rd.render(S, cam);
   toast('Арена восстановлена');
 });
-addEventListener('resize', () => {
-  cancelDrag();
-  rs();
-  if (screenMode === 'game' && (paused || modal())) rd.render(S, cam);
-});
+addEventListener('resize',refreshSurface)
+addEventListener('orientationchange',()=>{manualSide=false;view.flip=false;requestAnimationFrame(refreshSurface)})
+window.visualViewport?.addEventListener('resize',()=>{
+ if(document.activeElement?.matches?.('input,textarea'))document.activeElement.scrollIntoView({block:'center'})
+})
+
+
+
+
 const emblems=[
 'M50 79Q10 51 35 33L50 20 65 33Q90 51 50 79M50 79V33M50 62L34 45M50 53L64 36',
 'M26 76L39 58 31 48 36 44 45 50 68 21 81 18 78 32 51 56 57 66 53 70 43 63 30 80ZM46 55L74 26',
@@ -9650,8 +10060,8 @@ function lootDialog(){
 function takeLoot(j){
  if(!offer.length)return;
  let id=offer[j];bag.push(id);offer=[];closeDlg();save();rack();soundscape('relic',id>>3);
- toast('Выбери героя и нажми на предмет справа',3000);
- if(innerWidth<940)drawer('right')
+ toast('Коснись героя и выбери реликвию',3000);
+ if(view.compact)drawer('right')
 }
 function releaseGear(o){bag.push(...(o.gear||[]));o.gear=[]}
 function wear(j,remove){tt();
@@ -9666,9 +10076,10 @@ function wear(j,remove){tt();
  soundscape('relic',1);flashRune(sel);selp();save()
 }
 function itemButton(id,click,txt){
- let d=relics[id];return '<button class="relic" aria-label="'+d.name+'" style="--ink:'+inks[d.t]+'" '+tip("3,'<b>"+d.name+"</b><br>"+txt+"<br>"+statline(d)+"<br>"+detail(d)+"'",false)+' onclick="'+click+'">'+jewel(id)+'<span>'+d.name+'<small>'+txt+'</small></span></button>'
+ let d=relics[id];return '<button class="relic" data-item="'+id+'"  aria-label="'+d.name+'" style="--ink:'+inks[d.t]+'" '+tip("3,'<b>"+d.name+"</b><br>"+txt+"<br>"+statline(d)+"<br>"+detail(d)+"'",false)+' onclick="'+click+'">'+jewel(id)+'<span>'+d.name+'<small>'+txt+'</small></span></button>'
 }
 function rack(){
+ if(bag.length&&!busy)$('inspect').dataset.stock=bag.length;else delete $('inspect').dataset.stock
  let ownHero=sel&&loc(sel),roster=[...G.flat(),...B].filter(Boolean)
  let worn=roster.flatMap((o,i)=>(o.gear||[]).map(id=>itemButton(id,'inspectGear('+i+')',H[o.h].n+' · Показать героя'))).join('')
  let html='<div class="rTitle"><b>Реликвии</b><button onclick="catalog()">Атлас</button></div>';
@@ -10027,7 +10438,7 @@ function duelEnd(){
 }
 setInterval(()=>{let el=$('netTime');if(el&&deadline)el.textContent=Math.max(0,Math.ceil((deadline-performance.now())/1000))+' с'},250)
 
-boot();initializeIdentity();
+boot();preferLandscape();initializeIdentity();
 requestAnimationFrame(loop);
 
 </script></body></html>
