@@ -1,7 +1,7 @@
 const F = {
   fl: { n: 'Пламя', i: '🔥', c: '#ff815d', t: 'Урон от силы атаки. Каждый третий удар поджигает соседей на половину бонуса', v: [15, 30, 52] },
   fr: { n: 'Лёд', i: '❄️', c: '#72d9ff', t: 'Щит от максимума ОЗ. При пробитии задерживает следующую атаку врага на 0,7 с один раз', v: [19, 37, 61] },
-  sh: { n: 'Тень', i: '🌑', c: '#c193ff', t: 'Шанс двойного удара. Критический удар также возвращает 4 маны', v: [16, 31, 48] },
+  sh:{n:'Тень',i:'🌑',c:'#c193ff',t:'Засада. Каждый третий удар наносит дополнительный урон от силы атаки. Если у цели меньше половины здоровья, атакующий лечится на 35% от нанесённого урона',v:[38,72,112]},
   nt: { n: 'Природа', i: '🌿', c: '#73df99', t: 'Лечение от максимума ОЗ каждую секунду. При ОЗ ниже 35% лечение в полтора раза сильнее', v: [1.25, 2.4, 3.9] },
 };
 const DK = {
@@ -966,15 +966,15 @@ function strike(u, t, L, q) {soundscape('swing',q.r>1,u.x);
     wind = ['hammer', 'bow', 'reap', 'crush', 'axe', 'trunk'].includes(key) ? 4 : 3;
   u.cd = attackPeriod(u);
   prepareMotion(u, key, t, wind);
-  const crit = !!L.sh && battleRoll() * 100 < F.sh.v[L.sh - 1],
+  const crit = !!L.sh && (u.ambush=(u.ambush||0)+1)%3===0, wounded=t.hp<t.mx*.5,
     ex = L.fl ? Math.round(u.a*F.fl.v[L.fl-1]/100) : 0,
-    n = u.a * (crit ? 2 : 1)*(has(u,23)&&t.hp<t.mx*.35?1.3:1) + ex;
+    n = u.a * (crit ? 1+F.sh.v[L.sh-1]/100 : 1)*(has(u,23)&&t.hp<t.mx*.35?1.3:1) + ex;
   function land() {
     if (t.hp > 0) {
       if (q.r === 1) meleeTrace(t, u, key);
       let dealt=hit(t,n,u,'atk',ex,crit);if(u.hp>0){
         itemStrike(u,t,dealt);
-        if(crit)manaPlus(u,4);
+        if(crit){flashRune(t,0x9851fa,.54);if(wounded)heal(u,u,dealt*.35,'sh')}
         if(ex&&(u.fireCount=(u.fireCount||0)+1)%3===0){
           flashRune(t,0xff6532,1.1);
           enemies(u).filter(o=>o!==t&&dist(o,t)<=1).forEach(o=>hit(o,ex/2,u,'fl'))

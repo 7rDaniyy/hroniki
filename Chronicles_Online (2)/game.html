@@ -1150,11 +1150,76 @@ body.authLoading:before{content:'Подключение профиля…';posit
 @media(max-height:670px){#cfg .cb:has(.socialSheet){padding-block:12px}.socialSheet{gap:8px;padding-top:10px}.partySeats div{padding:5px 1px}}
 @media(max-width:540px){#citUI #citNav .citButtons button{font-size:12px;padding-inline:6px;gap:5px}#citUI #citNav .citButtons button svg{width:15px}}
 @media(prefers-reduced-motion:reduce){#cfg .cb:has(.socialSheet){animation:none}}
+body:not([data-screen="home"]) #partyBtn{display:none!important}
+#citUI #partyBtn{position:fixed;left:0;top:17%;width:48px;height:62px;padding:0 6px 0 0;display:grid;place-items:center;clip-path:polygon(0 0,100% 0,78% 50%,100% 100%,0 100%);background:linear-gradient(130deg,#227676,#113449);border:1px solid #e6ba71;z-index:10;pointer-events:auto}
+#citUI #partyBtn:hover{width:55px;background:#1a5864}
+#citUI #partyBtn svg{width:26px;height:26px;color:#ffe4a8}
+#mmrBadge{color:#ffd27c;white-space:nowrap;font-size:12px;margin:0 8px}
+.citProgress .citRow strong{max-width:95px;overflow:hidden;text-overflow:ellipsis}
+#citUI .itemsTab{padding:7px 10px;font:600 12px var(--ser);color:#ffd383;border:1px solid #f6cc8266}
+#citList .citRow small{display:none}
+@media(min-width:941px) and (min-height:540px){
+ #left{left:auto;right:var(--edge);align-items:stretch;height:calc(100vh - var(--dk) - var(--hudTop) - var(--hudGap)*3)}
+ #right{right:auto;left:var(--edge)}
+ #left,#right{gap:7px;overflow-y:auto;scrollbar-width:thin}
+ #left .panel,#right .panel{padding:8px;flex-shrink:0}
+ #left #hp{margin-top:auto}
+ #left .er{height:clamp(23px,3.55vh,37px)}
+ #left .av{height:21px;width:20px}
+ #left .name{margin-bottom:1px}
+ #left .hudFactions{grid-template-columns:repeat(4,1fr);gap:3px}
+ #left #fac .fc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 1px}
+ #fac .pips,#fac .perk:empty{display:none}
+ #left #fac .fc svg{height:16px}
+ #left #fac .fc em{font-size:10px}
+ #left #hp .pick img{width:36px}
+ #left #hp .hudSpells{margin-block:3px;font-size:11px}
+ #dock{transform:translateX(-50%) scale(.92);transform-origin:center bottom}
+}
+.enemyLinks,.slots{display:flex;align-items:center;justify-content:space-around;gap:4px}
+.enemyLinks span{display:flex;align-items:center;gap:3px;font-size:12px}
+.enemyLinks svg{width:18px;height:18px}
+#rack{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+#rack .rTitle,#rack #activeGear{width:100%}
+#rack #activeGear{display:flex;flex-wrap:wrap;gap:5px}
+#rack button.relic,#hp .socket button.relic,.socket{width:39px;height:39px;min-height:0;margin:0;display:inline-grid;place-items:center;padding:0;border:1px solid var(--ink,#997e52);border-radius:6px;background:radial-gradient(#29466a,#06101f);touch-action:none;cursor:grab}
+#rack .relic span,#hp .relic span{display:none}
+#rack .relic svg,#hp .relic svg{width:34px;height:34px;pointer-events:none}
+#hp .socket,#hp .socket button.relic,#activeGear button.relic{border-radius:50%}
+.slots{justify-content:center;gap:12px;margin-top:6px}
+.socket{border:1px dashed #d2ae6c99;color:#e3c785}
+.dropHere,.socket:hover,#rack .relic:hover{outline:2px solid #ffd982;box-shadow:0 0 16px #edba5566}
+.carried{position:fixed;pointer-events:none;transform:translate(-50%,-50%);z-index:9999;width:48px;height:48px}
+.lessonArt{display:flex;justify-content:center;align-items:center;gap:10px;height:155px;border:1px solid #a68c594d;border-radius:12px;background:radial-gradient(#284861,#061121);color:#ffdc89;font-size:20px}
+.lessonArt img,.lessonArt .jewel{width:min(70px,14vw);height:auto;border-radius:12px;animation:deal .45s ease-out}
+.lessonArt span{display:grid;justify-items:center;gap:10px;font-size:12px}
+.lessonArt span svg{width:38px;height:38px}
+.lesson h3{color:#ffdf9a;margin:15px 0 4px}
+.lesson p{min-height:78px;line-height:1.55}
+.demoGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;transform:perspective(350px) rotateX(23deg)}
+.demoGrid i{width:34px;height:32px;background:#3c968844;border:1px solid #7ae2ce55}
+.demoGrid i:nth-child(-n+8){background:#d85c5326;border-color:#dc786333}
+.demoGrid i img{width:100%}
+@keyframes deal{from{opacity:0;transform:translateY(12px)}}
+#cfg .cb:has(.market){width:min(870px,97vw)}
+.market #netTime{font-size:20px;color:#ffdc89;white-space:nowrap}
+.buyRow{display:grid;grid-template-columns:38px repeat(3,minmax(0,1fr));align-items:center;gap:6px;margin:7px 0}
+.buyRow button{display:flex;text-align:left;justify-content:flex-start;align-items:center;gap:7px;padding:5px;min-height:54px;font-size:13px;border:1px solid #53677b}
+.buyRow button[aria-pressed=true]{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 18%,#091727);box-shadow:inset 3px 0 var(--ink)}
+.buyRow small{display:block;color:var(--ink);margin-top:3px}
+.buyRow img,.buyRow .jewel{width:41px;height:41px;object-fit:cover;border-radius:5px}
+@media(max-width:700px){.buyRow button{flex-direction:column;font-size:10px;text-align:center}.buyRow small{font-size:9px}.buyRow{grid-template-columns:23px repeat(3,minmax(0,1fr))}#citUI #partyBtn{top:12%;width:36px;height:44px}.citProgress .citRow{flex-wrap:wrap}}
+.readyActions{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.readyActions button:last-child{background:#ffcb78;color:#121e2c;font-weight:bold}
+#citPlayer .citProgress .citRow{display:grid;grid-template-columns:1fr auto;gap:3px;justify-items:start}
+#citPlayer .citProgress .citRow small{grid-column:1/3}
+#citPlayer #mmrBadge{margin:0}
+
 </style>
 <style>#citUI #soloPlay[hidden]{display:none!important}.socialSheet .joinHint{color:#ffe5ac}#groupView .sendLink{color:#9df4dc}</style></head>
 <body data-screen="home"><div id="citUI"></div><canvas id="cv"></canvas><header id="top"><div class="brand" id="brand"></div><div id="ctr"></div><div class="tools" id="tools"></div></header>
-<div id="left"><div class="panel" id="en"></div><div class="panel" id="fac"></div></div>
-<div id="right"><div class="panel" id="rack"></div><div class="panel" id="opp"></div><div class="panel" id="hp" hidden></div><div class="panel" id="stat"></div></div>
+<div id="left"><div class="panel" id="en"></div><div class="panel" id="fac"></div><div class="panel" id="opp"></div><div class="panel" id="hp" hidden></div></div>
+<div id="right"><div class="panel" id="stat"></div><div class="panel" id="rack"></div></div>
 <div id="duelInfo"></div><div id="quick"></div><div id="dock"><div id="bank"></div><div id="sp"></div><div id="ctl"></div><div id="sz"></div></div>
 <div id="mid"></div><div id="ts" role="status"></div><div id="tp" role="tooltip"></div><div id="cfg"></div>
 <script>window.addEventListener('error',function initError(e){if(!document.querySelector('.card')&&/webgl/i.test(e.message)){document.getElementById('cfg').style.display='flex';document.getElementById('cfg').innerHTML='<div class="cb"><h2>Не удалось запустить 3D</h2><p>Для арены нужен WebGL. Проверь аппаратное ускорение в браузере или открой файл в другом браузере.</p></div>'}})</script>
@@ -1196,7 +1261,7 @@ THE SOFTWARE.
 const F = {
   fl: { n: 'Пламя', i: '🔥', c: '#ff815d', t: 'Урон от силы атаки. Каждый третий удар поджигает соседей на половину бонуса', v: [15, 30, 52] },
   fr: { n: 'Лёд', i: '❄️', c: '#72d9ff', t: 'Щит от максимума ОЗ. При пробитии задерживает следующую атаку врага на 0,7 с один раз', v: [19, 37, 61] },
-  sh: { n: 'Тень', i: '🌑', c: '#c193ff', t: 'Шанс двойного удара. Критический удар также возвращает 4 маны', v: [16, 31, 48] },
+  sh:{n:'Тень',i:'🌑',c:'#c193ff',t:'Засада. Каждый третий удар наносит дополнительный урон от силы атаки. Если у цели меньше половины здоровья, атакующий лечится на 35% от нанесённого урона',v:[38,72,112]},
   nt: { n: 'Природа', i: '🌿', c: '#73df99', t: 'Лечение от максимума ОЗ каждую секунду. При ОЗ ниже 35% лечение в полтора раза сильнее', v: [1.25, 2.4, 3.9] },
 };
 const DK = {
@@ -2144,13 +2209,13 @@ function bval(b, h) {
     q.c * 3 +
     (n1 == 2 ? 40 : n1 == 1 ? 12 : 0) +
     (n2 == 2 ? 40 : 0) +
-    Math.min(f, 6) * 4 +
+    Math.min(f, 5)*2 + ([1,3,5].includes(f)?9:0) + (!b.U.some(o=>(H[o.h].r===1)===(q.r===1))?10:0) +
     (b.pn && q.hp > 600 ? 4 : 0)
   );
 }
 function botTurn(b) {
   if (rnd > 1) {
-    b.gold += 5 + Math.min(5, (b.gold / 10) | 0) + Math.min(3, Math.max(0, Math.max(b.ws, b.ls) - 1));
+    b.gold += 5 + Math.min(5, (b.gold / 10) | 0) + (b.ws>0?1:0);
     b.xp++;
   }
   if (b.ls > 0 && b.ls % 2 == 0) b.form ^= 1;
@@ -2163,8 +2228,8 @@ function botTurn(b) {
       }
     },
     mx = () => 9 + b.lvl,
-    tl = Math.min(8, 1 + (((rnd + 1) / 2.3) | 0) + (b.st == 0 ? 1 : 0) - (b.st == 1 && rnd < 9 ? 1 : 0) + b.pn),
-    rsv = b.pn ? 0 : b.st == 1 ? (rnd < 10 ? Math.min(40, rnd * 5) : 20) : b.st == 0 ? 4 : 10;
+    tl = Math.min(8, 1 + (((rnd + 1) / 2.3) | 0) + (b.st == 0 ? 1 : 0) - (b.st == 1 && rnd < 5 ? 1 : 0) + b.pn),
+    rsv = b.hp<26 ? 0 : b.pn ? Math.min(6,b.gold>>2) : b.st===1 ? Math.min(26,rnd*2) : b.st===0 ? Math.min(10,rnd) : Math.min(20,rnd*2);
   lvu();
   let sh = [0, 1, 2, 3, 4].map(() => pk1(b.lvl)),
     rr = 0;
@@ -2203,7 +2268,7 @@ function botTurn(b) {
       lvu();
       continue;
     }
-    if (b.gold - 2 >= rsv && rr < (b.pn ? 5 : b.st == 0 ? 3 : b.gold >= 60 ? 4 : 1) && b.U.length < mx()) {
+    if (b.gold - 2 >= rsv && rr < (b.pn ? 3 : b.st == 0 ? 3 : b.gold >= 60 ? 4 : 1) && b.U.length < mx()) {
       b.gold -= 2;
       rr++;
       sh = [0, 1, 2, 3, 4].map(() => pk1(b.lvl));
@@ -2219,11 +2284,25 @@ function botTurn(b) {
   bplace(b);
 }
 function bplace(b) {
-  const fc = {};
-  b.U.forEach((u) => (fc[H[u.h].f] = (fc[H[u.h].f] || 0) + 1));
-  const val = (u) =>
-      (H[u.h].c + 1) * 3 ** (u.s - 1) + (fc[H[u.h].f] >= 2 ? 3 : 0) + (b.pn && H[u.h].hp > 600 ? 1 : 0),
-    sl = [...b.U].sort((x, y) => val(y) - val(x)).slice(0, b.lvl + 1),
+  const pool=[...b.U],sl=[];
+  function score(team){
+    let l=syn(team),front=team.filter(o=>H[o.h].r===1).length;
+    let base=team.reduce((v,o)=>{let q=H[o.h];return v+Math.sqrt(q.hp*q.a*(1+q.ar/100)/q.s*K(o.s)*atkScale(o.s))},0);
+    let links=Object.keys(F).reduce((n,f)=>n+l[f],0);
+    return base*(1+.064*links-(team.length>1&&!front?.13:0)-(team.length>2&&front===team.length?.05:0))
+  }
+  while(pool.length&&sl.length<b.lvl+1){
+    let best=pool.reduce((a,x)=>score([...sl,x])>score([...sl,a])?x:a);
+    sl.push(best);pool.splice(pool.indexOf(best),1)
+  }
+  for(let i=0;i<sl.length;i++)for(let j=0;j<pool.length;j++){
+    let test=sl.slice();test[i]=pool[j];if(score(test)>score(sl)+.01)[sl[i],pool[j]]=[pool[j],sl[i]]
+  }
+  const
+
+
+
+
     hv = (u) => H[u.h].hp * K(u.s),
     mel = sl.filter((u) => H[u.h].r == 1).sort((x, y) => hv(y) - hv(x)),
     rng = sl.filter((u) => H[u.h].r > 1),
@@ -2244,10 +2323,10 @@ function bplace(b) {
       b.G.push({ h: u.h, s: u.s, x, y });
     });
   };
-  put(mel, 3, b.form);
+  mel.sort((a,b)=>hv(a)-hv(b));mel.splice(mel.length>>1,0,...mel.splice(-1));put(mel, 3, b.form);
   put(rng, b.form ? 1 : 0, b.form);
   b.loot??=[];while(b.loot.length<Math.floor(rnd/4))b.loot.push(drawLoot(4*(b.loot.length+1))[0]);
-  for(let id of b.loot){let a=b.G.filter(o=>!has(o,id)&&(o.gear?.length||0)<3).sort((a,b)=>(a.gear?.length||0)-(b.gear?.length||0)||b.s-a.s)[0];if(a)(a.gear??=[]).push(id)}
+  for(let id of b.loot){let st=relics[id].stats,fit=o=>o.s+(H[o.h].r===1?(st.hp||st.sd||st.ar?3:0):(st.power||st.haste||st.a?3:0));let a=b.G.filter(o=>!has(o,id)&&(o.gear?.length||0)<2).sort((a,b)=>(a.gear?.length||0)-(b.gear?.length||0)||fit(b)-fit(a))[0];if(a)(a.gear??=[]).push(id)}
 }
 const pw = (b) =>
   b.G.reduce((a, u) => {
@@ -4467,8 +4546,8 @@ function orbitRelics(v,t){
   })
  }
  v.satellites.forEach((m,j)=>{
-  let a=t*1.6+6.283*j/ids.length+v.p;
-  m.rotation.y=a*2;m.position.set(.84*Math.cos(a),.58+.22*Math.sin(2*a),.84*Math.sin(a));
+  let a=t*1.6+j;
+  m.rotation.y=.35;m.position.set(j?.32:-.32,.68+.045*Math.sin(a),-.31);
   m.material.opacity=.83+.16*Math.cos(3*a)
  })
 }
@@ -4559,11 +4638,11 @@ function sync() {
     up = new Set();
   B.forEach((u, i) => u && pos.set(u, [i - 3.5, 5]));
   G.forEach((r, j) => r.forEach((u, x) => u && pos.set(u, [x - 3.5, j + 0.5])));
-  if (!over && !busy)
-    nextOpp()?.G.forEach((u) => {
-      u.t = 'e';
-      pos.set(u, [u.x - 3.5, u.y - 3.5]);
-    });
+
+
+
+
+
   VS = VS.filter((v) => {
     const k = !busy && pos.has(v.o) && v.o.v === v && v.ss == v.o.s;
     if (!k) {
@@ -5194,7 +5273,7 @@ function loop(t) {
   }
   if (modal() || paused) return;
   if (busy) {
-    elapsed=online?Math.max(0,(performance.now()-duelAt)/1000-tick/10):elapsed+dt*spd;
+    elapsed=online?Math.max(0,(performance.now()-duelAt)*3/1000-tick/10):elapsed+dt*spd;
     while (elapsed >= 0.1 && busy) {
       elapsed -= 0.1;
       step();
@@ -5404,11 +5483,11 @@ function sculptSpell(id,big,A,B){
   b(haloGeo,core,0,0,0,1.32,1.32,1.32);
   radial(n,(a,x,y,j)=>gem(b,j%2?rim:skin,x*.74,y*.74,0,.19,.57,.17,a-PI/2))
  }
- const flight=(m,t,p,w)=>{m.position.lerpVectors(origin,target,p);m.position.y+=.75+sin(p*PI)*.64;m.rotation.y=6*t;m.scale.setScalar(w)};
+ const flight=(m,t,p,w)=>{m.position.lerpVectors(origin,target,p);m.position.y+=.75+sin(p*PI)*.64;m.rotation.y=Math.atan2(target.x-origin.x,target.z-origin.z);m.scale.setScalar(w)};
  const burstAt=(m,t,p,w)=>{m.position.copy(target);m.position.y+=.75*w;m.rotation.y=2*t;m.scale.setScalar(w)};
  const rise=(m,t,p,w)=>{m.position.copy(origin);m.position.y+=.28+1.12*w;m.rotation.y=1.6*t;m.scale.setScalar(w)};
  const fall=(m,t,p,w)=>{m.position.copy(target);m.position.y+=1.05+2.55*(1-p*p);m.rotation.z=.55*(1-p);m.scale.setScalar(w)};
- const spin=(m,t,p,w)=>{m.position.copy(target);m.position.y+=.48;m.rotation.set(PI/2,0,7*t);m.scale.setScalar(w*(.42+p))};
+ const spin=(m,t,p,w)=>{m.position.copy(target);m.position.y+=.48;m.rotation.set(PI/2,0,-.65+1.25*p);m.scale.setScalar(w*(.42+p))};
  const hatch=(m,t,p,w)=>{m.position.copy(target);m.scale.set(w,w*p,w);m.rotation.y=t*.66};
  const fan=(n,shape,fn)=>radial(n,(a,x,z,j)=>part('fan',shape,(m,t,p,w)=>fn(m,t,p,w,a,x,z,j)));
  if(big)switch(id){
@@ -5431,7 +5510,7 @@ function sculptSpell(id,big,A,B){
  case 9:part('oak',b=>{b('tap6',0x885137,0,1,0,.48,2,.56);radial(7,(a,x,z,j)=>{b('gem',j%2?skin:core,x*.6,1.75+j%3*.22,z*.6,1.1,.95,1);b('oct',dark,x*.44,.2,z*.44,.32,1.37,.35,1.3,0,PI/2-a)})},(m,t,p,w)=>{m.position.copy(origin);m.scale.set(w,p*w,w)});break;
  case 11:part('crater',b=>{b('tap6',dark,0,.48,0,1.64,.96,1.64);b('cyl6',core,0,.98,0,1.16,.09,1.16);radial(8,(a,x,z,j)=>gem(b,skin,x*.44,1.37,z*.44,.25,.96+j%3*.32,.28))},hatch);break;
  case 13:fan(9,b=>gem(b,skin,0,.4,0,.39,1.6,.34),(m,t,p,w,a,x,z,j)=>{m.position.copy(origin);m.position.y+=.65;m.rotation.set(.55+.35*sin(t*8+j),0,(j-4)*.43*p);m.scale.set(w,w*1.6,w)});break;
- case 14:part('lich',skull,burstAt);fan(3,skull,(m,t,p,w,a)=>{flight(m,t,p,w);m.position.x+=.86*cos(a+t*7);m.position.z+=.86*sin(a+t*7);m.scale.multiplyScalar(.5)});break;
+ case 14:part('lich',skull,burstAt);fan(3,skull,(m,t,p,w,a)=>{flight(m,t,p,w);m.position.x+=.86*cos(a+.32*p);m.position.z+=.86*sin(a+.32*p);m.scale.multiplyScalar(.5)});break;
  case 15:case 18:case 22:
   part('beast',b=>{
    b('gem',skin,0,.15,0,.94,1.02,1);b('box',dark,0,.02,.47,.69,.42,.58);
@@ -5451,7 +5530,7 @@ function sculptSpell(id,big,A,B){
   radial(7,(a,x,z,j)=>{
    let pivot=new THREE.Group();root.add(pivot);
    moves.push((t,p,w)=>{
-    pivot.position.copy(origin);pivot.position.x+=x*2.35*p;pivot.position.z+=z*2.35*p;
+    pivot.position.copy(origin);pivot.position.x+=x*1.24*p;pivot.position.z+=z*1.24*p;
     pivot.rotation.y=PI/2-a;pivot.scale.set(w,.001+w*p*1.22,w)
    });
    let parent=pivot;
@@ -5499,8 +5578,11 @@ function sculptSpell(id,big,A,B){
  }
  root.material={dispose(){}};
  add(root,big?1.22:.73,(_,t)=>{
-  let p=Math.min(1,t*(big?3.8:2.55)),w=Math.max(.001,Math.min(1,t*9,(1-t)*3.1));
-  for(let fn of moves)fn(t,p,w)
+  let x=Math.min(1,t*(big?4.06:2.43)),p=x*x*(3-2*x),w=Math.max(.001,Math.min(1,t*8,(1-t)*2.65));
+  w=w*w*(3-2*w);
+  for(let fn of moves)fn(t,p,w);
+  for(let m of root.children)m.scale.multiplyScalar(big?([0,2,3,7,9,13,18,19,23,27,28,31].includes(id)?.51:.68):.72)
+
  })
 }
 
@@ -5648,12 +5730,12 @@ const spellFX = (() => {
       side = [m[0], m[1], m[2]],
       high = [m[4], m[5], m[6]],
       look = [m[8], m[9], m[10]];
-    let p = clamp(t / 0.3),
+    let raw=clamp(t/.3),p=raw*raw*(3-2*raw),
       q = clamp((t - 0.3) / 0.54),
       wave = sin(q * PI),
       front = sin(p * PI),
       grow = clamp(t / 0.32),
-      fade = 1 - q * q,
+      fade = (1-q*q)*(1-q*.42),
       reach = 1 - (1 - q) ** 3;
     function vertex(v, c, a, x = 0, y = 0) {
       if (n >= capacity) return;
@@ -5769,7 +5851,53 @@ const spellFX = (() => {
         G = base(B),
         a = atan2(B[2] - A[2], B[0] - A[0]),
         ph = ix * 2.37,
-        theta = t * 8 + ph;
+        theta = a + ph + .37*p + .13*reach;
+      const startVertex=n,school=H[id].f,
+        [tint,hot]={fl:[0xff531e,0xffdb83],fr:[0x47aaff,0xd4fcff],sh:[0x9141ed,0xff8be1],nt:[0x25c690,0xd6fa89]}[school],
+        mech=H[id].sk.k, power=mass?1:.76,seed=id*2.399+ix*1.79,
+        dx0=cos(a),dz0=sin(a),
+        local=(o,x,y,z)=>off(o,x*dx0-z*dz0,y,x*dz0+z*dx0)
+      if(ST.em){
+        // Tapered travelling filaments and a short, bright contact point.
+        if(raw<1&&ix===0){
+          let path=f=>mix(A,B,f,(.23+.085*(id%5))*power)
+          if(['aoe','stun'].includes(mech))path=f=>local(B,-.52*(1-f),1.85*(1-f*f),.22*(1-f))
+          if(mech==='drain')path=f=>mix(B,A,f,.36)
+          if(mech==='shield'||mech==='buff'||mech==='summon')path=f=>off(A,0,f*1.2-.55)
+          let head=path(p)
+          halo(head,.46*front,hot,.68)
+          for(let j=-1;j<=1;j++){
+            let trail=f=>{let u=max(0,p-f*.46),bow=sin(PI*f)*j*.13
+              return local(path(u),0,bow*cos(seed+u*3),bow*sin(seed+u*3))}
+            curve(trail,11,(j?.015:.033)*front,j?tint:hot,.9,1)
+          }
+        }
+        if(q>0){
+          let flash=(1-q)**6*power
+          halo(B,1.08*flash,tint,.84);star(B,.36*flash,ivory,seed)
+          for(let j=0;j<(count>3?5:mass?14:9);j++){
+            let h=seed+j*2.39996,u=clamp((q-j%4*.035)*1.24),s=sin(PI*u)
+            if(!s||u===1)continue
+            let d=(.35+.47*(1+sin(h*4))*.5)*power, r=d*(1-(1-u)**3)
+            if(school==='fl'){
+              let ember=v=>local(B,d*cos(h)*v,(1+j%4*.22)*v-1.6*v*v,d*sin(h)*v)
+              let o=ember(u);edge(o,ember(max(0,u-.14)),.022*s,hot,.91,0);halo(o,.14*s,tint,.61)
+            }else if(school==='fr'){
+              let foot=arc(G,h,r),tip=off(foot,.17*cos(h)*s,(.2+.11*(j%4))*s,.17*sin(h)*s)
+              spike(foot,tip,.06*s,tint,hot,.82);edge(foot,tip,.012*s,ivory,.82,0)
+            }else if(school==='nt'){
+              let o=arc(G,h,r,.12+u*(.65+d)),v=local(o,.07*s,.12*s,.06*sin(h+u*5))
+              tri(o,v,local(o,-.06*s,.08*s,.02),j%2?hot:tint,.82)
+              edge(o,v,.009*s,ivory,.74,0)
+            }else{
+              let cut=f=>screen(B,(f-.5)*d*1.55,(f-.5)*d*(j%2?1:-1)+.09*(j%5-2)+.18*u)
+              if(j<5)curve(f=>cut(clamp(u*1.8-f*.76)),9,.041*s,j%2?hot:tint,.86,1)
+              else halo(arc(B,h,r,.36*u),.094*s,hot,.8)
+            }
+          }
+        }
+      }
+
       switch (key) {
         case 'cleave': {
           let o = mix(A, B, p, 0.21);
@@ -6454,6 +6582,13 @@ const spellFX = (() => {
           wheel(off(G, 0, 1.47 * grow), 0.51, mint, 0.027, theta * 0.42, 4);
           break;
       }
+      let dx=B[0]-A[0],dz=B[2]-A[2],len=dx*dx+dz*dz,scale=(mass?.73:.79)*(count>3?.81:1);
+      for(let j=startVertex*3;j<n*3;j+=3){
+        let s=len?clamp(((P[j]-A[0])*dx+(P[j+2]-A[2])*dz)/len):1;
+        P[j]=scale*P[j]+(1-scale)*(A[0]+s*dx);
+        P[j+2]=scale*P[j+2]+(1-scale)*(A[2]+s*dz);
+        P[j+1]=.09+(P[j+1]-.09)*.83
+      }
     }
     g.setDrawRange(0, n);
     for (let attr of Object.values(attrs)) {
@@ -6602,7 +6737,7 @@ function tt(e, k, v, s) {
       : k == 1
         ? `<b>${q.n}</b><br>${q.t}<br>${q.v.map((n, i) => 'За ' + (i + 1) * 2 + ' героев — ' + n + '%').join('<br>')}`
         : k == 2
-          ? `<b>${b.n}</b> · ур. ${b.lvl} · ${money(b.gold)}<br>${['Быстро повышает уровень', 'Копит золото ради процентов', 'Меняет тактику после поражений'][b.st]}<br>На поле ${b.G.length} из ${b.lvl + 1}`
+          ? `<b>${b.n}</b> · ур. ${b.lvl} · ${money(b.gold)}<br>${['Быстро повышает уровень', 'Копит золото ради процентов', 'Меняет тактику после поражений'][b.st]}`
           : k == 4
             ? `<b>Уровень отряда · ${lvl}</b><br>${lvl < 8 ? 'В конце раунда отряд получает 1 XP. Следующий уровень добавит место на поле.' : 'Отряд достиг предельного уровня.'}<div class="hudTips">${OD[lvl - 1].map((n, i) => '<span style="color:'+inks[i]+'">'+rar[i]+' '+money(i+1)+' · '+n+'%</span>').join('')}</div><small>Шанс героя каждой цены в магазине. Этот уровень действует до конца турнира.</small>`
             : v;
@@ -6673,8 +6808,8 @@ function stat() {
   let el = $('stat');
   if (!UL.length) {
     el.innerHTML =
-      section('Тактика') +
-      `<div class="hint"><div class="line">${icon('move')}<span>Перетащи героя на поле или нажми, чтобы купить в резерв.</span></div><div class="line">${icon('gem')}<span>Три копии объединятся в героя на звезду выше.</span></div></div>`;
+      section('Урон за бой') +
+      '<div class="hint">После первого удара здесь появится статистика отряда.</div>';
     return;
   }
   const [id, k, label] = TB[stab],
@@ -6703,7 +6838,7 @@ function stt(e, i) {
   let u = r.u,
     q = H[u.h],
     d = u.S[TB[stab][1]],
-    n = { atk: 'Атаки', sk: q.sk.n, ul: q.ul.n, fl: 'Пламя', nt: 'Природа', sd: 'Щиты',it:'Реликвии' };
+    n = { atk: 'Атаки', sk: q.sk.n, ul: q.ul.n, fl: 'Пламя', nt: 'Природа', sh:'Засада', sd: 'Щиты',it:'Реликвии' };
   tt(
     e,
     3,
@@ -6718,7 +6853,7 @@ function stt(e, i) {
 function selp() {rack();
   const el = $('hp');
   el.hidden = !sel;
-  $('opp').hidden = !!sel;
+  $('opp').hidden = !busy&&!ENDING;
   if (!sel) {
     el.innerHTML = '';
     return;
@@ -6740,7 +6875,7 @@ function selp() {rack();
  <span ${hudHint('До следующей атаки, в секундах')}>${icon('clock')}<b id="hudCD"></b></span></div>
  <div class="hudSpells" ${details}><div>${o.spirit ? icon('team') + ' ' + H[o.owner.h].n : icon('bolt') + ' ' + q.sk.n}</div><div class="warm" id="hudUlt">${o.spirit ? '' : icon('power') + ' ' + q.ul.n}</div></div>` +
     (!busy && loc(o) ? btn('sell', 'sellSel()', 'Продать героя · ' + KN(HK.sell), 'Продать ' + money(value(o))) : '');
-  hpu();
+  if(!o.spirit)el.insertAdjacentHTML('beforeend',sockets(o));hpu();
 }
 function hpu() {
   if (!sel || !$('hb')) return;
@@ -6786,7 +6921,7 @@ function draw() {
   tt();
   let locked = busy || over || ENDING,
     sy = busy ? LP : syn(cur()),
-    nx = busy || ENDING ? opp : nextOpp();
+    nx = busy || ENDING ? opp : null;
   topbar();
   $('en').innerHTML =
     section('Участники') +
@@ -6797,7 +6932,7 @@ function draw() {
       )
       .join('');
   $('fac').innerHTML =
-    section('Фракции') +
+    section('Мои фракции') +
     '<div class="hudFactions">' +
     Object.entries(F)
       .map(([f, v]) => {
@@ -6806,10 +6941,10 @@ function draw() {
       })
       .join('') +
     '</div>';
-  $('opp').innerHTML = nx
-    ? section('Соперник') +
-      `<div class="between"><b>${nx.n}</b><small>Ур. ${nx.lvl}</small></div><div class="scout">${nx.G.map((o, i) => `<div class="mini" style="--c:${F[H[o.h].f].c}" ${tip('0,' + o.h + ',' + o.s, false)} role="button" onclick="scout(${i})"><img src="${portrait(o.h)}" alt="${H[o.h].n}"><small>${'★'.repeat(o.s)}</small></div>`).join('')}</div>`
-    : '';
+  $('opp').innerHTML=nx?section('Враг · '+nx.n)+'<div class="enemyLinks">'+Object.entries(F).map(([f,v])=>`<span style="color:${v.c}" ${tip("1,'"+f+"'")}>${icon(f)}${LE.c[f]||0}</span>`).join('')+'</div>':'';
+
+
+
   $('bank').innerHTML =
     `<div class="between" ${hudHint('Доход за раунд — 5 монет и ещё 1 за победу. Каждые 10 монет в запасе приносят ещё одну, максимум 5.')}><div id="gd">${coin}${gold}</div><span id="inc">${icon('income')} +${5 + interest()}</span></div><div id="lv" ${tip('4')}><div class="between"><b>Ур. ${lvl}</b><small>${lvl < 8 ? xp + ' / ' + NX[lvl - 1] + ' XP' : 'Макс.'}</small></div><div class="bar"><i style="width:${lvl < 8 ? (xp / NX[lvl - 1]) * 100 : 100}%"></i></div></div>` +
     btn(
@@ -6877,8 +7012,8 @@ function draw() {
   selp();
 }
 function scout(i) {
-  if (ENDING) return;
-  sel = busy ? U.filter((u) => u.t == 'e')[i] : nextOpp().G[i];
+  if(!busy)return;
+  sel=U.filter(u=>u.t==='e')[i];
   selp();
   tt();
 }
@@ -6901,13 +7036,86 @@ function closeDlg() {if(online&&modal())return;if(!online&&wire&&(!identity||myP
 $('cfg').onclick = (e) => {
   if (e.target === $('cfg')) closeDlg();
 };
-function guide() {
-  dialog(
-    'Как играть',
-    `<p>Победи трёх соперников и сохрани здоровье. Вверху поля виден отряд следующего противника. Нижние четыре ряда твои, ещё восемь клеток внизу — резерв.</p><p><b>Найм.</b> Перетащи карточку на поле или нажми на неё для покупки в резерв. На сенсорном экране задержи палец на карточке, чтобы посмотреть характеристики. Чтобы поменять героев местами, перетащи одного на другого. Для продажи выбери героя или перетащи его вниз на панель.</p><p><b>Слияние.</b> Три одинаковых героя одной звёздности автоматически станут одним посильнее. Предел — три звезды.</p><p><b>Фракции.</b> Бонусы зависят от силы атаки или максимального здоровья, у Тени растёт шанс критического удара. За 2, 4 и 6 героев одной фракции весь отряд получает бонус в начале боя. Значок фракции покажет подробности при наведении или касании.</p><p><b>Реликвии.</b> В начале каждого четвёртого раунда выбери один из трёх предметов. Выбери героя и нажми на предмет справа, чтобы надеть или снять. При продаже и слиянии лишние предметы вернутся в сумку. Справочник доступен в панели реликвий.</p><p><b>Защита.</b> 25 брони снижает урон атак на 20%. Для магии учитывается 58% брони. Щит ограничен 90% здоровья. После 35 с урон растёт, а лечение ослабевает.</p><p><b>Экономика.</b> Доход за раунд — 5 монет и ещё 1 за победу. Каждые 10 монет в запасе приносят ещё одну, максимум 5. Замок сохраняет магазин. Уровень отряда увеличивает число мест на поле и шанс встретить дорогих героев. В начале следующего турнира он сбросится. Уровень игрока в главном меню сохраняется.</p><p><b>Бой.</b> Герои атакуют автоматически. За атаку герой получает 12 маны. При полной мане он применяет навык. Ультимейт срабатывает один раз за бой. Через 60 секунд побеждает отряд с большим запасом здоровья.</p><p>ПКМ и Q / E вращают камеру. Колесо и W / S меняют угол. Двойной щелчок по фону вернёт исходный вид. Игра сохраняется между боями на этом устройстве, если браузер разрешает.</p>` +
-      btn('got', 'closeDlg()', 'Закрыть', 'Понятно'),
-  );
+function sockets(o){
+ const own=!busy&&loc(o),g=o.gear||[]
+ return '<div class="slots">'+[0,1].map(j=>'<div class="socket" data-slotgear="'+j+'">'+(g[j]!=null?itemButton(g[j],own?'wear('+j+',1)':'',own?'Снять':'Надето'):'＋')+'</div>').join('')+'</div>'
 }
+// Pointer capture lets inventory drags cross the canvas without moving the board.
+document.addEventListener('pointerdown',e=>{
+ const el=e.target.closest?.('[data-bag],.socket .relic')
+ if(!el||!free()||e.button!==0)return
+ const from=el.closest('.socket'),j=+(from?from.dataset.slotgear:el.dataset.bag)
+ const hero=sel, x=e.clientX,y=e.clientY
+ let ghost,hot
+ el.setPointerCapture(e.pointerId)
+ el.onpointermove=p=>{
+   if(!ghost&&Math.hypot(p.clientX-x,p.clientY-y)<6)return
+   if(!ghost){ghost=el.querySelector('svg').cloneNode(true);ghost.classList.add('carried');document.body.append(ghost);tt()}
+   ghost.style.left=p.clientX+'px';ghost.style.top=p.clientY+'px'
+   hot?.classList.remove('dropHere')
+   hot=document.elementFromPoint(p.clientX,p.clientY)?.closest(from?'#rack':'.socket')
+   hot?.classList.add('dropHere')
+ }
+ el.onlostpointercapture=el.onpointercancel=el.onpointerup=p=>{
+   el.onpointermove=el.onpointerup=el.onlostpointercapture=el.onpointercancel=null
+   if(!ghost)return
+   ghost.remove();hot?.classList.remove('dropHere')
+   const stop=ev=>{ev.preventDefault();ev.stopImmediatePropagation()}
+   el.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>el.removeEventListener('click',stop,true),350)
+   if(p.type!=='pointerup'||hero!==sel||!free())return
+   if(!hot&&!from&&p.clientX>=0){
+     let target=pick(p)?.o
+     if(target&&loc(target)){sel=target;selp();wear(j,0)}
+     return
+   }
+   if(!hot||!hero||!loc(hero))return
+   if(from)return wear(j,1)
+   const k=+hot.dataset.slotgear,g=hero.gear||[]
+   if(g[k]==null)return wear(j,0)
+   if(g.includes(bag[j]))return toast('Такая реликвия уже надета')
+   ;[g[k],bag[j]]=[bag[j],g[k]];selp();save();soundscape('relic',1)
+ }
+},true)
+function guide(page=0){
+ const pic=i=>`<img alt="${H[i].n}" src="${portrait(i)}">`
+ const pages=[
+ ['Собери отряд',pic(0)+pic(2)+pic(4),'Перетащи героя из магазина на нижнюю половину поля. Клик по карточке отправит его в резерв. Покупка опыта за 4 монеты помогает увеличить отряд.'],
+ ['Поставь защиту',`<div class="demoGrid">${Array.from({length:16},(_,i)=>'<i>'+({5:pic(0),6:pic(0),12:pic(1),15:pic(2)}[i]||'')+'</i>').join('')}</div>`,'Ближний бой ставь впереди, стрелков и магов — позади. Расстановка соперника откроется после кнопки «В бой». Победи троих соперников, сохранив здоровье.'],
+ ['Подними звёзды',pic(0)+pic(0)+pic(0)+' → <b>★★</b>','Три копии одного героя с одинаковым числом звёзд объединяются автоматически. За каждые 10 монет в запасе получаешь ещё одну за раунд, максимум 5.'],
+ ['Сочетай фракции',Object.values(F).map((v,j)=>`<span style="color:${v.c}">${icon(Object.keys(F)[j])}${v.n}</span>`).join(''),'Два, четыре или шесть героев одной фракции усиливают отряд. Наведи курсор на знак фракции справа, чтобы увидеть точные бонусы.'],
+ ['Надень реликвии',jewel(3)+' → '+pic(4)+' ← '+jewel(28),'Каждый четвёртый раунд выбирай предмет. Выдели героя и перетащи иконку из левой панели в круглую ячейку героя. Можно надеть две разные реликвии. Клик по надетой снимает её.'],
+ ['Сыграй блиц',pic(3)+' <b>30 с</b> '+pic(14),'Войди в профиль и открой флажок друзей. В каждом из трёх раундов выбери по герою из каждой строки и одну реликвию. Бой идёт на ×3 без паузы. Победа даёт 3 очка, ничья — 1. MMR меняют только дуэли с людьми.']
+ ]
+ let [title,art,desc]=pages[page]
+ dialog('Как играть',`<section class="lesson"><div class="lessonArt">${art}</div><h3>${page+1} / 6　${title}</h3><p>${desc}</p><div class="between"><button onclick="guide(${page-1})" ${page?'':'disabled'}>Назад</button><button onclick="${page===5?'closeDlg()':'guide('+(page+1)+')'}">${page===5?'Готово':'Далее →'}</button></div></section>`)
+}
+let draftPick=[]
+function draftShop(m){
+ draftPick=[0,0,0,0,0]
+ let rows=m.cards[0].map((o,k)=>`<div class="buyRow"><b>${money(H[o.h].c)}</b>${m.cards.map((team,i)=>{
+   let h=team[k].h,q=H[h]
+   return `<button style="--ink:${F[q.f].c}" onclick="draftSelect(${k},${i})" title="${q.role} · ${q.sk.n}"><img src="${portrait(h)}"><span>${q.n}<small>${F[q.f].n} · ${q.r===1?'Ближний':'Дальний'}</small></span></button>`
+ }).join('')}</div>`).join('')
+ let items=m.cards.map((team,i)=>{
+  let d=relics[team.find(o=>o.gear.length).gear[0]]
+  return `<button style="--ink:${inks[d.t]}" onclick="draftSelect(4,${i})" title="${statline(d)} · ${detail(d)}">${jewel(d.id)}<span>${d.name}<small>Для героя №${i+1}</small></span></button>`
+ }).join('')
+ dialog('Блиц · закупка '+m.round+' / 3',`<section class="market"><div class="between">${scoreLine(m.scores)}<b id="netTime">30 с</b></div><p>По одному герою каждой цены и одна реликвия. По таймеру состав фиксируется.</p>${rows}<div class="buyRow"><b>◆</b>${items}</div><div class="readyActions"><button onclick="location.reload()">Выйти</button><small id="netNote"></small><button onclick="draftSelect(-1,0,true);this.disabled=true">В бой · ×3</button></div></section>`)
+ draftSelect(-1,0,false)
+}
+function draftSelect(k,i,ready=false){
+ if(k>=0)draftPick[k]=i
+ document.querySelectorAll('.buyRow button').forEach((el,j)=>{el.setAttribute('aria-pressed',String(draftPick[Math.floor(j/3)]===j%3));el.disabled=ready})
+ if(k>=0||ready)cmd('choose',{round:myDraft.round,index:draftPick[4],picks:draftPick,ready})
+}
+
+
+
+
+
+
+
+
 function aset() {
   qualityTier = 0;
   slowFrames = 0;
@@ -7297,15 +7505,15 @@ function strike(u, t, L, q) {soundscape('swing',q.r>1,u.x);
     wind = ['hammer', 'bow', 'reap', 'crush', 'axe', 'trunk'].includes(key) ? 4 : 3;
   u.cd = attackPeriod(u);
   prepareMotion(u, key, t, wind);
-  const crit = !!L.sh && battleRoll() * 100 < F.sh.v[L.sh - 1],
+  const crit = !!L.sh && (u.ambush=(u.ambush||0)+1)%3===0, wounded=t.hp<t.mx*.5,
     ex = L.fl ? Math.round(u.a*F.fl.v[L.fl-1]/100) : 0,
-    n = u.a * (crit ? 2 : 1)*(has(u,23)&&t.hp<t.mx*.35?1.3:1) + ex;
+    n = u.a * (crit ? 1+F.sh.v[L.sh-1]/100 : 1)*(has(u,23)&&t.hp<t.mx*.35?1.3:1) + ex;
   function land() {
     if (t.hp > 0) {
       if (q.r === 1) meleeTrace(t, u, key);
       let dealt=hit(t,n,u,'atk',ex,crit);if(u.hp>0){
         itemStrike(u,t,dealt);
-        if(crit)manaPlus(u,4);
+        if(crit){flashRune(t,0x9851fa,.54);if(wounded)heal(u,u,dealt*.35,'sh')}
         if(ex&&(u.fireCount=(u.fireCount||0)+1)%3===0){
           flashRune(t,0xff6532,1.1);
           enemies(u).filter(o=>o!==t&&dist(o,t)<=1).forEach(o=>hit(o,ex/2,u,'fl'))
@@ -8072,12 +8280,12 @@ Object.assign(paths, {
 $('citUI').innerHTML =
   `<div id="citTop"><button id="citPlayer" title="Профиль и друзья" onclick="lobby('profile')"></button><div id="citToggles">
 <button id="citSound" aria-label="Звук" onclick="sound();updateProfile()"></button>
-<button aria-label="Полный экран" id="citFull" onclick="toggleFullscreen()">${icon('full')}</button></div></div>
+<button aria-label="Полный экран" id="citFull" onclick="toggleFullscreen()">${icon('full')}</button></div></div><button onclick="lobby()" id="partyBtn" aria-label="Друзья и лобби" title="Друзья и лобби">${icon('team')}</button>
 <section id="citNav"><div class="citTitle"><div class="citMark">${icon('logo')}</div>
 <h1>Хроники<br>фракций</h1><div class="citEyebrow">Эпоха реликвий</div></div>
 <div class="citButtons"><button class="citPrimary" id="citPlay" onclick="mainPlay()"></button><button id="soloPlay" hidden onclick="playGame()"></button>
-<button onclick="lobby()" id="partyBtn">${icon('team')}Друзья и лобби<span>1–4</span></button>
-<button id="citHeroes" onclick="openHeroes()">${icon('helm')}Герои<span>${H.length}</span></button>
+
+<button id="citHeroes" onclick="openHeroes()">${icon('helm')}Герои и предметы</button>
 <button id="citConfig" onclick="cfgt()">${icon('gear')}Настройки</button>
 <button id="citHelp" onclick="guide()">${icon('pages')}Как играть</button>
 </div></section>
@@ -8114,7 +8322,7 @@ function setScreen(mode) {
 function updateProfile() {
   let n = requiredXP(profile.level);
   $('citPlayer').innerHTML =
-    `<div class="citMedal"><b>${profile.level}</b></div><div class="citProgress"><div class="citRow"><strong>${socialData?socialData.me.name+' · '+socialData.me.rating:'Уровень '+profile.level}</strong><small>${profile.xp} / ${n} XP</small></div><div class="citMeter"><i style="width:${(profile.xp / n) * 100}%"></i></div></div>`;
+    `<div class="citMedal"><b>${profile.level}</b></div><div class="citProgress"><div class="citRow"><strong>${socialData?socialData.me.name:'Уровень '+profile.level}</strong><b id="mmrBadge">${socialData?.me?.rating??"—"} MMR</b><small>${profile.xp} / ${n} XP</small></div><div class="citMeter"><i style="width:${(profile.xp / n) * 100}%"></i></div></div>`;
   $('citSound').innerHTML = icon(ST.sound ? 'sound' : 'mute');
   $('citSound').title = ST.sound ? 'Выключить звук' : 'Включить звук';
   $('citFull').hidden = !document.fullscreenEnabled;
@@ -8218,7 +8426,7 @@ function paintBook() {
     each = Object.keys(F),
     list = H.map((o, i) => i).filter((i) => H[i].f === q.f);
   $('citList').innerHTML =
-    `<div class="citRow"><h2>Герои</h2><small>${h + 1} / ${H.length}</small></div><div class="citTabs">${each.map((k) => `<button aria-label="${F[k].n}" title="${F[k].n}" class="${k === q.f ? 'isActive' : ''}" onclick="openHeroes(${H.findIndex((v) => v.f === k)})" style="--cc:${F[k].c}">${icon(k)}</button>`).join('')}</div><div class="citGrid">${list.map((i) => `<button class="${i === h ? 'isActive' : ''}" onclick="openHeroes(${i})" style="--cc:${f.c}"><img alt="" src="${portrait(i)}"><span>${H[i].n}</span></button>`).join('')}</div>`;
+    `<div class="citRow"><h2>Герои</h2><button class="itemsTab" onclick="catalog()">Предметы · 40</button><small>${h + 1} / ${H.length}</small></div><div class="citTabs">${each.map((k) => `<button aria-label="${F[k].n}" title="${F[k].n}" class="${k === q.f ? 'isActive' : ''}" onclick="openHeroes(${H.findIndex((v) => v.f === k)})" style="--cc:${F[k].c}">${icon(k)}</button>`).join('')}</div><div class="citGrid">${list.map((i) => `<button class="${i === h ? 'isActive' : ''}" onclick="openHeroes(${i})" style="--cc:${f.c}"><img alt="" src="${portrait(i)}"><span>${H[i].n}</span></button>`).join('')}</div>`;
   $('citDetail').innerHTML = `<div class="citEyebrow" style="color:${f.c}">${f.n} · ${q.role}</div><h2>${q.n}</h2>
  <p><span style="color:${inks[q.c-1]}">${rar[q.c-1]}</span> · ${q.weapon} · броня ${q.ar} · ${money(q.c)}</p>
  <div class="citMetrics">${[
@@ -8297,7 +8505,7 @@ function restore() {
     )
       return false;
     ({ B, G, bots, gold, lvl, xp, hp, rnd, shop, lk, spd, match,bag=[],offer=[],lastDrop=0 } = a);
-    return true;
+    for(const o of [...B,...G.flat()])if(o?.gear?.length>2)bag.push(...o.gear.splice(2));return true;
   } catch {
     return false;
   }
@@ -8308,7 +8516,7 @@ function restart() {
 function ref() {
   if(!busy&&!ENDING&&rnd%4===0&&lastDrop<rnd){lastDrop=rnd;offer=drawLoot(rnd)}
   if(offer.length)lootDialog();
-  if (sel && !loc(sel) && !nextOpp()?.G.includes(sel)) sel = null;
+  if (sel && !loc(sel)) sel = null;
   sync();
   draw();
   save();
@@ -8603,13 +8811,13 @@ document.addEventListener('visibilitychange', () => {
   last = undefined;
   cancelDrag();
 });
-function speed() {
+function speed() {if(online)return;
   if (dv || sdn || ENDING) return;
   spd = spd == 1 ? 3 : 1;
   topbar();
   save();
 }
-function pauseGame() {
+function pauseGame() {if(online)return;
   if (!busy || modal()) return;
   paused = !paused;
   show(paused ? 'Пауза' : '', paused ? 'Нажми «Дальше», чтобы продолжить' : '');
@@ -8894,24 +9102,24 @@ function wear(j,remove){tt();
  let g=sel.gear??=[];
  if(remove)bag.push(...g.splice(j,1));
  else{
- if(g.length>=3)return toast('Все три слота заняты');
+ if(g.length>=2)return toast('Оба слота заняты');
  if(g.includes(bag[j]))return toast('Две одинаковые реликвии носить нельзя');
  g.push(...bag.splice(j,1))
  }
  soundscape('relic',1);flashRune(sel);selp();save()
 }
 function itemButton(id,click,txt){
- let d=relics[id];return '<button class="relic" style="--ink:'+inks[d.t]+'" '+tip("3,'<b>"+d.name+"</b><br>"+statline(d)+"<br>"+detail(d)+"'",false)+' onclick="'+click+'">'+jewel(id)+'<span>'+d.name+'<small>'+txt+'</small></span></button>'
+ let d=relics[id];return '<button class="relic" aria-label="'+d.name+'" style="--ink:'+inks[d.t]+'" '+tip("3,'<b>"+d.name+"</b><br>"+txt+"<br>"+statline(d)+"<br>"+detail(d)+"'",false)+' onclick="'+click+'">'+jewel(id)+'<span>'+d.name+'<small>'+txt+'</small></span></button>'
 }
 function rack(){
  let ownHero=sel&&loc(sel),g=sel?.gear||[],html='<div class="rTitle"><b>Реликвии · '+bag.length+'</b><button onclick="catalog()">Атлас</button></div>';
  if(busy){
   html+='<div id="activeGear"></div>'
  }else if(!ENDING){
-  if(ownHero||g.length)html+='<small>'+H[sel.h].n+' · '+g.length+'/3</small>'+g.map((id,j)=>itemButton(id,ownHero?'wear('+j+',1)':'',ownHero?'Снять':rar[id>>3])).join('');
+
   html+=bag.length?bag.map((id,j)=>itemButton(id,'wear('+j+',0)',ownHero?'Надеть':'Выбери героя')).join(''):'<small>Выбор в '+(4*(1+Math.floor(rnd/4)))+'-м раунде</small>'
  }
- $('rack').innerHTML=html;updateActive()
+ $('rack').innerHTML=html;updateActive();$('rack').querySelectorAll('.relic')?.forEach((el,j)=>{if(!busy)el.dataset.bag=j})
 }
 function updateActive(){
  let el=$('activeGear');if(!el||!busy||online)return;
@@ -8922,7 +9130,7 @@ function updateActive(){
  if(el.dataset.mark!==html){el.innerHTML=html;el.dataset.mark=html}
 }
 function catalog(t=0){
- dialog('Атлас реликвий','<div class="atlas"><div class="rates">'+rar.map((r,j)=>'<button style="color:'+inks[j]+';opacity:'+(t===j?1:.64)+'" onclick="catalog('+j+')">'+r+'</button>').join('')+'</div><p>Раз в четыре раунда выбери одну карту. Нажми на своего героя, затем на предмет справа. Повторное нажатие снимает предмет. Активные эффекты запускаются справа в бою. Перезарядки сбрасываются между боями.</p>'+relics.filter(d=>d.t===t).map(d=>'<article>'+jewel(d.id)+'<div><b style="color:'+inks[t]+'">'+d.name+'</b><br>'+statline(d)+'<br>'+detail(d)+'</div></article>').join('')+'</div>')
+ dialog('Предметы · 40 реликвий','<div class="atlas"><div class="rates">'+rar.map((r,j)=>'<button style="color:'+inks[j]+';opacity:'+(t===j?1:.64)+'" onclick="catalog('+j+')">'+r+'</button>').join('')+'</div><p>Раз в четыре раунда выбери одну карту. Выбери героя и перенеси предмет слева в одну из двух ячеек. Нажми на надетый предмет, чтобы снять. В бою активируй предметы слева. Перезарядки сбрасываются между боями.</p>'+relics.filter(d=>d.t===t).map(d=>'<article>'+jewel(d.id)+'<div><b style="color:'+inks[t]+'">'+d.name+'</b><br>'+statline(d)+'<br>'+detail(d)+'</div></article>').join('')+'</div>')
 }
 let master,mix,noiseBed,echoBus,lastFoil=0;
 function audioRack(){
@@ -9146,6 +9354,7 @@ async function socialAction(action,target){
 async function refreshSocial(){
  if(!identity)return
  socialData=await accountCall('social')
+ if($('mmrBadge'))$('mmrBadge').textContent=socialData.me.rating+' MMR'
  if($('contacts'))$('contacts').innerHTML=friendsMarkup()
 }
 async function leaders(){
@@ -9172,7 +9381,12 @@ function paintSocial(tab=socialTab){
  let body=tab==='profile'?user?`<h4>Настройки профиля</h4><div class="duo"><input id="renameBox" maxlength="14" value="${user.name}"><button onclick="socialAction('rename')">Сохранить</button></div><small>Турниры · ${profile.matches}　Победы · ${profile.victories}</small><p id="cloudState">${cloudMessage}</p>${identity?.providerData?.some(x=>x.providerId==='password')?`<button onclick="authAction('reset')">Изменить пароль по почте</button>`:''}<button onclick="authAction('logout')">Выйти из аккаунта</button>`:accountForm():
  tab==='rating'?`<h4>Общий рейтинг</h4><p>Старт — 1000 MMR. Учитываются результаты против игроков с аккаунтом в блице. За ботов, гостей и одиночную игру рейтинг не меняется.</p>${user?'<small>Рейтинговые матчи · '+user.games+'</small><div id="leaderList">Загрузка…</div>':'<small>Для участия войди в аккаунт.</small>'}`:
  `<div id="groupView"></div>${user?`<div class="duo"><input id="userFind" placeholder="ID игрока" maxlength="8" inputmode="numeric"><button onclick="socialAction('find',$('userFind').value.trim())">Найти</button></div><div id="foundUser"></div>`:''}<div id="contacts">${friendsMarkup()}</div>`
- dialog('Цитадель',`<section class="socialSheet"><div class="socialHead"><div class="sealBadge">${user?user.name[0]:'◇'}</div><span>${user?user.name:'Гость'}<small>${user?'ID '+user.id:'Локальный профиль'} · Ур. ${profile.level}</small></span><b>${user?user.rating+' MMR':'—'}</b></div><nav>${['friends','profile','rating'].map((k,j)=>'<button class="'+(k===tab?'active':'')+'" onclick="paintSocial(\''+k+'\')">'+['Друзья','Профиль','Рейтинг'][j]+'</button>').join('')}</nav><div id="inviteToast"></div><small role="status" id="netNote"></small>${body}</section>`)
+ const sheet=`<section class="socialSheet"><div class="socialHead"><div class="sealBadge">${user?user.name[0]:'◇'}</div><span>${user?user.name:'Гость'}<small>${user?'ID '+user.id:'Локальный профиль'} · Ур. ${profile.level}</small></span><b>${user?user.rating+' MMR':'—'}</b></div><nav>${['friends','profile','rating'].map((k,j)=>'<button class="'+(k===tab?'active':'')+'" onclick="paintSocial(\''+k+'\')">'+['Друзья','Профиль','Рейтинг'][j]+'</button>').join('')}</nav><div id="inviteToast"></div><small role="status" id="netNote"></small>${body}</section>`
+ const existing=modal()&&document.querySelector('#cfg .socialSheet')
+ if(existing?.nodeType===1){
+   const fresh=document.createElement('template');fresh.innerHTML=sheet
+   existing.replaceChildren(...fresh.content.firstElementChild.childNodes)
+ }else dialog('Цитадель',sheet)
  if(tab==='friends')drawParty()
  if(tab==='rating')leaders()
  paintInvite()
@@ -9181,7 +9395,7 @@ function paintInvite(){
  if($('inviteToast'))$('inviteToast').innerHTML=inviteData?`<article><span>Зовёт ${inviteData.name}</span><button onclick="formParty(inviteData.code);inviteData=null;paintSocial('friends')">Войти</button><button onclick="inviteData=null;paintInvite()">×</button></article>`:''
 }
 function lobby(tab='friends'){
- if(needsLogin&&!identity)return paintSocial('profile')
+ if(needsLogin&&!identity)return paintSocial(tab)
  if(myParty&&wireId){cmd('leave');myParty=null}
  paintSocial(tab)
  if(viaServer&&!wire)connectParty()
@@ -9219,18 +9433,18 @@ function receive(m){
   netHint('')
  }
  if(m.type==='draft'){if(identity&&dirty)flushCloud();
-  deadline=m.until?performance.now()+m.until-m.stamp:0;online=true;myDraft=m;busy=ENDING=over=0;paused=false;spd=1;sel=null;offer=[];queue=[];rnd=m.round;
+  deadline=m.until?performance.now()+m.until-m.stamp:0;online=true;myDraft=m;busy=ENDING=over=0;paused=false;spd=3;sel=null;offer=[];queue=[];rnd=m.round;
   document.body.classList.add('blitz');setScreen('game');clrFX();clr();show('');rs();
-  dialog('Блиц · раунд '+m.round+' / 3','<div class="loot"><small>'+scoreLine(m.scores)+' · <b id="netTime"></b></small><div class="triptych">'+m.cards.map((team,j)=>{
-   let d=relics[team.find(o=>o.gear.length).gear[0]];
-   return '<button style="--ink:'+inks[d.t]+'" onclick="cmd(\'choose\',{index:'+j+',round:'+m.round+'})">'+team.map(o=>'<span class="fighter"><img src="'+portrait(o.h)+'">'+H[o.h].n+(o.gear.length?' ◆':'')+'</span>').join('')+jewel(d.id)+'<strong>'+d.name+'</strong><span>'+statline(d)+' '+detail(d)+'</span><em>Выбрать</em></button>'
-  }).join('')+'</div>◆ — носитель предмета. Без выбора отряд назначается случайно.<p id="netNote"></p><button onclick="location.reload()">Покинуть матч</button></div>')
+  draftShop(m);
+
+
+
  }
- if(m.type==='picked')document.querySelectorAll('.triptych button').forEach((el,i)=>el.style.opacity=i===m.index?'1':'.48');
+ if(m.type==='picked'&&$('netNote'))netHint('Состав принят · ждём остальных');
  if(m.type==='duel'){
   let d=currentDuel=m.duel;duelAt=performance.now()+m.start-m.stamp;
   $('cfg').style.display='none';clr();clrFX();show('');elapsed=0;deployDuel(d);
-  $('duelInfo').innerHTML='<b>Раунд '+rnd+'</b>　<span style="color:#76ffbf">Снизу · '+slotName(d.a)+'</span>　<span style="color:#ff998b">Сверху · '+slotName(d.b)+'</span>　<button onclick="sound()">Звук</button> <button onclick="location.reload()">Выйти</button>';
+  $('duelInfo').innerHTML='<b>Раунд '+rnd+' · ×3</b>　<span style="color:#76ffbf">Снизу · '+slotName(d.a)+'</span>　<span style="color:#ff998b">Сверху · '+slotName(d.b)+'</span>　<button onclick="sound()">Звук</button> <button onclick="location.reload()">Выйти</button>';
   chord(294,440,587)
  }
  if(m.type==='final'){

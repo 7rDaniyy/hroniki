@@ -25,8 +25,12 @@ function handle(p,m){
  if(p.user&&playing.has(p.user.id)&&!p.match)return send(p,'error',{msg:'Сначала дождись завершения текущего матча.'})
  if(p.match){
   if(m.action==='choose'&&p.match.open&&m.round===p.match.round&&Number.isInteger(m.index)&&m.index>=0&&m.index<3){
+   if(p.readyStep)return;
+   if(Array.isArray(m.picks)&&m.picks.length===5&&m.picks.every(i=>Number.isInteger(i)&&i>=0&&i<3)){
+     p.picks=m.picks;p.readyStep=m.ready===true
+   }else{p.picks=null;p.readyStep=true}
    p.choice=m.index;
-   send(p,'picked',{index:m.index})
+   if(p.readyStep)send(p,'picked',{index:m.index})
   }
   return
  }
@@ -84,12 +88,23 @@ async function draft(m){
   let ids=H.map((q,i)=>i).filter(i=>H[i].c===cost);
   return {h:pick(ids),s:m.round,gear:k===j?[random(8)+8*(m.round-1)*2]:[]}
  }));
- let until=now()+20000;
- for(let p of players){p.choice=null;send(p,'draft',{id:m.id,slot:p.slot,cards,round:m.round,scores,until})}
+ let until=now()+30000;
+ for(let p of players){p.choice=null;p.picks=null;p.readyStep=false;send(p,'draft',{id:m.id,slot:p.slot,cards,round:m.round,scores,until})}
  let timer=setInterval(()=>{
-  if(now()<until&&players.some(p=>p.out&&p.choice===null))return;
+  if(now()<until&&players.some(p=>p.out&&!p.readyStep))return;
   clearInterval(timer);m.open=false;
-  for(let p of players)p.team=cards[p.choice??random(3)];
+  for(let p of players){
+    if(!p.out){
+      const value=team=>{
+        let f=team.map(o=>H[o.h].f),melee=team.filter(o=>H[o.h].r===1).length;
+        return f.filter(x=>f.indexOf(x)!==f.lastIndexOf(x)).length*.35-Math.abs(2-melee)*.42+random(100)/100
+      }
+      p.team=cards.map(team=>({team,v:value(team)})).sort((a,b)=>b.v-a.v)[0].team
+    }else if(p.picks){
+      const gear=cards[p.picks[4]]
+      p.team=gear.map((o,k)=>({...cards[p.picks[k]][k],gear:o.gear}))
+    }else p.team=cards[p.choice??0]
+  }
   let duels=[[[0,1],[2,3]],[[2,0],[1,3]],[[0,3],[1,2]]][m.round-1].map(([a,b])=>{
    let teams=[players[a].team,players[b].team],seed=random(2147483647);
    let {diff,tick}=simulate({teams,seed});
@@ -100,7 +115,7 @@ async function draft(m){
    players[a].points+=diff>0?3:diff===0?1:0;players[b].points+=diff<0?3:diff===0?1:0;
    return {a,b,teams,seed,tick,sign:Math.sign(diff)}
   });
-  let start=now()+1100,duration=Math.max(...duels.map(d=>d.tick))*100+3300;
+  let start=now()+1100,duration=Math.max(...duels.map(d=>d.tick))*100/3+2400;
   for(let p of players)send(p,'duel',{start,duel:duels.find(d=>d.a===p.slot||d.b===p.slot)});
   setTimeout(()=>draft(m),duration+1100)
  },250)

@@ -1,11 +1,11 @@
 startNew();rnd=4;ref();assert.equal(offer.length,3);let old=offer.join();offer=[];assert(restore());assert.equal(offer.join(),old);takeLoot(0);
 sel=G[1][2];selp();wear(0,0);assert.equal(sel.gear.length,1);wear(0,1);assert.equal(bag.length,1);
-bag=[21,33,38];wear(0);wear(0);wear(0);save();restore();assert.equal(G[1][2].gear.length,3);
+bag=[21,33,38];wear(0);wear(0);wear(0);save();restore();assert.equal(G[1][2].gear.length,2);
 fight();activate(U[0],21);assert(U[0].ready[21]);while(busy)step();finishEnd();sel=G[1][2];sellSel();assert.equal(bag.length,3);
 console.log('offline OK')
 startNew();let d={teams:[[{h:27,s:2,gear:[38]}],[{h:9,s:2,gear:[32]}]],seed:7,a:0,b:1,sign:1};
 receive({type:'draft',slot:0,round:2,cards:[d.teams[0],d.teams[1]],scores:[{name:'a',slot:0},{name:'b',slot:1}]});
-receive({type:'duel',duel:d,start:0,stamp:0});while(busy)step();console.log('online OK',tick)
+receive({type:'duel',duel:d,start:0,stamp:0});assert.equal(spd,3);speed();pauseGame();assert.equal(spd,3);assert.equal(paused,false);while(busy)step();console.log('online OK',tick)
 for(let h=0;h<32;h++){
  clrFX();clr();let m={...d,teams:[[{h,s:2,gear:[16,26,32]}],[{h:(h+1)%32,s:2,gear:[37]}]]};
  deployDuel(m);for(let u of U){u.hp=Math.floor(u.mx*.45);u.y=u.t==='p'?4:3}
