@@ -1209,6 +1209,10 @@ body:not([data-screen="home"]) #partyBtn{display:none!important}
 .buyRow small{display:block;color:var(--ink);margin-top:3px}
 .buyRow img,.buyRow .jewel{width:41px;height:41px;object-fit:cover;border-radius:5px}
 @media(max-width:700px){.buyRow button{flex-direction:column;font-size:10px;text-align:center}.buyRow small{font-size:9px}.buyRow{grid-template-columns:23px repeat(3,minmax(0,1fr))}#citUI #partyBtn{top:12%;width:36px;height:44px}.citProgress .citRow{flex-wrap:wrap}}
+#rack .worn{display:flex;flex-wrap:wrap;width:100%;border-top:1px solid #97a8be44;gap:6px;padding-top:7px}
+#rack .worn button.relic,#rack #activeGear button.relic{border-radius:50%;cursor:pointer}
+.coolIcon{position:relative}
+.coolIcon:not([data-time=""])::after{content:attr(data-time);position:absolute;inset:0;display:grid;place-items:center;background:#020b1dc4;color:#fff4d5;font-weight:bold;border-radius:50%;pointer-events:none}
 .readyActions{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
 .readyActions button:last-child{background:#ffcb78;color:#121e2c;font-weight:bold}
 #citPlayer .citProgress .citRow{display:grid;grid-template-columns:1fr auto;gap:3px;justify-items:start}
@@ -5523,7 +5527,17 @@ function sculptSpell(id,big,A,B){
  case 17:case 24:case 28:fan(id===28?14:5,id===24?bird:id===17?b=>crest(b,5):spear,(m,t,p,w,a,x,z,j)=>{
   m.position.lerpVectors(origin,target,p);m.position.x+=x*(id===28?2*p:1);m.position.z+=z*(id===28?2*p:1);m.position.y+=.94+.56*sin(t*9+j);m.rotation.set(id===28?PI/2:0,a,id===28?0:t*4);m.scale.setScalar(w*(id===17?.32:.65))});break;
  case 19:part('sun',b=>{crest(b,14);b('ico',core,0,0,0,1.15,1.15,1.15)},(m,t,p,w)=>{rise(m,t,p,w);m.position.y+=.65;m.rotation.set(0,0,t*3)});break;
- case 20:case 21:fan(6,b=>b(haloGeo,skin,0,0,0,1,1,1),(m,t,p,w,a,x,z,j)=>{m.position.lerpVectors(origin,target,p);m.position.y+=.2+j*.32;m.rotation.x=id===20?PI/2+.24*sin(j+t*8):t*4+j*.27;m.position.x+=id===21?j*.4-1:0;m.scale.setScalar(w*(id===20?.55+j*.44:1.1))});break;
+ case 20:case 21:fan(9,b=>{
+   gem(b,skin,0,.37,0,.21,.9,.18);gem(b,rim,.032,.58,0,.08,.54,.11)
+   gem(b,core,.11,.29,0,.13,.54,.12,-.49)
+ },(m,t,p,w,a,x,z,j)=>{
+   const yaw=Math.atan2(target.x-origin.x,target.z-origin.z),side=(j-4)*.24,
+     phase=Math.max(0,Math.min(1,(t-.024*Math.abs(j-4))*3.6))
+   m.position.lerpVectors(origin,target,phase);m.position.x+=cos(yaw)*side;m.position.z-=sin(yaw)*side
+   m.position.y+=id===20?1.95*(1-phase)+.06:.08+.45*sin(phase*PI)
+   m.rotation.set(0,yaw,0);m.rotateX(id===20?2.54:.22+phase*.89)
+   m.scale.set(w,w*(.85+.22*cos(j*4)+.48*sin(phase*PI)),w)
+ });break;
  case 25:part('gate',b=>{crest(b,11);b('sph',dark,0,0,0,1.28,1.28,.17);for(let d of [-1,1])b('box',skin,d*.77,0,0,.14,2,.29)},(m,t,p,w)=>{burstAt(m,t,p,w);m.rotation.y=.33;m.scale.y*=1.53;m.position.y+=.32});break;
  case 26:part('eye',b=>{b('sph',rim,0,0,0,1.8,.89,.56);b('sph',skin,0,0,.23,.69,.69,.22);gem(b,dark,0,0,.34,.24,.63,.1)},(m,t,p,w)=>{rise(m,t,p,w);m.rotation.y=sin(9*t)*.54;m.scale.y*=.4+.6*Math.abs(sin(6*t))});break;
  case 27:
@@ -5899,6 +5913,53 @@ const spellFX = (() => {
       }
 
       switch (key) {
+        case 'axes': case 'saberDance': case 'scythe': {
+          // Offset the two edge strikes, with the cutting edge leading a tapered afterimage.
+          for(let d of sides){
+            let h=clamp((t-(d>0?.06:0))/.38),o=mix(A,B,p,.14)
+            if(h===1)continue
+            const path=f=>{let u=clamp(h*1.35-.64*f),x=(u-.5)*1.95
+              return local(o,.49*sin(u*PI),.45-.85*u+d*.16,d*x)}
+            curve(path,17,.079*sin(h*PI),tint,.65,1)
+            curve(path,17,.028*sin(h*PI),ivory,1,1)
+            let tip=path(0);halo(tip,.29*sin(h*PI),hot)
+            if(key==='axes')spike(tip,local(tip,-.17,.23,d*.21),.09,hot,ivory)
+          }
+          fragments(G,tint,7,.59);break
+        }
+        case 'tide':case 'blizzard':case 'gale':{
+          for(let j=0;j<7;j++){
+            let lane=(j-3)*.26,v=clamp((t-.012*Math.abs(j-3))/.47)
+            if(v>=1)continue
+            let path=f=>{
+              let u=clamp(v*1.26-.55*f),height=key==='tide'?sin(PI*u)*(.68+.19*cos(j*4)):1.55*(1-u)
+              return local(mix(base(A),G,u),.37*u,height+.17+.085*sin(7*u+j),lane+.08*sin(j+u*5))
+            }
+            curve(path,12,.052*sin(PI*v),tint,.7,1)
+            curve(path,12,.017*sin(PI*v),hot,.97,1)
+            let o=path(0);halo(o,.23*sin(PI*v),hot)
+            if(key!=='tide')spike(o,local(o,.19,-.22,.04),.048,hot,ivory)
+          }
+          fragments(G,hot,9,.72);break
+        }
+        case 'bees':case 'ravens':case 'salvo':{
+          let birds=key==='ravens'
+          for(let j=0;j<(birds?5:7);j++){
+            let u=clamp((t-.017*j)/.36),w=sin(PI*u),h=seed+j*2.39
+            if(!w||u>=1)continue
+            let path=f=>{let v=clamp(u-f*.25);return local(mix(A,B,v,.3+.36*cos(h)),0,.12*sin(v*9+h)*sin(v*PI),sin(PI*v)*sin(h)*.82)}
+            let o=path(0)
+            curve(path,9,.028*w,birds?lilac:0xffbd42,.82,1)
+            if(key==='salvo'){star(o,.115*w,ivory,h);continue}
+            spike(o,local(o,.21*w,0,0),.062*w,birds?0x392059:0xffb222,hot)
+            for(let d of sides){
+              let wing=local(o,.04,.16*sin(24*u+j)*w,d*w*(birds?.32:.12))
+              tri(o,wing,local(o,-.14*w,0,.09*d*w),birds?tint:ivory,.82)
+              edge(o,wing,.015*w,hot,.8,0)
+            }
+          }
+          break
+        }
         case 'cleave': {
           let o = mix(A, B, p, 0.21);
           for (let d of [0, 1, 2])
@@ -6121,14 +6182,6 @@ const spellFX = (() => {
           }
           fragments(G, red, 6, 0.45, 2.34);
           break;
-        case 'gale':
-          for (let j = 0; j < 5; j++) {
-            let path = (f) =>
-              arc(mix(A, B, p), theta * 1.39 + (j * turn) / 5 + f * 6.4, (0.37 + 0.65 * f) * grow, 1.51 * f - 0.62);
-            curve(path, 16, 0.061, j % 2 ? ice : sky, 0.63, 1);
-            star(path(0.78), 0.111, ice);
-          }
-          break;
         case 'permafrost':
           for (let j = 0; j < 4; j++) {
             let v = ph + j * 1.57;
@@ -6213,16 +6266,6 @@ const spellFX = (() => {
           fragments(G, red, 9, 1.04, 1.73);
           break;
         }
-        case 'salvo':
-          for (let j = 0; j < 3; j++) {
-            let v = (j * turn) / 3,
-              path = (f) => arc(mix(A, B, clamp(f * 1.22 - j * 0.11), 0.31), v + f * 2.7, 0.28 * (1 - f));
-            plume(path, 0.26, amber, 0.05);
-            edge(path(max(0, p - 0.29)), path(p), 0.036, ivory);
-            star(path(p), 0.13, red, v);
-          }
-          fragments(B, amber, 11);
-          break;
         case 'fireworks': {
           let path = (f) => mix(A, B, f, 2.1);
           plume(path, 0.44, amber, 0.045);
@@ -6305,30 +6348,6 @@ const spellFX = (() => {
             curve((i) => arc(G, d * 1.57 + theta + i * 3, 0.51 - 0.38 * i, 1.44 * i * grow), 8, 0.027, ivory);
           break;
         }
-        case 'axes':
-          for (let d of sides) {
-            let path = (f) => arc(mix(A, B, f, 0.61), a + 1.57, d * 0.61 * sin(PI * f)),
-              o = path(p),
-              v = theta * 2.7 * d;
-            let ring = (t, r) => screen(o, cos(t) * r, sin(t) * r);
-            edge(ring(v, -0.37), ring(v, 0.41), 0.036, sky);
-            tri(o, ring(v - 0.68, 0.54), ring(v + 0.68, 0.54), ice);
-            curve((i) => ring(v - 1.54 * i, 0.44), 7, 0.052, blue, 0.83, 0.97);
-            plume(path, 0.46, sky, 0.056);
-          }
-          fragments(B, ice);
-          break;
-        case 'blizzard':
-          for (let d of sides) {
-            let path = (f) =>
-              arc(B, d * 1.57 + theta + f * 4, 0.76 - 0.45 * grow, 1.54 * (1 - grow) + f * 0.48 - 0.32);
-            curve(path, 11, 0.083, sky, 0.68, 0.86);
-            let x = path(0),
-              y = arc(x, theta, 0.46, 0.12);
-            edge(x, y, 0.031, ice);
-            spike(arc(y, theta + 1.57, 0.22), arc(y, theta - 1.57, 0.22), 0.14, blue, ice);
-          }
-          break;
         case 'bubble': {
           let path = (f) => mix(A, B, f, 0.66),
             o = path(p);
@@ -6351,16 +6370,6 @@ const spellFX = (() => {
           for (let j = 0; j < 7; j++) star(arc(o, (j * turn) / 7, r, q), 0.14 * wave, ice);
           break;
         }
-        case 'tide':
-          for (let j = 0; j < 4; j++) {
-            let o = off(G, j * 0.28 - 0.42, 0, 1.26 * (1 - p) - q);
-            let path = (f) => off(o, 0, (1.33 * sin(f * 2.28) + 0.2) * grow, 0.42 * cos(f * 2.7));
-            let x = path(1);
-            curve(path, 9, 0.158, j % 2 ? sea : blue, 0.52);
-            orb(x, 0.115 + wave * 0.11, sky, ice);
-          }
-          fragments(B, sea, 6, 0.47, 1.91);
-          break;
         case 'iceWall':
           for (let j = -2; j <= 2; j++) {
             let o = arc(G, a + 1.57, j * 0.24),
@@ -6411,29 +6420,6 @@ const spellFX = (() => {
           }
           break;
         }
-        case 'ravens':
-          for (let j = 0; j < 3; j++) {
-            let path = (f) => arc(mix(A, B, f, 0.53 + j * 0.32), a + 1.57, sin(f * 7 + j) * 0.49 + 0.46 * reach),
-              o = path(p);
-            plume(path, 0.33, violet, 0.041);
-            spike(o, arc(o, a, 0.26), 0.113, ink, violet);
-            for (let d of sides)
-              tri(
-                o,
-                arc(o, a + d * 1.41, 0.4, 0.31 * sin(theta * 2.7 + j)),
-                arc(o, a + d * 2.83, 0.24),
-                j % 2 ? ink : violet,
-              );
-          }
-          break;
-        case 'scythe': {
-          let o = mix(A, B, p, 0.15);
-          let path = (i) => arc(o, a + i * 3.5 - 2 + 2.5 * q, 0.79 - 0.47 * i, i * 0.63 - 0.33);
-          curve(path, 20, 0.112, violet, 0.94, 1);
-          edge(o, path(0.07), 0.035, lilac);
-          if (q > 0) for (let i = 0; i < 5; i++) orb(arc(mix(B, A, q, 0.34), i * 1.26, 0.24), 0.076, pink, violet);
-          break;
-        }
         case 'portal': {
           let r = 0.94 * grow * (1 - q * 0.73);
           for (let j = 0; j < 16; j++) tri(G, arc(G, j * 0.393, r), arc(G, j * 0.393 + 0.393, r), ink);
@@ -6449,19 +6435,6 @@ const spellFX = (() => {
           for (let j = 0; j < 8; j++) spike(arc(G, j * 0.785, r), off(B, 0, 1.31 * wave), 0.164, ink, lilac, 0.48);
           break;
         }
-        case 'saberDance':
-          for (let j = 0; j < 6; j++) {
-            let path = (f) =>
-              arc(
-                mix(A, B, p),
-                theta * 1.76 + (j * turn) / 6 + f * 1.54,
-                (0.39 + 0.65 * grow) * (1 - 0.31 * f),
-                0.31 * sin(theta + j) + 0.11 * f,
-              );
-            curve(path, 9, 0.079, j % 2 ? pink : lilac, 0.89, 0.94);
-            spike(path(0.15), path(0.73), 0.081, violet, ivory);
-          }
-          break;
         case 'hypnosis': {
           let o = off(B, 0, 0.62);
           curve((i) => screen(o, 0.49 * i * cos(i * 16 + theta), 0.47 * i * sin(i * 16 + theta)), 36, 0.032, violet);
@@ -6510,21 +6483,6 @@ const spellFX = (() => {
             edge(arc(o, v, 0.31, 0.54), arc(o, v, 0.53, 0.76), 0.024, lime, 0.78, 0);
           }
           fragments(B, lime);
-          break;
-        case 'bees':
-          for (let j = 0; j < 8; j++) {
-            let path = (f) =>
-                arc(
-                  mix(A, B, f, 0.72),
-                  theta * 1.45 + (j * turn) / 8 + f * 4,
-                  0.28 + reach * 0.36,
-                  0.26 * sin(j + theta * 1.45),
-                ),
-              o = path(p);
-            plume(path, 0.22, amber, 0.031, 0.61);
-            spike(off(o, -0.13), off(o, 0.13), 0.082, amber, coal);
-            for (let d of sides) spike(o, screen(o, d * 0.12, 0.088 + sin(theta * 6 + j) * 0.063), 0.043, ice, ivory);
-          }
           break;
         case 'honeycomb':
           for (let j = 0; j < 7; j++) {
@@ -7063,7 +7021,7 @@ document.addEventListener('pointerdown',e=>{
    const stop=ev=>{ev.preventDefault();ev.stopImmediatePropagation()}
    el.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>el.removeEventListener('click',stop,true),350)
    if(p.type!=='pointerup'||hero!==sel||!free())return
-   if(!hot&&!from&&p.clientX>=0){
+   if(!hot&&!from&&document.elementFromPoint(p.clientX,p.clientY)===cv){
      let target=pick(p)?.o
      if(target&&loc(target)){sel=target;selp();wear(j,0)}
      return
@@ -9112,20 +9070,28 @@ function itemButton(id,click,txt){
  let d=relics[id];return '<button class="relic" aria-label="'+d.name+'" style="--ink:'+inks[d.t]+'" '+tip("3,'<b>"+d.name+"</b><br>"+txt+"<br>"+statline(d)+"<br>"+detail(d)+"'",false)+' onclick="'+click+'">'+jewel(id)+'<span>'+d.name+'<small>'+txt+'</small></span></button>'
 }
 function rack(){
- let ownHero=sel&&loc(sel),g=sel?.gear||[],html='<div class="rTitle"><b>Реликвии · '+bag.length+'</b><button onclick="catalog()">Атлас</button></div>';
+ let ownHero=sel&&loc(sel),roster=[...G.flat(),...B].filter(Boolean)
+ let worn=roster.flatMap((o,i)=>(o.gear||[]).map(id=>itemButton(id,'inspectGear('+i+')',H[o.h].n+' · Показать героя'))).join('')
+ let html='<div class="rTitle"><b>Реликвии</b><button onclick="catalog()">Атлас</button></div>';
  if(busy){
   html+='<div id="activeGear"></div>'
  }else if(!ENDING){
 
   html+=bag.length?bag.map((id,j)=>itemButton(id,'wear('+j+',0)',ownHero?'Надеть':'Выбери героя')).join(''):'<small>Выбор в '+(4*(1+Math.floor(rnd/4)))+'-м раунде</small>'
  }
- $('rack').innerHTML=html;updateActive();$('rack').querySelectorAll('.relic')?.forEach((el,j)=>{if(!busy)el.dataset.bag=j})
+ if(!busy&&!ENDING&&worn)html+='<div class="worn">'+worn+'</div>'
+ $('rack').innerHTML=html;updateActive();$('rack').querySelectorAll(':scope > .relic')?.forEach((el,j)=>{if(!busy)el.dataset.bag=j})
+}
+function inspectGear(i){
+ if(!free())return
+ sel=[...G.flat(),...B].filter(Boolean)[i];selp();tt()
 }
 function updateActive(){
  let el=$('activeGear');if(!el||!busy||online)return;
- let html=U.flatMap((u,j)=>u.t!=='p'||u.hp<=0?[]:(u.gear||[]).filter(id=>relics[id].cd).map(id=>{
+ let html=U.flatMap((u,j)=>u.t!=='p'||u.hp<=0?[]:(u.gear||[]).map(id=>{
  let s=Math.max(0,Math.ceil(((u.ready[id]||0)-tick)/10));
- return itemButton(id,online?'':'activate(U['+j+'],'+id+')',H[u.h].n+' · '+(s?s+' с':online?'Авто':'Применить'))
+ if(!relics[id].cd)return itemButton(id,'',H[u.h].n+' · Пассивно')
+ return '<div class="coolIcon" data-time="'+(s||'')+'">'+itemButton(id,online?'':'activate(U['+j+'],'+id+')',H[u.h].n+' · '+(s?s+' с':online?'Авто':'Применить'))+'</div>'
  })).join('')||'<small>Пассивные эффекты включены</small>';
  if(el.dataset.mark!==html){el.innerHTML=html;el.dataset.mark=html}
 }

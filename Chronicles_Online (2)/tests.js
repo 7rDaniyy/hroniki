@@ -57,3 +57,13 @@ identity={uid:'test'};onlineMenu();assert($('citPlay').innerHTML.includes('Иг�
 drawParty();assert($('groupView').innerHTML.includes('Быстрый поиск'))
 for(let m of $('groupView').innerHTML.matchAll(/onclick="([^"]*)"/g))new Function('event',m[1])
 console.log('Account menu and invite actions OK')
+online=false;needsLogin=false;identity=null;startNew()
+assert(!VS.some(v=>v.o.t==='e'));assert.equal($('opp').innerHTML,'')
+sel=G[1][2];sel.gear=[0,5,8];bag=[];save();assert(restore())
+assert.deepEqual(G[1][2].gear,[0,5]);assert.deepEqual(bag,[8])
+sel=G[1][2];selp();assert.equal((sockets(sel).match(/data-slotgear/g)||[]).length,2)
+assert($('rack').innerHTML.includes('class="worn"'))
+for(let page=0;page<6;page++){guide(page);assert($('cfg').innerHTML.includes('lessonArt'))}
+for(let t=0;t<5;t++){catalog(t);assert.equal(($('cfg').innerHTML.match(/<article>/g)||[]).length,8)}
+closeDlg();fight();assert($('opp').innerHTML.includes('enemyLinks'))
+console.log('Scouting, save migration, inventory, atlas and lessons OK')
