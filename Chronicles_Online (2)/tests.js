@@ -103,7 +103,9 @@ function testPortrait(model,h,fine){
     assert.equal(m.count,lids.geometry.attributes.position.count)
   }
   measurePortrait(model,h,fine)
-  const [offset,height]=heads[h].eyes
+  const [offset,height]=(portraitRedesign[h]??heads[h]).eyes
+  assert.equal(cranium.material,h===4?faceSkin:softPortraitSkin)
+  if(h===8){cranium.geometry.computeBoundingBox();assert(cranium.geometry.boundingBox.min.y>-.36,"Dryad lower face length")}
   const ray=new THREE.Raycaster()
   const solids=face.children.filter(m=>!m.userData.ol)
   function firstHit(x,y){
