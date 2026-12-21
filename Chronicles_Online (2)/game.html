@@ -4221,6 +4221,16 @@ const heads={
       [-.161,.273,.451,.073],[-.089,.302,.461,.067],[-.016,.303,.466,.063],[.079,.296,.467,.069],
       [.137,.302,.452,.058],[.223,.299,.421,.04],[.295,.255,.339,.034],[.361,.161,.223,.037],[.4,0,.076,.076]]}
 }
+// Portrait art direction: independent silhouettes, planes, and painted accents.
+// jaw, cheek ramp, nose tip, upper lid, cupid bow, asymmetric smile, shadow, cheek light
+const portraitStyle={
+  1:[ .042,1.14,1.12,.98,1.21,.009,0x743c4c,0xffbb8f],
+  4:[-.043,1.05,1.06,1.04,1.03,.004,0x925439,0xffd0a1],
+  8:[ .074,1.28, .89,1.10,1.08,.005,0x7d4946,0xffc18b],
+  12:[.032, .97,1.13, .96, .91,.003,0x886682,0xffd8cd],
+  21:[.022,1.09, .93,1.04,1.23,.006,0x316c79,0xb4e9d8],
+  23:[-.035,1.17,1.14, .96,1.02,.002,0x854658,0xffcd9c],
+}
 const sculptCache=new Map()
 // Skin reacts to the scene lights. A warm diffuse fill softens shadow transitions around the nose.
 function complexion(moving){
@@ -4230,12 +4240,13 @@ function complexion(moving){
      // Broad key, cool bounce, and a narrow kicker reveal the change of plane below the cheek.
      vec3 V=normalize(vViewPosition);
      vec3 L=normalize(vec3(-.72,.69,.74));
-     float key=smoothstep(-.45,.95,dot(normal,L));
+     float facing=dot(normal,L);
+     float key=mix(smoothstep(-.30,.92,facing),smoothstep(.19,.62,facing),.27);
      float rim=pow(1.-clamp(dot(normal,V),0.,1.),3.);
      float spec=pow(max(0.,dot(normal,normalize(L+V))),38.);
      vec3 fill=diffuseColor.rgb*(vec3(.344,.304,.352)+key*vec3(.655,.651,.58));
      vec3 tone=fill*.79+min(outgoingLight,1.12*diffuseColor.rgb+.042)*.255;
-     tone+=(rim*vec3(.118,.162,.232)+spec*vec3(.061,.052,.045))*smoothstep(.15,.55,diffuseColor.g);
+     tone+=(rim*vec3(.084,.116,.159)+spec*vec3(.034,.030,.026))*smoothstep(.15,.55,diffuseColor.g);
      gl_FragColor=vec4(tone,diffuseColor.a);`)
  }
  return m
@@ -4332,6 +4343,7 @@ function sculptHead(h,fine){
  const key=h+'/'+fine
  if(sculptCache.has(key))return sculptCache.get(key)
  const anatomy=heads[h]
+ const [jaw,cheekForm,noseTip,lidOpen,cupid,expression,shadowColor,lightColor]=portraitStyle[h]
  const [cx,cy,a,slant,arch]=anatomy.eyes
  const [browStart,browSpan,browY,browLift,browTilt,browWeight,browCurve,brow]=anatomy.brow
  const [malarX,malarY,malar]=anatomy.cheek
@@ -4339,7 +4351,7 @@ function sculptHead(h,fine){
  const [lipY,mouth,smile,skew,lipHeight,lipColor]=anatomy.mouth
  const {iris,chin:chinHeight,profile:sections}=anatomy
  const R=.103,cz=.326,skin=new THREE.Color(humanSkin[h]),browTone=new THREE.Color(brow)
- const lipTone=new THREE.Color(lipColor)
+ const lipTone=new THREE.Color(lipColor),faceShade=new THREE.Color(shadowColor),faceLight=new THREE.Color(lightColor)
  const lidTone=new THREE.Color(h===23?0x593652:h===21?0x286077:h===12?0x8c617c:0x894637)
  const lashes=new THREE.Color(h===21?0x0f242e:0x271720)
  const bound=x=>Math.min(1,Math.max(0,x)),smooth=x=>{x=bound(x);return x*x*(3-2*x)}
@@ -4351,15 +4363,17 @@ function sculptHead(h,fine){
    while(j<sections.length-2&&sections[j+1][0]<y)j++
    const b=sections[j],c=sections[j+1],pre=sections[Math.max(0,j-1)],post=sections[Math.min(j+2,sections.length-1)]
    const dy=c[0]-b[0],t=bound((y-b[0])/dy)
-   return [1,2,3].map(i=>{
+   const result=[1,2,3].map(i=>{
      if(b[i]===c[i])return b[i]
      const m0=(c[i]-pre[i])*dy/(c[0]-pre[0]),m1=(post[i]-b[i])*dy/(post[0]-b[0])
      return mix(b[i],c[i],smooth(t))+t*(1-t)*((1-t)*m0-t*m1)
    })
+   result[0]*=1-jaw*G((y+.275)/.099)
+   return result
  }
  const lipLine=(x,d)=>{
    const u=Math.min(1,x/mouth)
-   return lipY+(.008+.59*smile+.74*d*skew)*u**2.25+.0021*Math.sin(5.5*u)-.001*G((u-.56)/.24)
+   return lipY+(.009+.59*smile+.74*d*skew+d*expression)*u**2.25+.0021*Math.sin(5.5*u)-.0018*cupid*G((u-.52)/.24)
  }
  function plane(x,y,d){
    const [width,front,side]=section(y)
@@ -4368,16 +4382,16 @@ function sculptHead(h,fine){
    const f=Math.max(0,1-(x/Math.max(.00001,width))**n)**(1/n)
    let z=mix(side,front,f)
    const ridge=y-malarY-(x-malarX)*anatomy.crest
-   const cheek=malar*.69*G((x-malarX)/.113,ridge/.082)+.01*G((x-.224)/.062,(y+.015)/.079)
-   const hollows=-anatomy.hollow*.69*G((x-.208)/.081,(ridge+.111)/.073)
+   const cheek=malar*.69*cheekForm*G((x-malarX)/.112,ridge/.076)+.012*G((x-.207)/.086,(y+.025)/.081)
+   const hollows=-anatomy.hollow*.52*G((x-.211)/.091,(ridge+.116)/.070)-.004*G((x-.265)/.052,(y+.207)/.089)
    const eyeWell=-.037*G((x-cx)/.093,(y-cy)/.054)
    const browRidge=.013*G((x-cx)/.119,(y-cy-browY-browTilt*(.235+.43*(x-browStart)/browSpan)-.009)/.045)
    const bridge=nose*(.038*G(x/bridgeWidth,(y+.062)/.105)+.014*G(x/.052,(y-.005)/.096))
-   const nasal=nose*(.038*G(x/(.01+bridgeWidth*.80),(y-tip-.007)/.032)+.017*G((x-ala)/.021,(y-tip+.005)/.019))
+   const nasal=nose*(.044*noseTip*G(x/(.01+bridgeWidth*.74),(y-tip-.007)/.029)+.016*G((x-ala)/.023,(y-tip+.005)/.020))
    const nostril=-.008*G((x-ala*.79)/.011,(y-tip+.013)/.007)
    const groove=-.003*G(x/.011,(y-lipY-.038)/.018)+.002*G((x-.017)/.009,(y-lipY-.037)/.019)
    const t=x/mouth,v=y-lipLine(x,d),taper=1-smooth((t-.53)/.54)
-   const lips=taper*lipHeight*(.012*G((v-.008-.005*G((t-.3)/.19))/.009)+.012*G((v+.012)/.014)-.002*G(v/.004))
+   const lips=taper*lipHeight*(.015*G((v-.007-.006*cupid*G((t-.28)/.18))/.010)+.016*G((v+.013)/.014)-.003*G(v/.004))
    const chin=.017*G(x/.083,(y+chinHeight-.058)/.044)-.007*G(x/.083,(y-lipY+.049)/.022)
    z+=smooth(f*3)*smooth(width/.04)*(cheek+hollows+eyeWell+browRidge+bridge+nasal+nostril+groove+lips+chin)
    return z
@@ -4395,7 +4409,11 @@ function sculptHead(h,fine){
    c.multiplyScalar(1-.082*occlusion-.07*G((x-.244)/.06,(y-.035)/.054))
    c.r+=.072*G(x/.05,(y-tip)/.028)
    c.multiplyScalar(1-.304*G((x-ala*.79)/.012,(y-tip+.013)/.006)-.13*G(x/.042,(y-tip+.015)/.012))
-   c.lerp(lidTone,.283*G((x-cx)/.113,(y-cy-.012)/.052))
+   // Broad hand-painted planes: bright cheek crest, colored half-tone and jaw bounce.
+   c.lerp(faceLight,.26*G((x-malarX+.018)/.103,(ridge-.016)/.036))
+   c.lerp(faceShade,.25*occlusion+.13*temple*hairline)
+   c.lerp(faceLight,.18*G(x/.028,(y-tip-.037)/.051)+.12*G(x/.067,(y+chinHeight-.054)/.031))
+   c.lerp(lidTone,.25*G((x-cx)/.103,(y-cy-.014)/.049))
    if(h===1&&d>0)c.multiplyScalar(1-.53*G((x-.205)/.0048,(y+.113)/.0046))
    if(fine&&(h===8||h===21)){
      for(let i=0;i<4;i++){
@@ -4414,7 +4432,8 @@ function sculptHead(h,fine){
    const t=x/mouth,v=y-lipLine(x,d)
    const w=lipHeight*(v>0?.017+.006*G((t-.31)/.172):.022)*(1-.83*t*t)
    c.lerp(lipTone,(v>0?.832:.719)*(1-smooth((t-.81)/.26))*smooth((w+.004-Math.abs(v))/.009))
-   c.multiplyScalar(1-.297*G(v/.0037)*(1-smooth((t-.82)/.244)))
+   c.lerp(faceLight,.20*G(x/(mouth*.59),(v+.013)/.007))
+   c.multiplyScalar(1-.32*G(v/.0042)*(1-smooth((t-.82)/.244)))
    return c
  }
  const skull=facialPatches()
@@ -4500,7 +4519,7 @@ function sculptHead(h,fine){
      const edge=x=>{
        const u=(x-cx)/a,t=Math.abs(u)>1-1e-7?Math.sign(u):u
        const curve=Math.max(0,1-t*t)
-       const open=upper?arch*curve**anatomy.curve*(1-anatomy.cut*t*t-.138*t):-anatomy.lower*curve**.91*(1+.16*t)
+       const open=upper?arch*lidOpen*curve**anatomy.curve*(1-anatomy.cut*t*t-.168*t):-anatomy.lower*curve**.91*(1+.16*t)
        const y=cy+t*slant*.69+mix(open,-.013*curve,blink)
        return y
      }
@@ -4534,7 +4553,7 @@ function sculptHead(h,fine){
      lids.patch(across+4,3,(u,v)=>{
        const t=mix(-1,upper?1.222:1.04,u),x=cx+a*t
        const flick=Math.max(0,t-.86)
-       const w=upper? (h===23?.014:.0116)*smooth((t+1)/.74)*(1-smooth((t-.815)/.407)):.0029*smooth((t+.81)/.58)*(1-smooth((t-.867)/.163))
+       const w=upper? (h===23?.015:.0127)*smooth((t+1)/.74)*(1-smooth((t-.815)/.407)):.0029*smooth((t+.81)/.58)*(1-smooth((t-.867)/.163))
        const y=edge(x)+sign*(w*v+(upper?(h===8?.062:h===4?.032:h===23?.039:.046)*flick:0))
        return [d*x,y,surface(x,y)+.0018,upper?lashes:lidTone.clone().multiplyScalar(.628)]
      },flip)

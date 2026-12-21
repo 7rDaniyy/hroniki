@@ -190,6 +190,11 @@ function measurePortrait(model,h,fine){
   assert(widths.every(x=>x>.13&&x<.36))
   const relief=cheek[2].z-cheek[1].z
   assert(relief>.035&&relief<.10,'cheekbone projection '+h+' '+relief)
+  const colors=rig.cranium.geometry.attributes.color
+  assert.equal(colors.count,p.count,'portrait color coverage '+h)
+  assert(colors.array.every(v=>Number.isFinite(v)&&v>=0&&v<=1.15),'portrait color bounds '+h)
+  const [jaw]=portraitStyle[h]
+  assert(jaw!==0,'missing individual jaw styling '+h)
   const eyeLine=(rig.eyes[0].position.y-bottom)/(top-bottom)
   assert(eyeLine>.47&&eyeLine<.53,'eye line '+h+' '+eyeLine)
   const height=(top-bottom)*rig.face.scale.y
