@@ -91,12 +91,48 @@ console.log('Scouting, save migration, inventory, atlas and lessons OK')
  console.log('Touch projection OK: four orientations, 160 board and reserve positions')
 }
 
+// Check projected eye centres directly against front-facing triangles in the head's local space.
+function testSockets(model,h,fine){
+  const rig=model.rig
+  if(!rig.gaze)return
+  const [offset,y,,,,clip]=portraitEyes[h]||socketsById[h]
+  for(const x of [-offset,offset]){
+    let surface=-Infinity,front=-Infinity
+    for(const mesh of rig.face.children){
+      if(!mesh.geometry||mesh.userData.ol)continue
+      const {position:p,finishType:flag}=mesh.geometry.attributes
+      for(let j=0;j<p.count;j+=3){
+        const ax=p.getX(j),ay=p.getY(j)
+        const bx=p.getX(j+1)-ax,by=p.getY(j+1)-ay,cx=p.getX(j+2)-ax,cy=p.getY(j+2)-ay
+        const det=bx*cy-cx*by
+        if(det<=1e-10)continue
+        const u=((x-ax)*cy-(y-ay)*cx)/det,v=(bx*(y-ay)-by*(x-ax))/det
+        if(u<-.00001||v<-.00001||u+v>1.00001)continue
+        const z=(1-u-v)*p.getZ(j)+u*p.getZ(j+1)+v*p.getZ(j+2)
+        if(flag?.getZ(j)===-1)surface=Math.max(surface,z)
+        front=Math.max(front,z)
+      }
+    }
+    assert(surface>clip&&surface>=front-.0001,'Obscured eye '+[h,fine,x,surface,front].join(' '))
+  }
+}
+
 // Face integration across both LODs, even after reusing cached parts.
 assert.equal(new Set(legends).size,H.length)
 assert(legends.every(s=>s.length>55&&s.length<200))
 for(let h=0;h<32;h++){
  for(const fine of [false,true]){
    const model=build(h,fine)
+   testSockets(model,h,fine)
+   if(h===2){
+     const {pinionL,pinionR}=model.rig
+     assert(pinionL&&pinionR&&pinionL.parent!==pinionR.parent)
+     choreograph(model,h,0,0)
+     const first=pinionL.rotation.z
+     choreograph(model,h,.5,0)
+     assert(Math.abs(first-pinionL.rotation.z)>.1)
+     assert(Math.abs(pinionL.rotation.z+pinionR.rotation.z)<1e-6)
+   }
    const head=model.rig.face
    const skin=head.children.find(m=>m.geometry?.attributes.finishType)
    assert(skin)
