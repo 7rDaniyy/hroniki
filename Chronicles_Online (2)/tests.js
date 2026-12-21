@@ -102,7 +102,8 @@ function testPortrait(model,h,fine){
     assert(m.array.every(Number.isFinite))
     assert.equal(m.count,lids.geometry.attributes.position.count)
   }
-  const [offset,height]=faceShapes[h]
+  measurePortrait(model,h,fine)
+  const [offset,height]=heads[h].eyes
   const ray=new THREE.Raycaster()
   const solids=face.children.filter(m=>!m.userData.ol)
   function firstHit(x,y){
@@ -165,6 +166,30 @@ function testSockets(model,h,fine){
       }
     }
     assert(surface>clip&&surface>=front-.0001,'Obscured eye '+[h,fine,x,surface,front].join(' '))
+  }
+}
+
+// Compare the actual jaw and chin geometry across heroes and detail levels.
+const portraitProfiles=new Map()
+function measurePortrait(model,h,fine){
+  const rig=model.rig, p=rig.cranium.geometry.attributes.position
+  const band=[-.26,-.161,-.094]
+  const widths=band.map(()=>0)
+  let bottom=Infinity,top=-Infinity
+  for(let i=0;i<p.count;i++){
+    const x=Math.abs(p.getX(i)), y=p.getY(i)
+    bottom=Math.min(bottom,y);top=Math.max(top,y)
+    for(let j=0;j<band.length;j++)if(Math.abs(y-band[j])<1e-6)widths[j]=Math.max(x,widths[j])
+  }
+  assert(widths.every(x=>x>.13&&x<.36))
+  const height=(top-bottom)*rig.face.scale.y
+  const total=rig.face.position.y+top*rig.face.scale.y
+  assert(total/height>4.1&&total/height<5.55,'head proportion '+h+' '+total/height)
+  const shape=[bottom,...widths].map(x=>Math.round(x*1000)).join('/')
+  if(fine)assert.equal(shape,portraitProfiles.get(h),'portrait mismatch '+h)
+  else{
+    assert(!Array.from(portraitProfiles.values()).includes(shape),'reused jaw profile '+h)
+    portraitProfiles.set(h,shape)
   }
 }
 
