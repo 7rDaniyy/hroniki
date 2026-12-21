@@ -207,6 +207,74 @@ function measurePortrait(model,h,fine){
   }
 }
 
+// Sample the rendered joints, including rotations inherited from shoulders and elbows.
+function checkCostume(model,h){
+  const rig=model.rig,point=new THREE.Vector3()
+  const at=(joint,x=0,y=0,z=0)=>model.b.worldToLocal(joint.localToWorld(point.set(x,y,z))).clone()
+  if(rig.cape){
+    const p=rig.cape.children[0].geometry.attributes.position
+    let collar=false
+    for(let i=0;i<p.count;i++)if(p.getY(i)>.006&&p.getZ(i)+rig.cape.position.z>.04)collar=true
+    assert(collar,'missing yoke '+h)
+  }
+  if(H[h].f==='nt'||h===13||h===24)assert(rig.gaze)
+  if([13,15,31].includes(h))assert(rig.earL.parent===rig.face&&rig.earR.parent===rig.face)
+  if(h===10)assert(rig.bud.parent===rig.face)
+  const arms=rig.chains
+  if(arms){
+    assert.equal(arms.length,2)
+    for(const c of arms){
+      assert(c.palm.parent===c.elbow&&c.elbow.parent===c.arm)
+      assert(c.arm.parent===model.b)
+    }
+    for(const key of ['blade','rightKnife','staff','grip'])if(rig[key])assert.equal(rig[key].parent,rig.rightPalm)
+    for(const key of ['bow','shield','leftKnife'])if(rig[key])assert.equal(rig[key].parent,rig.leftPalm)
+  }
+  let tap=Infinity,smile=0,raised=0
+  for(let i=0;i<=100;i++){
+    const action=i<80?null:{name:H[h].anim.attack,p:(i-80)/20}
+    choreograph(model,h,i*.11,0,0,action)
+    model.g.updateMatrixWorld(true)
+    if(rig.cranium){
+      const blend=rig.cranium.morphTargetInfluences
+      smile=Math.max(smile,blend[0]);raised=Math.max(raised,blend[1])
+    }
+    if(!action&&![2,10,18,23].includes(h)){
+      for(const leg of model.lm)if(leg.sole){
+        let y=Infinity
+        for(const v of leg.sole)y=Math.min(y,point.copy(v).applyMatrix4(leg.p.matrixWorld).y)
+        assert(Math.abs(y)<.048,'stance '+[h,i,y])
+      }
+    }
+    if(!arms)continue
+    for(const c of arms){
+      const grip=at(c.palm),elbow=at(c.elbow)
+      assert(Math.abs(elbow.distanceTo(grip)-c.lower)<.00001)
+      assert(Math.abs(elbow.distanceTo(at(c.arm))-c.upper)<.00001)
+      if([4,16,17,25].includes(h)){
+        for(const p of [grip,elbow,elbow.clone().lerp(grip,.5)])
+          assert(Math.hypot(p.x,p.z)-c.bulk*.4>.265,'arm too close to torso '+[h,i])
+      }
+    }
+    if(rig.grip){
+      const handle=rig.handle
+      assert(at(rig.grip,...handle.toArray()).distanceTo(at(rig.leftPalm))<.001,'two-handed grip '+[h,i])
+    }
+    if(rig.bow){
+      assert(at(rig.arrow).distanceTo(at(rig.rightPalm))<.001,'nock '+i)
+      for(const string of rig.string)assert(at(string,0,-.5).distanceTo(at(rig.arrow))<.001)
+    }
+    if(rig.shield){
+      const boss=at(rig.shield,0,0,.42)
+      const blade=new THREE.Line3(at(rig.blade,0,.35),at(rig.blade,0,1.08))
+      tap=Math.min(tap,blade.closestPointToPoint(boss,true,point).distanceTo(boss))
+    }
+  }
+  if(rig.shield)assert(tap<.103,'shield salute '+[h,tap])
+  if(rig.eyes)assert(smile>.4&&raised>.3,'expression '+h)
+}
+
+
 // Face integration across both LODs, even after reusing cached parts.
 assert.equal(new Set(legends).size,H.length)
 assert(legends.every(s=>s.length>55&&s.length<200))
@@ -214,6 +282,7 @@ for(let h=0;h<32;h++){
  for(const fine of [false,true]){
    const model=build(h,fine)
    testSockets(model,h,fine)
+   checkCostume(model,h)
    if(h===2){
      const {pinionL,pinionR}=model.rig
      assert(pinionL&&pinionR&&pinionL.parent!==pinionR.parent)
@@ -253,4 +322,4 @@ for(let h=0;h<32;h++){
    model.om.dispose()
  }
 }
-console.log('32 portraits, 3D sockets, blink occlusion, covered faces and codex OK')
+console.log('32 portraits, 3D sockets, blink occlusion, facial expressions, grips, foot contact and codex OK')
