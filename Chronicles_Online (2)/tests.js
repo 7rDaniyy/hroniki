@@ -175,21 +175,35 @@ function measurePortrait(model,h,fine){
   const rig=model.rig, p=rig.cranium.geometry.attributes.position
   const band=[-.26,-.161,-.094]
   const widths=band.map(()=>0)
+  // Sample the same lateral position along two shared rings of the facial mesh.
+  const cheek=[null,null,null]
   let bottom=Infinity,top=-Infinity
   for(let i=0;i<p.count;i++){
     const x=Math.abs(p.getX(i)), y=p.getY(i)
     bottom=Math.min(bottom,y);top=Math.max(top,y)
-    for(let j=0;j<band.length;j++)if(Math.abs(y-band[j])<1e-6)widths[j]=Math.max(x,widths[j])
+    for(let j=0;j<band.length;j++)if(Math.abs(y-band[j])<1e-6){
+      widths[j]=Math.max(x,widths[j])
+      const z=p.getZ(i),error=Math.abs(x-.18)
+      if(z>.2&&(!cheek[j]||error<cheek[j].error))cheek[j]={error,z}
+    }
   }
   assert(widths.every(x=>x>.13&&x<.36))
+  const relief=cheek[2].z-cheek[1].z
+  assert(relief>.035&&relief<.10,'cheekbone projection '+h+' '+relief)
+  const eyeLine=(rig.eyes[0].position.y-bottom)/(top-bottom)
+  assert(eyeLine>.47&&eyeLine<.53,'eye line '+h+' '+eyeLine)
   const height=(top-bottom)*rig.face.scale.y
   const total=rig.face.position.y+top*rig.face.scale.y
   assert(total/height>4.1&&total/height<5.55,'head proportion '+h+' '+total/height)
   const shape=[bottom,...widths].map(x=>Math.round(x*1000)).join('/')
-  if(fine)assert.equal(shape,portraitProfiles.get(h),'portrait mismatch '+h)
+  if(fine){
+    const arena=portraitProfiles.get(h)
+    assert.equal(shape,arena.shape,'portrait mismatch '+h)
+    assert(Math.abs(relief-arena.relief)<.008,'cheek mismatch '+h)
+  }
   else{
-    assert(!Array.from(portraitProfiles.values()).includes(shape),'reused jaw profile '+h)
-    portraitProfiles.set(h,shape)
+    assert(!Array.from(portraitProfiles.values()).some(p=>p.shape===shape),'reused jaw profile '+h)
+    portraitProfiles.set(h,{shape,relief})
   }
 }
 
