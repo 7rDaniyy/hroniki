@@ -189,6 +189,7 @@ function measurePortrait(model,h,fine){
   }
   assert(widths.every(x=>x>.13&&x<.36))
   const relief=cheek[2].z-cheek[1].z
+  assert(widths[0]/widths[2]<.90,'soft jaw contour '+h)
   assert(relief>.035&&relief<.10,'cheekbone projection '+h+' '+relief)
   const colors=rig.cranium.geometry.attributes.color
   assert.equal(colors.count,p.count,'portrait color coverage '+h)
