@@ -2745,7 +2745,7 @@ function batch(parent, material = vertexMat, shadows = true, cloth=false) {
     const type=push.orbit?-1:shape==='vane'?-2:typeof shape==='string'&&(shape.startsWith('silkwork')||shape==='dreamVeil')?-3:
         ['mantlet','hauberk','vambrace','greave','ferrule','disc','plate'].includes(shape)?-4:
         typeof shape==='string'&&shape.startsWith('webbing')?-5:-(shape?.userData?.finish||0)
-    const formed=shape==='portrait'&&high?'portraitFine':shape==='vane'&&high?(h>.49?'flight':'downy'):high?closeForm(shape):shape
+    const formed=shape==='vane'&&high?(h>.49?'flight':'downy'):high?closeForm(shape):shape
     const gm = typeof formed==='string'?Gm[formed]:formed
     if (!geoCache.has(gm)) geoCache.set(gm, gm.index ? gm.toNonIndexed() : gm);
     const { position: p, normal: n,uv: tex } = geoCache.get(gm).attributes;
@@ -3267,25 +3267,21 @@ const socketsById={
 const irisPalette=[0xffb345,0xc58245,0xffcb43,0xacebff,0x599aa9,0x96edfa,0xd66f9b,0,0x569645,0xfbc64a,0xffc549,0,0x6ab8ca,0xffae5f,0,0x8dd3d0,0xff7328,0xffb93c,0xffc13b,0,0x87d8fa,0x58cbc2,0x78cad6,0x73c0d0,0xb96ea0,0,0,0,0x735137,0xc6924c,0xaedc41,0x78dbea]
 const humanFaces=[1,4,8,12,21,23]
 const humanSkin={1:0xe69774,4:0xf0af8c,8:0xc98662,12:0xf1b8aa,21:0x70c1bd,23:0xdc946e}
-const portraitEyes={
- 1:[.13,-.02,.087,.046,.138,.222],4:[.132,-.016,.087,.048,.118,.222],
- 8:[.132,-.022,.088,.047,.184,.222],12:[.131,-.016,.084,.045,.147,.222],
- 21:[.129,-.021,.086,.049,.12,.222],23:[.133,-.018,.085,.046,.119,.222]
-}
+
 function bindFace(mesh,h,rig,owner){
  if(!mesh||sightless.has(h))return
  const mat=mesh.material=vertexMat.clone()
- const [x,y,w,r,tilt,z]=portraitEyes[h]||socketsById[h]||[.151,.017,.101,.059,.089,.266]
- const human=humanFaces.includes(h),bird=[2,24].includes(h),pet=[5,10,13,15,18,22,28,30,31].includes(h)
+ const [x,y,w,r,tilt,z]=socketsById[h]||[.151,.017,.101,.059,.089,.266]
+ const bird=[2,24].includes(h),pet=[5,10,13,15,18,22,28,30,31].includes(h)
  const slit=[13,18].includes(h)?1:h===31?-1:h===30?2:0
  rig.gaze=new THREE.Vector3()
- rig.eyeStyle=human?'human':bird?'bird':pet?'animal':'sentinel'
+ rig.eyeStyle=bird?'bird':pet?'animal':'sentinel'
  mat.onBeforeCompile=s=>{
    vertexMat.onBeforeCompile(s)
    Object.assign(s.uniforms,{
      sockets:{value:new THREE.Vector4(x,y,w,r)},focusEye:{value:rig.gaze},
      irides:{value:new THREE.Color(irisPalette[h])},
-     optics:{value:new THREE.Vector4(tilt,z,slit,human?1:bird?5:pet?3:h===17?4:0)}
+     optics:{value:new THREE.Vector4(tilt,z,slit,bird?5:pet?3:h===17?4:0)}
    })
    s.fragmentShader=`uniform vec4 sockets,optics;
    uniform vec3 irides,focusEye;
@@ -3295,59 +3291,24 @@ function bindFace(mesh,h,rig,owner){
      float side=sign(loomP.x);
      vec2 uvEye=vec2(loc.x,loc.y-loc.x*optics.x)/sockets.zw;
      float tx=uvEye.x,ty=uvEye.y,k=optics.w;
-     // Shape the eyelids on the actual skin. Motion of the iris is in head space.
-     if(k==1.||k==5.){
-       bool falcon=k==5.;
-       float ax=abs(loomP.x),y=loomP.y;
-       float aa=clamp(fwidth(y)*.54,.001,.012);
-       if(!falcon){
-         float keyLight=smoothstep(-.68,.78,dot(normal,normalize(vec3(-.44,.63,.79))));
-         float lit=.64+.33*keyLight+.08*normal.z;
-         vec3 skin=mix(vColor.rgb*lit,outgoingLight,.19);
-         float shade=smoothstep(.058,.266,y)+.52*smoothstep(.214,.365,ax);
-         skin*=1.-.195*shade;
-         skin+=vec3(.039,.023,.023)+loomGlow*.16;
-         float cheek=length(vec2((ax-.181)/.118,(y+.113)/.067));
-         skin=mix(skin,skin*vec3(1.09,.82,.86),.56*(1.-smoothstep(.0,1.24,cheek)));
-         float nose=length(vec2((ax-.026)/.013,(y+.125)/.006));
-         skin*=1.-.24*(1.-smoothstep(.44,1.53,nose));
-         skin+=vec3(.097,.078,.062)*(1.-smoothstep(.0,.022,length(vec2(ax,(y+.106)*1.6))));
-         float mouth=clamp(ax/.084,0.,1.);
-         float joinY=-.192+.011*mouth*mouth+.003*sin(5.2*mouth);
-         float upper=(.013+.006*sin(7.*mouth))*(1.-mouth*mouth);
-         float lower=.019*(1.-mouth*mouth);
-         float lipstick=(1.-smoothstep(.77,1.05,mouth))*(1.-smoothstep(-aa,aa,max(y-joinY-upper,joinY-y-lower)));
-         skin=mix(skin,skin*vec3(.93,.45,.56)+vec3(.07,.014,.026),lipstick*.91);
-         skin+=vec3(.12,.078,.081)*(1.-smoothstep(.0,1.,length(vec2(ax/.052,(y-joinY+.011)/.007))));
-         skin*=1.-.51*(1.-smoothstep(.78,1.,mouth))*(1.-smoothstep(.001,.004+aa,abs(y-joinY)));
-         float arc=clamp((ax-.041)/.197,0.,1.);
-         float browY=sockets.y+.072+.021*sin(arc*2.83)+.003*arc-.015*pow(arc,5.);
-         float browWidth=(.006+.002*sin(arc*4.2))*(1.-pow(arc,3.));
-         float brow=(1.-smoothstep(browWidth-aa,browWidth+aa,abs(y-browY)))*smoothstep(.037,.068,ax)*(1.-smoothstep(.203,.24,ax));
-         skin=mix(skin,diffuseColor.rgb*vec3(.24,.194,.23),brow*.92);
-         outgoingLight=skin;
-       }
+     if(k==5.){
+       float aa=clamp(fwidth(loomP.y)*.54,.001,.012);
        if(abs(tx)<1.55&&abs(ty)<2.05){
          float fade=clamp(aa/sockets.w,.04,.32);
          float curve=max(0.,1.-tx*tx);
          float widthFade=smoothstep(-1.1,-.72,tx)*(1.-smoothstep(1.08,1.32,tx));
          float openEye=1.-smoothstep(.0,.984,focusEye.z);
-         float lo=-curve*(falcon?.75:.574)*(.58+.42*openEye);
-         float hi=lo+openEye*pow(curve,.84)*(falcon?1.19:1.285);
+         float lo=-curve*.75*(.58+.42*openEye);
+         float hi=lo+openEye*pow(curve,.84)*1.19;
          float boundary=max(abs(tx)-1.,max(ty-hi,lo-ty));
          float crease=1.-smoothstep(.045,.15+fade,abs(ty-hi-.433));
          float shadow=1.-smoothstep(.36,1.63,length(vec2(tx,ty*.82)));
-         outgoingLight*=1.-shadow*(falcon?.69:.20)-.093*crease*curve;
-         vec2 q=vec2((loc.x-(falcon?.0:.002))*side,loc.y)/sockets.w-vec2(.61*focusEye.x,.49*focusEye.y+.085);
+         outgoingLight*=1.-shadow*.69-.093*crease*curve;
+         vec2 q=vec2(loc.x*side,loc.y)/sockets.w-vec2(.61*focusEye.x,.49*focusEye.y+.085);
          float dist=length(q);
          float ring=1.-smoothstep(.79-fade,.947+fade,dist);
-         float spark=sin(atan(q.y,q.x+.0001)*29.+dist*7.);
-         vec3 iris=irides*(.53-.36*q.y+.083*spark);
-         iris+=vec3(.154,.101,.046)*smoothstep(.0,.68,-q.y);
-         iris=mix(vec3(.051,.038,.071),iris,1.-smoothstep(.579,.89,dist));
-         iris=mix(vec3(.023,.016,.046),iris,smoothstep(.398-fade*.28,.53+fade*.36,dist));
-         if(falcon)iris=vec3(1.,.52,.087)*(.56+.61*ring)-vec3(.82,.43,.075)*(1.-smoothstep(.22,.41,dist));
-         vec3 sclera=falcon?vec3(.133,.047,.046):vec3(.87,.801,.77)*(.97-.245*tx*tx);
+         vec3 iris=vec3(1.,.52,.087)*(.56+.61*ring)-vec3(.82,.43,.075)*(1.-smoothstep(.22,.41,dist));
+         vec3 sclera=vec3(.133,.047,.046);
          vec3 eye=mix(sclera,iris,ring)*(.55+.45*smoothstep(.0,.61,hi-ty));
          eye+=vec3(1.,.994,.936)*(1.-smoothstep(.084,.189+fade*.26,length(q-vec2(-.217,.206))));
          eye+=.52*(1.-smoothstep(.03,.143,length(q-vec2(.311,-.264))));
@@ -3359,22 +3320,7 @@ function bindFace(mesh,h,rig,owner){
          outgoingLight=mix(outgoingLight,vec3(.068,.028,.052),max(lash,.34*lower));
        }
      }else{
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-float blink=smoothstep(.03,.97,focusEye.z);
+       float blink=smoothstep(.03,.97,focusEye.z);
        float aa=clamp(.46*fwidth(ty),.042,.32);
        float curve=max(0.,1.-tx*tx);
        float edge=pow(curve,k==4.?.5:k==0.?.92:.682);
@@ -3421,39 +3367,6 @@ float blink=smoothstep(.03,.97,focusEye.z);
        }
        outgoingLight=mix(outgoingLight,core,(1.-blink)*(1.-smoothstep(-aa,aa,line)));
      }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
    }
    gl_FragColor=vec4(outgoingLight,diffuseColor.a);`)
@@ -4167,26 +4080,344 @@ function sweepPiece(p,type,color,knots,axis=false,detail=1){
  }
  p(mesh,color,0,0,0,1,1,1)
 }
-function faceSculpt(nx,ny){
- const bell=(a,b)=>Math.exp(-a*a-b*b)
- return foldedSurface(nx,ny,(u,v)=>{
-   const a=(u-.5)*Math.PI*2,t=(v-.5)*Math.PI,y=.5*Math.sin(t)
-   const x=.456*Math.sin(a)*Math.cos(t)*(1-.269*Math.max(0,-y*2)**1.236)
-   let z=.459*Math.cos(t)*Math.cos(a),r=Math.abs(x)
-   if(z>0){
-     const cheek=bell((r-.216)/.137,(y+.114)/.12)
-     const eye=bell((r-.173)/.101,(y+.011)/.068)
-     const tip=bell(x/.047,(y+.15)/.04)
-     const bridge=bell(x/.039,(y+.054)/.135)
-     const lips=bell(x/.101,(y+.247)/.035)
-     const chin=bell(x/.127,(y+.387)/.066)
-     z+=(.036*cheek-.021*eye+.066*tip+.041*bridge+.021*lips+.043*chin+.064*bell(x/.255,(y+.337)/.182))*Math.min(1,z*5)
+// Distances in head space. The orbital centres, mouth, nose and jaw are sculpted per hero.
+const faceShapes={
+ //                   eye x, eye y, half opening, rise, arch, jaw, cheek, bridge, tip y, lip span, smile, brow, iris
+  1:[.124,-.018,.075,.009,.029,1.00,1.06,1.04,-.127,.087,.012,0x552227,0xbf692d],
+  4:[.126,-.014,.076,.006,.031,1.03,1.10,.927,-.113,.088,.01,0x745039,0x3c97a9],
+  8:[.13,-.016,.076,.012,.030,.97,1.17,.881,-.115,.092,.012,0x39402a,0x88af3c],
+ 12:[.125,-.016,.074,.009,.029,.96,1.03,1.04,-.122,.082,.009,0x58526c,0x4ea2cf],
+ 21:[.131,-.015,.077,.012,.031,.93,1.12,.87,-.117,.089,.005,0x245768,0x46dfbd],
+ 23:[.127,-.012,.074,.007,.027,1.08,1.14,1.115,-.13,.091,.004,0x753924,0x5099ad]
+}
+const sculptCache=new Map()
+// Skin reacts to the scene lights. A warm diffuse fill softens shadow transitions around the nose.
+function complexion(moving){
+ const m=new THREE.MeshStandardMaterial({vertexColors:true,metalness:0,roughness:.71,morphTargets:moving,morphNormals:moving})
+ m.onBeforeCompile=s=>{
+   s.fragmentShader=s.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',`
+     float key=clamp(dot(normal,normalize(vec3(-.5,.68,.62)))*.5+.5,0.,1.);
+     float rim=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
+     vec3 fill=diffuseColor.rgb*(vec3(.53,.392,.432)+key*vec3(.434,.532,.523));
+     vec3 tone=fill*.817+min(outgoingLight,1.23*diffuseColor.rgb+.062)*.257;
+     tone+=rim*vec3(.11,.128,.165)*smoothstep(.15,.55,diffuseColor.g);
+     gl_FragColor=vec4(tone,diffuseColor.a);`)
+ }
+ return m
+}
+const faceSkin=complexion(false),lidSkin=complexion(true)
+const globeMat=new THREE.MeshBasicMaterial({vertexColors:true})
+// Only reflections use the corneal normal. The aperture and iris are recessed physical rings.
+const corneaMat=new THREE.ShaderMaterial({
+ transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ vertexShader:`varying vec3 n,v;
+ void main(){
+   vec4 p=modelViewMatrix*vec4(position,1.);
+   n=normalMatrix*normal;v=-p.xyz;gl_Position=projectionMatrix*p;
+ }`,
+ fragmentShader:`varying vec3 n,v;
+ void main(){
+   vec3 N=normalize(n),V=normalize(v);
+   vec3 R=reflect(-V,N);
+   float key=pow(max(0.,dot(R,normalize(vec3(-.245,.263,.93)))),85.);
+   float soft=pow(max(0.,dot(R,normalize(vec3(.345,-.169,.923)))),257.);
+   float sky=smoothstep(.03,.61,R.y);
+   float strip=pow(max(0.,dot(R,normalize(vec3(.71,.34,.62)))),88.);
+   float bounce=pow(max(0.,dot(R,normalize(vec3(-.84,.215,.49)))),68.);
+   vec3 glint=vec3(1.,.981,.92)*key*1.22+vec3(.42,.69,.92)*(.82*soft+.104*sky+.56*strip+.389*bounce);
+   gl_FragColor=vec4(glint,1.);
+ }`
+})
+// Indexed patches allow a clean rim with a real hole between the two eyelids.
+function facialPatches(){
+ const positions=[],colors=[],indices=[]
+ function patch(cols,rows,point,flip=false){
+   const start=positions.length/3
+   for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+     const [x,y,z,c]=point(i/cols,j/rows,i,j)
+     positions.push(x,y,z);colors.push(c.r,c.g,c.b)
+     if(!i||!j)continue
+     const k=start+j*(cols+1)+i,a=k-cols-2,b=a+1,d=k-1
+     if(flip)indices.push(a,d,b,b,d,k)
+     else indices.push(a,b,d,b,k,d)
    }
-   return [x,y,z]
+ }
+ function finish(){
+   const geo=new THREE.BufferGeometry()
+   geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3))
+   geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
+   geo.setIndex(indices);geo.computeVertexNormals()
+   return geo
+ }
+ return {patch,finish}
+}
+function eyeballGeometry(radius,irisColor,fine){
+ const eye=facialPatches(),glass=facialPatches()
+ const iris=new THREE.Color(irisColor),dark=new THREE.Color(0x141121)
+ const N=fine?96:40,white=new THREE.Color(0xdac6be)
+ const smoothEye=x=>Math.min(1,Math.max(0,(x-.032)/.039))
+ const rows=[],scleraSteps=fine?28:15
+ const cap=r=>Math.sqrt(radius*radius-r*r)
+ const border=.042,angle=Math.asin(border/radius)
+ // Cross section from the pupil floor to the back of the globe.
+ rows.push([0,.086,0],[.0195,.086,0],[.0208,.091,0],[.022,.092,1],
+   [.024,.0927,2],[.031,.094,3],[.036,.0946,4],[.039,.0948,5],[.0415,cap(.0415),5])
+ for(let i=0;i<=scleraSteps;i++){
+   const t=angle+(Math.PI-angle)*(i/scleraSteps)**1.39
+   rows.push([radius*Math.sin(t),radius*Math.cos(t),6])
+ }
+ eye.patch(N,rows.length-1,(u,v,i,j)=>{
+   const [r,z,band]=rows[j],t=u*2*Math.PI,x=r*Math.cos(t),y=r*Math.sin(t)
+   const fiber=.11*Math.sin(t*37)+.119*Math.cos(t*23+1.6)+.064*Math.sin(t*15-j*.29)
+   let c=dark.clone()
+   if(band===6)c=white.clone().multiplyScalar(.59+.33*Math.min(1,z/radius)-2.5*y-.167*smoothEye(Math.abs(x)))
+   else if(band>0&&band<5){
+     c=iris.clone().multiplyScalar(([0,.42,1.11,.876,.48][band]+fiber)*(.779-y*15.))
+     c.addScalar(.023)
+   }else if(band===5)c.lerp(iris,.13)
+   return [x,y,z,c]
+ },true)
+ // The cornea is slightly more convex than the sclera, with a matching edge at the limbus.
+ const R=.073,span=.049,center=cap(span)-Math.sqrt(R*R-span*span)
+ glass.patch(fine?48:24,fine?12:6,(u,v)=>{
+   const r=span*v,t=u*2*Math.PI
+   return [r*Math.cos(t),r*Math.sin(t),center+Math.sqrt(R*R-r*r)+.00018,white]
+ },true)
+ const cornea=glass.finish(),p=cornea.attributes.position,n=cornea.attributes.normal
+ for(let j=0;j<p.count;j++)n.setXYZ(j,p.getX(j)/R,p.getY(j)/R,(p.getZ(j)-center)/R)
+ return {globe:eye.finish(),cornea}
+}
+function sculptHead(h,fine){
+ const key=h+'/'+fine
+ if(sculptCache.has(key))return sculptCache.get(key)
+ const [cx,cy,a,slant,arch,jaw,malar,nose,tip,mouth,smile,brow,iris]=faceShapes[h]
+ const cheekWidth=h===23?1.048:h===4?1.029:h===21?.936:h===12?.972:1
+ const chinWidth=h===1?.96:h===4?1.065:h===8?.915:h===23?1.119:1
+ const lipHeight=h===1?1.17:h===4?.94:h===12?1.035:h===23?.89:1
+ const R=.103,cz=.329,skin=new THREE.Color(humanSkin[h]),browTone=new THREE.Color(brow)
+ const lipTone=new THREE.Color(h===21?0x365374:h===8?0x973b36:h===12?0xbf5364:0xad3f43)
+ const lidTone=new THREE.Color(h===21?0x286077:h===12?0x8c617c:0x894637)
+ const lashes=new THREE.Color(h===21?0x0f242e:0x271720)
+ const bound=x=>Math.min(1,Math.max(0,x)),smooth=x=>{x=bound(x);return x*x*(3-2*x)}
+ const G=(x,y=0)=>Math.exp(-x*x-y*y)
+ const mix=(a,b,t)=>a+(b-a)*t
+ // Horizontal sections from the point of the chin through the jaw, temples and crown.
+ // Each row gives height, half-width, front plane and side plane.
+ const sections=[
+   [-.365,0,.329,.329],[-.350,.078*chinWidth,.389,.259],[-.315,.147*chinWidth,.419,.173],
+   [-.258,.215*jaw,.436,.116],[-.193,.269*(.48+.52*jaw),.446,.088],[-.156,.297*cheekWidth,.451,.08],
+   [-.112,.321,.457,.071],[.084,.321,.464,.071],[.139,.325,.457,.066],
+   [.221,.31,.417,.05],[.298,.263,.332,.032],[.36,.174,.219,.035],[.4,0,.076,.076]
+ ]
+ const section=y=>{
+   let j=0
+   while(j<sections.length-2&&sections[j+1][0]<y)j++
+   const b=sections[j],c=sections[j+1],pre=sections[Math.max(0,j-1)],post=sections[Math.min(j+2,sections.length-1)]
+   const dy=c[0]-b[0],t=bound((y-b[0])/dy)
+   return [1,2,3].map(i=>{
+     if(b[i]===c[i])return b[i]
+     const m0=(c[i]-pre[i])*dy/(c[0]-pre[0]),m1=(post[i]-b[i])*dy/(post[0]-b[0])
+     return mix(b[i],c[i],smooth(t))+t*(1-t)*((1-t)*m0-t*m1)
+   })
+ }
+ const lipLine=x=>tip*.4-.145+smile*(x/mouth)**2+.0027*Math.sin(5.1*x/mouth)
+ function plane(x,y){
+   const [width,front,side]=section(y)
+   const f=Math.sqrt(Math.max(0,1-(x/Math.max(.00001,width))**2))
+   let z=mix(side,front,f)
+   const cheek=.023*malar*G((x-.184)/.104,(y+.099)/.091)+.024*G((x-.228)/.067,(y+.029)/.090)
+   const hollows=-.011*G((x-.223)/.086,(y+.187)/.085)
+   const eyeWell=-.025*G((x-cx)/.097,(y-cy)/.057)
+   const browRidge=.019*G((x-.126)/.11,(y-.058-.09*x)/.044)
+   const bridge=nose*(.034*G(x/.034,(y+.057)/.103)+.014*G(x/.051,(y-.003)/.091))
+   const nasal=nose*(.046*G(x/.042,(y-tip-.008)/.034)+.0217*G((x-.037)/.021,(y-tip+.005)/.017))
+   const nostril=-.008*G((x-.029)/.011,(y-tip+.013)/.007)
+   const groove=-.006*G(x/.011,(y+.157)/.018)+.004*G((x-.017)/.009,(y+.158)/.019)
+   const t=x/mouth,v=y-lipLine(x),taper=1-smooth((t-.53)/.54)
+   const lips=taper*lipHeight*(.011*G((v-.008-.005*G((t-.3)/.19))/.009)+.013*G((v+.012)/.014)-.002*G(v/.004))
+   const chin=.015*G(x/.083,(y+.299)/.037)-.008*G(x/.072,(y+.239)/.019)
+   z+=smooth(f*3)*smooth(width/.04)*(cheek+hollows+eyeWell+browRidge+bridge+nasal+nostril+groove+lips+chin)
+   return z
+ }
+ function tone(x,y,d){
+   const c=skin.clone().multiplyScalar(.994-.106*smooth((x-.189)/.127)-.173*smooth((-y-.28)/.087))
+   const flush=G((x-.17)/.081,(y+.119)/.052)
+   c.r+=flush*.031;c.g*=1-.123*flush;c.b*=1-.081*flush
+   c.multiplyScalar(1-.37*G((x-.029)/.012,(y-tip+.013)/.006)-.13*G(x/.042,(y-tip+.015)/.012))
+   c.lerp(lidTone,.32*G((x-cx)/.113,(y-cy-.012)/.052))
+   if(fine&&(h===4||h===8)&&y<-.094&&y>-.165&&x<.231){
+     const freckles=[[.079,-.108],[.118,-.115],[.105,-.134],[.161,-.111],[.182,-.132],[.209,-.118],[.149,-.147],[.045,-.124]]
+     for(const [fx,fy] of freckles){
+       const seed=fx*458+d*2+h
+       c.multiplyScalar(1-(.108+.046*Math.cos(seed))*G((x-fx-.008*Math.sin(seed))/.0041,(y-fy-.008*Math.cos(seed*3))/.0038))
+     }
+   }
+   const t=x/mouth,v=y-lipLine(x)
+   const w=lipHeight*(v>0?.015+.006*G((t-.31)/.172):.022)*(1-.83*t*t)
+   c.lerp(lipTone,(v>0?.895:.746)*(1-smooth((t-.81)/.26))*smooth((w+.004-Math.abs(v))/.009))
+   c.multiplyScalar(1-.33*G(v/.0037)*(1-smooth((t-.82)/.244)))
+   return c
+ }
+ const skull=facialPatches()
+ const inner=fine?16:7,across=fine?38:18,outer=fine?18:8
+ const columns=inner+across+outer
+ function abscissa(i){
+   if(i<inner)return (cx-a)*i/inner
+   if(i<=inner+across)return cx-a+2*a*(i-inner)/across
+   const t=(i-inner-across)/outer
+   return mix(cx+a,.321,Math.sin(t*Math.PI*.5))
+ }
+ const bands=[[-.365,-.26,14],[-.26,-.161,32],[-.161,-.094,25],[.068,.40,36]]
+ for(const d of [-1,1]){
+   for(const [lo,hi,n] of bands){
+     skull.patch(columns,fine?n:Math.ceil(n*.51),(u,v,i)=>{
+       const y=mix(lo,hi,v),x=abscissa(i)*section(y)[0]/.321
+       return [d*x,y,plane(x,y),tone(x,y,d)]
+     },d<0)
+   }
+   // The back of the cranium closes against the same temple and jaw profiles.
+   skull.patch(fine?32:16,fine?82:40,(u,v)=>{
+     const y=mix(-.365,.40,v),[w,,z]=section(y),angle=u*Math.PI*.5
+     return [d*w*Math.sin(angle),y,z-w*1.17*Math.cos(angle),skin]
+   },d>0)
+   // Arched, tapered brow following the supraorbital ridge.
+   skull.patch(fine?38:19,5,(u,v)=>{
+     const x=.05+.191*u
+     const lift=h===1?.018:h===4?.011:h===8?.022:h===12?.014:h===21?.016:.009
+     const y=cy+.076+lift*Math.sin(2.98*u)+.011*u-.024*u**5+(h===1&&d>0?.004:0)+(v*2-1)*((h===12?.0068:h===23?.009:.0074)+.0016*Math.sin(6*u))*(1-u**2.5)*(.36+.64*smooth(u*9))
+     return [x*d,y,plane(x,y)+.0018+.002*Math.sin(v*Math.PI),browTone.clone().multiplyScalar(.74+.26*v)]
+   },d<0)
+   // The dark line in the lip cleft follows the curvature of both lips.
+   skull.patch(fine?26:14,3,(u,v)=>{
+     const x=mouth*u,y=lipLine(x)+(v-.5)*.0046*(1-u**3)
+     return [d*x,y,plane(x,y)+.0023,lipTone.clone().multiplyScalar(.51)]
+   },d<0)
+ }
+ const fixed=skull.finish()
+ // Share normals across profile seams. Preserve sharp boundaries on the lashes and lip edge.
+ const boundary=new Map()
+ function smoothSkin(g,copy){
+   const {position:p,normal:n}=g.attributes
+   const seams=new Map()
+   for(let j=0;j<p.count;j++){
+     let x=p.getX(j),y=p.getY(j),z=p.getZ(j)
+     if(Math.abs(x)<.00001)n.setX(j,0)
+     const onLid=Math.abs(y-.068)<1e-6||Math.abs(y+.094)<1e-6
+     if(!onLid&&Math.abs(y+.26)>1e-6&&Math.abs(y+.161)>1e-6)continue
+     const k=[x,y,z].map(v=>Math.round(v*100000)).join('/')
+     if(!seams.has(k))seams.set(k,[])
+     seams.get(k).push(j)
+   }
+   for(const [k,list] of seams){
+     const vector=new THREE.Vector3()
+     for(const i of list)vector.add(new THREE.Vector3().fromBufferAttribute(n,i))
+     if(!copy)boundary.set(k,vector.clone())
+     else if(boundary.has(k))vector.copy(boundary.get(k))
+     vector.normalize()
+     for(const i of list)n.setXYZ(i,vector.x,vector.y,vector.z)
+   }
+ }
+ smoothSkin(fixed,false)
+// The orbital surface is built in two halves. Their inner edges leave a physical aperture.
+ // Both halves meet at the canthi and share the same closed contour at blink = 1.
+ function lidsAt(blink){
+   const lids=facialPatches()
+   const shell=(x,y)=>{
+     const q=(x-cx)**2+(y-cy)**2
+     const limit=R*R*.78
+     const cap=Math.sqrt(R*R-Math.min(limit,q))
+     return cz+cap-Math.max(0,q-limit)/(2*cap)+.0074
+   }
+   for(const d of [-1,1])for(const upper of [true,false]){
+     const sign=upper?1:-1,flip=d*sign<0
+     const edge=x=>{
+       const u=(x-cx)/a,t=Math.abs(u)>1-1e-7?Math.sign(u):u
+       const curve=Math.max(0,1-t*t)
+       const open=upper?arch*curve**.858*(1-.132*t):-.022*curve**.898*(1+.15*t)
+       const y=cy+t*slant+mix(open,-.013*curve,blink)
+       return y
+     }
+     function surface(x,y){
+       const gap=Math.abs(y-edge(x)),t=(x-cx)/a
+       const falloff=G(t*.863)
+       const socket=plane(x,y)
+       const lid=shell(x,y)
+       const z=.5*(socket+lid+Math.hypot(socket-lid,upper?.023:.015))
+       const fold=upper?.006*G((gap-.015)/.014)-.003*G((gap-.033)/.009):.001*G((gap-.011)/.013)
+       const taper=smooth((x-.008)/.043)*smooth((.299-x)/.048)*(upper?smooth((.068-y)/.022):smooth((y+.094)/.042))
+       const lidFront=mix(socket,z+(.0016+fold*smooth(gap/.007))*falloff,taper)
+       const corner=G((x-(cx-a))/.033,(y-cy+slant)/.041)+.56*G((x-cx-a)/.027,(y-cy-slant)/.034)
+       const recess=.018*corner+.0038*G(t,(y-cy)/.026)
+       return lidFront-taper*Math.min(recess,Math.max(0,lidFront-lid-.0028)*.83)
+     }
+     const rows=fine?20:11
+     lids.patch(columns,rows,(u,v,i)=>{
+       const x=abscissa(i),y=mix(edge(x),upper?.068:-.094,v)
+       const t=(x-cx)/a,base=tone(x,y,d)
+       const wash=G(t*.913)*smooth((1-v)*4)*(upper?.283*G((v-.305)/.13)+.221*G(v/.15):.118*G(v/.26))
+       return [d*x,y,surface(x,y),base.lerp(lidTone,wash)]
+     },flip)
+     // Rolled lid edge, including the wet inner surface below the lash line.
+     lids.patch(across,3,(u,v)=>{
+       const x=cx+a*(u*2-1),y=edge(x)
+       const inner=shell(x,y)-.014
+       return [d*x,y+sign*.003*(1-v),mix(inner,surface(x,y),v),upper?lidTone.clone().lerp(skin,.25):lidTone.clone().lerp(skin,.58*v)]
+     },flip)
+     lids.patch(across+4,3,(u,v)=>{
+       const t=mix(-1,upper?1.222:1.04,u),x=cx+a*t
+       const flick=Math.max(0,t-.86)
+       const w=upper?.0104*smooth((t+1)/.84)*(1-smooth((t-.815)/.407)):.0029*smooth((t+.81)/.58)*(1-smooth((t-.867)/.163))
+       const y=edge(x)+sign*(w*v+(upper?.040*flick:0))
+       return [d*x,y,surface(x,y)+.0018,upper?lashes:lidTone.clone().multiplyScalar(.628)]
+     },flip)
+     if(upper&&fine)for(let k=0;k<7;k++){
+       lids.patch(2,4,(u,v)=>{
+         const start=cx+a*(.359+.093*k),x=start+.0053*(u-.5)*(1-v)+v*(.007+.0014*k)
+         const y=edge(start)+.002+v*v*(.008+.0015*k)
+         return [d*x,y,surface(x,y)+.002+.008*v,lashes]
+       },flip)
+     }
+   }
+   const mesh=lids.finish()
+   smoothSkin(mesh,true)
+   return mesh
+ }
+ // Four curved stops keep the sliding edges in front of the cornea throughout closure.
+ const lids=lidsAt(0)
+ lids.morphAttributes.position=[];lids.morphAttributes.normal=[]
+ for(let j=1;j<=4;j++){
+   const step=lidsAt(j/4)
+   lids.morphAttributes.position.push(step.attributes.position)
+   lids.morphAttributes.normal.push(step.attributes.normal)
+ }
+ const data={fixed,lids,cx,cy,cz,R,...eyeballGeometry(R,iris,fine)}
+ sculptCache.set(key,data)
+ return data
+}
+function mountPortrait(h,rig,fine){
+ const shape=sculptHead(h,fine),root=rig.face
+ const skull=new THREE.Mesh(shape.fixed,faceSkin),lids=new THREE.Mesh(shape.lids,lidSkin)
+ skull.name='Cranium';lids.name='Eyelids'
+ root.add(skull,lids)
+ rig.cranium=skull;rig.lids=lids;rig.gaze=new THREE.Vector3()
+ rig.eyeStyle='human'
+ rig.eyes=[-1,1].map(d=>{
+   const eye=new THREE.Mesh(shape.globe,globeMat)
+   eye.name=d<0?'Eye R':'Eye L'
+   eye.position.set(d*shape.cx,shape.cy,shape.cz)
+   const cornea=new THREE.Mesh(shape.cornea,corneaMat)
+   cornea.name='Cornea'
+   eye.add(cornea);root.add(eye)
+   return eye
  })
 }
-Gm.portrait=faceSculpt(44,34)
-Gm.portraitFine=faceSculpt(116,80)
+function posePortrait(rig){
+ const {x,y,z}=rig.gaze
+ for(const eye of rig.eyes)eye.rotation.set(-.036-.46*y,.67*x,0,'YXZ')
+ const phase=Math.min(4,Math.max(0,z*4))
+ const weights=rig.lids.morphTargetInfluences
+ for(let i=0;i<4;i++)weights[i]=Math.max(0,1-Math.abs(phase-i-1))
+}
 function portraitHead(h,p){
  const [shade,base,shine,metal,stone]={
   1:[0x441529,0x8c2930,0xd86031,0xe89b42,0xff6031],
@@ -4196,8 +4427,7 @@ function portraitHead(h,p){
   21:[0x175576,0x1b8c9b,0x4bdddb,0xf3db99,0x8cf5ff],
   23:[0x934726,0xcf7021,0xffbf54,0xffbf54,0xb7eaff]
  }[h]
- p('silk',shade,0,.068,-.047,.79,.774,.787)
- p.skin('portrait',humanSkin[h],0,-.013,.177,.748,.736,.631)
+ p('silk',shade,0,.068,-.047,.815,.811,.808)
  const lock=(c,k)=>{
    const fit=h===1?k.map(([x,y,z,w,r])=>[x,y-.35*Math.max(0,y-.127),z,w,r]):k
    sweepPiece(p,6,c,fit)
@@ -4211,9 +4441,9 @@ function portraitHead(h,p){
      }
    }
    let split=h===12?.015:h===4?-.069:h===1?-.118:.068
-   side(base,[[split*d,.359,.166,.089,.061],[.18,.281,.306,.125,.098],[.328,.134,.303,.094,.084],[.357,-.105,.271,.065,.063],[.295,-.333,.377,.004,.002]])
+   side(base,[[split*d,.359,.166,.089,.061],[.18,.281,.306,.125,.098],[.321,.138,.302,.106,.091],[.357,-.105,.271,.065,.063],[.295,-.333,.377,.004,.002]])
    side(shine,[[split*d,.328,.254,.021,.022],[.177,.235,.427,.044,.023],[.304,.136,.383,.037,.023],[.356,-.081,.339,.004,.003]])
-   side(base,[[.313,.16,.29,.066,.074],[.346,-.013,.329,.082,.062],[.315,-.228,.349,.058,.067],[.372,-.439,.39,.05,.058],[.298,-.652+.095*d,.416,.001,.001]])
+   side(base,[[.311,.168,.298,.078,.079],[.346,-.013,.329,.082,.062],[.315,-.228,.349,.058,.067],[.372,-.439,.39,.05,.058],[.298,-.652+.095*d,.416,.001,.001]])
    side(shine,[[.33,.034,.351,.024,.021],[.302,-.161,.397,.018,.017],[.33,-.322,.381,.015,.013],[.365,-.50,.447,.001,.001]])
    if(p.fine){
      side(shine,[[.24,.233,.364,.02,.02],[.292,.042,.392,.014,.017],[.278,-.126,.381,.009,.012],[.306,-.274,.369,.001,.001]])
@@ -4424,7 +4654,10 @@ function build(h,fine=false) {
         if(!fine)parts.set(key,[m?.geometry,l?.geometry])
         else om.addEventListener('dispose',()=>{m?.geometry.dispose();l?.geometry.dispose()})
       }
-      if(role==='face')bindFace(m,h,rig,om)
+      if(role==='face'){
+        if(humanFaces.includes(h))mountPortrait(h,rig,fine)
+        else bindFace(m,h,rig,om)
+      }
       if(m&&role==='w'&&h===18){m.material=textileMat;return}
       if(m&&role==='cape'){m.material=textileMat;return}
       if (m) {
@@ -6559,6 +6792,7 @@ function choreograph(model, h, time, seed, run = 0, action = null, fl = 0, death
     let u=(t*1.07+h*.581+13)%(3.18+.41*(h%4))
     const blink=h===30?0:Math.max(pulse(u-.34,.074,.019,.106),h%3===0?pulse(u-.65,.066,.015,.11):0)
     rig.gaze.set(rest*(side*look*(rig.eyeStyle==='bird'?.075:rig.eyeStyle==='animal'?.112:.138)+.034*Math.sin(t*5)),rest*(.073*Math.sin(1.6*t)-.19*interest),Math.max(blink,sink))
+    if(rig.eyes)posePortrait(rig)
   }
   turn+=.105*scan-.083*interest*side
   tilt+=.018*scan

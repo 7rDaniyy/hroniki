@@ -91,11 +91,62 @@ console.log('Scouting, save migration, inventory, atlas and lessons OK')
  console.log('Touch projection OK: four orientations, 160 board and reserve positions')
 }
 
+// Raycast against the actual globe, occluders and animated eyelids in head coordinates.
+function testPortrait(model,h,fine){
+  const rig=model.rig, {eyes,cranium,lids,face,gaze}=rig
+  assert.equal(eyes.length,2)
+  assert.equal(lids.parent,face)
+  assert.equal(cranium.parent,face)
+  assert.equal(lids.geometry.morphAttributes.position.length,4)
+  for(const name of ['position','normal'])for(const m of lids.geometry.morphAttributes[name]){
+    assert(m.array.every(Number.isFinite))
+    assert.equal(m.count,lids.geometry.attributes.position.count)
+  }
+  const [offset,height]=faceShapes[h]
+  const ray=new THREE.Raycaster()
+  const solids=face.children.filter(m=>!m.userData.ol)
+  function firstHit(x,y){
+    ray.set(face.localToWorld(new THREE.Vector3(x,y,1)),new THREE.Vector3(0,0,-1).transformDirection(face.matrixWorld))
+    return ray.intersectObjects(solids,true)[0]?.object
+  }
+  for(const d of [-1,1]){
+    const eye=eyes[d===1?1:0]
+    assert.equal(eye.parent,face)
+    assert.equal(eye.children[0].name,'Cornea')
+    assert.equal(eye.position.x,d*offset)
+    const p=eye.geometry.attributes.position
+    let near=-Infinity,far=Infinity
+    for(let i=0;i<p.count;i++){
+      near=Math.max(near,p.getZ(i));far=Math.min(far,p.getZ(i))
+    }
+    assert(near>.09&&far<-.1)
+    const centre=eye.position.clone()
+    for(const blink of [0,.5,1]){
+      gaze.set(.145,-.07,blink)
+      posePortrait(rig)
+      model.g.updateMatrixWorld(true)
+      assert(eye.position.equals(centre)&&eye.rotation.y>.08&&eye.rotation.x!==0)
+      for(const x of [-.035,0,.035]){
+        const first=firstHit(centre.x+x,height)
+        if(blink===0)assert(first===eye||first?.parent===eye,'globe occluded '+[h,fine,d,x])
+        if(blink===1)assert(first===lids,'blink leaked '+[h,fine,d,x])
+      }
+      for(const [x,y] of [[.094,0],[-.091,0],[0,.057],[0,-.061]]){
+        const surface=firstHit(centre.x+x*d,height+y)
+        assert(surface===lids||surface===cranium,'socket leak '+[h,fine,d,blink,x,y])
+      }
+    }
+  }
+  gaze.set(0,0,0);posePortrait(rig)
+}
+
+
 // Check projected eye centres directly against front-facing triangles in the head's local space.
 function testSockets(model,h,fine){
   const rig=model.rig
   if(!rig.gaze)return
-  const [offset,y,,,,clip]=portraitEyes[h]||socketsById[h]
+  if(humanFaces.includes(h))return testPortrait(model,h,fine)
+  const [offset,y,,,,clip]=socketsById[h]
   for(const x of [-offset,offset]){
     let surface=-Infinity,front=-Infinity
     for(const mesh of rig.face.children){
@@ -137,7 +188,10 @@ for(let h=0;h<32;h++){
    const skin=head.children.find(m=>m.geometry?.attributes.finishType)
    assert(skin)
    assert.equal(!!model.rig.gaze,!sightless.has(h))
-   if(model.rig.gaze){
+   if(humanFaces.includes(h)){
+     assert(!skin.geometry.attributes.finishType.array.some((value,j)=>j%3===2&&value===-1))
+     assert(model.rig.eyes.every(eye=>eye.parent===head))
+   }else if(model.rig.gaze){
      assert(skin.geometry.attributes.finishType.array.some((value,j)=>j%3===2&&value===-1))
      assert.notEqual(skin.material,vertexMat)
    }
@@ -160,4 +214,4 @@ for(let h=0;h<32;h++){
    model.om.dispose()
  }
 }
-console.log('32 portraits, embedded eyes, covered faces and codex OK')
+console.log('32 portraits, 3D sockets, blink occlusion, covered faces and codex OK')
